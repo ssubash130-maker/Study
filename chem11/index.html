@@ -2851,6 +2851,9 @@ function lab(c) {
 }
 
 /* ---------- game ---------- */
+/* a plain fact has no working to show, so its solution also reminds the learner of the key idea of its lesson */
+const bareText = t => String(t).replace(/[${}.*]/g, '').trim();
+BOOK.forEach(c => { c.game = c.game.map(st => st.map(g => () => { const q = g(), s = bareText(q.sol[0]), o = bareText(q.o[0]); return q.sol.length === 1 && s.includes(o) && s.length < o.length + 16 && !/=/.test(s.replace(o, '')) ? { ...q, sol: [q.sol[0], `From the lesson “${c.lessons[q.sub].t}”: ${c.lessons[q.sub].key}`] } : q; })); });
 let run = null;
 const PER = 2;
 const STAGE = ['Spot it', 'Use it', 'Work it out', 'Combine ideas', 'Solve the problem', 'Master it'];
