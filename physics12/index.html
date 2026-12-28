@@ -180,6 +180,7 @@ function M(s) {
     i++;
     if (c === '-' || c === '−') { o += /[\w)°%′²α-ωΑ-Ω]/.test(prev) ? '<span class="op">−</span>' : '−'; prev = '-'; continue; }
     if (c === '*' || c === '×') { o += '<span class="op">×</span>'; prev = '×'; continue; }
+    if (c === '+' && !/[\w)°%′²α-ωΑ-Ω…]/.test(prev)) { o += '+'; prev = '-'; continue; }
     if ('=+<>≠≤≥÷≈±∥⊥∼≅⇒→∝≪≫·:'.includes(c)) { o += `<span class="op">${esc(c)}</span>`; prev = c; continue; }
     if (c === ' ') { o += ' '; continue; }
     o += esc(c); prev = c;
@@ -187,7 +188,9 @@ function M(s) {
   return o;
 }
 /* T formats prose: maths sits between $ signs, **bold** is allowed. */
-const T = s => String(s).split('$').map((p, k) => k % 2 ? `<span class="m">${M(p)}</span>` : esc(p).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')).join('');
+/* a number and its unit stay on one line */
+const UN = '(?:[kMGTmμnpcf]?(?:m[²³]?|g|s|A|V|N|C|J|W|F|H|T|Hz|Wb|eV|Ω)|D|u|rad|K|°C)(?![A-Za-z])', GLUE = [new RegExp('(\\d) (?=' + UN + ')', 'g'), new RegExp('^ (?=' + UN + ')')];
+const T = s => String(s).split('$').map((p, k) => k % 2 ? `<span class="m">${M(p)}</span>` : esc(p.replace(GLUE[0], '$1\u00a0').replace(GLUE[1], k ? '\u00a0' : ' ')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')).join('');
 
 /* ---------- numbers ---------- */
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
