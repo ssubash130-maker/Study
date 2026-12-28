@@ -1,0 +1,9 @@
+# Study apps
+
+Tap an app to open it.
+
+- [Class 10 Maths](https://ssubash130-maker.github.io/Study/)
+- [Class 11 Physics](https://ssubash130-maker.github.io/Study/physics11/)
+- [Class 12 Physics](https://ssubash130-maker.github.io/Study/physics12/)
+
+Each app has lessons, labs and games based on the NCERT textbook.
