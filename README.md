@@ -3,6 +3,7 @@
 Tap an app to open it.
 
 - [Class 10 Maths](https://ssubash130-maker.github.io/Study/)
+- [Class 11 Chemistry](https://ssubash130-maker.github.io/Study/chem11/)
 - [Class 11 Maths](https://ssubash130-maker.github.io/Study/maths11/)
 - [Class 11 Physics](https://ssubash130-maker.github.io/Study/physics11/)
 - [Class 12 Chemistry](https://ssubash130-maker.github.io/Study/chem12/)
