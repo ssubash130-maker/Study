@@ -337,7 +337,7 @@ function mount(host, w, changed) {
     ctl.hidden = !ctl.innerHTML; was = [];
     els = L.map((c, i) => c[0] === 'r' ? [ctl.querySelector(`input[data-i="${i}"]`), ctl.querySelector(`#${id}-${i}o`)] : [...ctl.querySelectorAll(`button[data-i="${i}"]`)]);
   }
-  const spot = (h, k) => `<g class="${k ? 'tp' : 'hd'}" data-${k ? 't' : 'h'}="${h[0]}" tabindex="0" role="button" aria-label="${esc(k ? h[3] || h[0] : 'Move ' + (h[3] || h[0]) + ' with the arrow keys')}"><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${k ? Math.max(26, h[4] || 0) : 27}" fill="transparent"/>${k ? '' : `<circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${h[4] || 9}" class="kn${h[5] ? ' bare' : h[4] ? ' ring' : ''}"/>`}</g>`;
+  const spot = (h, k) => `<g class="${k ? 'tp' : 'hd'}" data-${k ? 't' : 'h'}="${h[0]}" tabindex="0" role="button" aria-label="${esc(k ? h[3] || h[0] : 'Move ' + (h[3] || h[0]) + ' with the arrow keys')}"><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${k ? Math.max(32, h[4] || 0) : 31}" fill="transparent"/>${k ? '' : `<circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${h[4] || 9}" class="kn${h[5] ? ' bare' : h[4] ? ' ring' : ''}"/>`}</g>`;
   function draw() {
     const L = controls(), sh = shape(L); if (sh !== last) { last = sh; build(L); }
     const a = document.activeElement?.dataset, f = a?.h, t = a?.t, r = w.d(s) || {};
@@ -363,7 +363,7 @@ function mount(host, w, changed) {
   const near = (L, p, d) => { let best = null; for (const h of L) { const k = Math.hypot(h[1] - p[0], h[2] - p[1]); if (k < Math.max(d, (h[4] || 0) + 6) && (!best || k < best[1])) best = [h[0], k]; } return best && best[0]; };
   pic.onpointerdown = e => {
     if (!H.length && !Z.length) return; const p = at(e), h = e.pointerType !== 'mouse' && !e.target.closest('.hd') ? null : near(H, p, 48);
-    if (h) { held = h; e.preventDefault(); try { pic.setPointerCapture(e.pointerId); } catch { } } else { const z = near(Z, p, 28); down = z ? [z, e.clientX, e.clientY] : null; }
+    if (h) { held = h; e.preventDefault(); try { pic.setPointerCapture(e.pointerId); } catch { } } else { const z = near(Z, p, 34); down = z ? [z, e.clientX, e.clientY] : null; }
   };
   pic.addEventListener('touchstart', e => { if (e.target.closest('.hd')) e.preventDefault(); }, { passive: false }); // a drag must not scroll the page
   pic.onpointermove = e => { if (held) { const p = at(e); w.g(s, held, cl(p[0], 0, size[0]), cl(p[1], 0, size[1])); act(); } };
@@ -2763,7 +2763,7 @@ function party() { if (calm()) return; const e = document.createElement('div'); 
 /* ---------- one question: four options, a spot to tap in a picture, or items to put in order ---------- */
 function ask(host, q, o) {
   const kind = q.kind || 'four', list = shuffle(kind === 'order' ? q.order.map((t, i) => ({ t, i })) : q.o.map((t, i) => ({ t, ok: i === 0 }))), hintRow = x => `<div class="row">${x || ''}${o.hint ? '<button type="button" class="btn quiet" data-hint>Hint</button>' : ''}</div>${o.hint ? '<div class="hint" hidden></div>' : ''}`;
-  const pic = kind === 'tap' ? q.v.replace(/ role="img"/, '').replace('</svg>', q.spots.map(p => `<g class="tp" data-t="${p[0]}" tabindex="0" role="button" aria-label="${esc(p[3])}"><circle cx="${r1(p[1])}" cy="${r1(p[2])}" r="${Math.max(28, p[4] || 0)}" fill="transparent"/><circle cx="${r1(p[1])}" cy="${r1(p[2])}" r="${p[4] || 22}" class="sp"/></g>`).join('') + '</svg>') : q.v;
+  const pic = kind === 'tap' ? q.v.replace(/ role="img"/, '').replace('</svg>', q.spots.map(p => `<g class="tp" data-t="${p[0]}" tabindex="0" role="button" aria-label="${esc(p[3])}"><circle cx="${r1(p[1])}" cy="${r1(p[2])}" r="${Math.max(32, p[4] || 0)}" fill="transparent"/><circle cx="${r1(p[1])}" cy="${r1(p[2])}" r="${p[4] || 22}" class="sp"/></g>`).join('') + '</svg>') : q.v;
   host.innerHTML = `<div class="q pop"><p>${T(q.q)}</p>${pic ? `<div class="fig">${pic}</div>` : ''}${kind === 'four' ? `<div class="ops">${list.map((x, i) => `<button type="button" data-i="${i}"><span>${T(x.t)}</span></button>`).join('')}</div>` : kind === 'order' ? `<div class="ord">${list.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b></b><span>${T(x.t)}</span></button>`).join('')}</div>` : ''}${kind === 'order' ? hintRow('<button type="button" class="btn" data-go disabled>Check the order</button>') : o.hint ? hintRow() : ''}<div class="fb" aria-live="polite"></div></div>`;
   const hb = host.querySelector('[data-hint]'); let hinted = false, over = false;
   if (hb) hb.onclick = () => { hinted = true; Sound.play('tap'); const h = host.querySelector('.hint'); h.hidden = false; h.innerHTML = T(q.hint); hb.disabled = true; };
