@@ -326,12 +326,12 @@ function restless(w) {
 function mount(host, w, changed) {
   const s = JSON.parse(JSON.stringify(typeof w.s === 'function' ? w.s() : w.s));
   const id = 'w' + (mount.n = (mount.n || 0) + 1);
-  /* step: something to step through, whose buttons stay at the lower edge of a phone while its code or picture is in view; top: long tables or programs, with the controls before them; the rest: picture first, and it stays in sight where it leaves room */
-  const r0 = w.d(s) || {}, kind = w.frames ? 'step' : w.top || w.bench || (r0.m && (r0.v == null || r0.m.length > 500)) ? 'top' : '', P0 = '<div class="pic"></div><div class="mid"></div>', R0 = w.tick ? '<button type="button" class="btn quiet run"></button>' : '', C0 = '<div class="ctl"></div>', O0 = '<div class="out" aria-live="polite"></div>';
-  host.innerHTML = `<div class="wg ${kind}">${kind === 'step' ? P0 + O0 + R0 + C0 : kind ? C0 + R0 + P0 + O0 : P0 + R0 + C0 + O0}</div>`;
+  /* step: something to step through, whose buttons stay at the lower edge of a phone while its code or picture is in view; top: long tables, with the controls before them; over: a picture, its controls, then the long program or table; the rest: picture first, and it stays in sight where it leaves room */
+  const r0 = w.d(s) || {}, kind = w.frames ? 'step' : w.top || w.bench || (r0.m && (r0.v == null || r0.m.length > 500)) ? r0.v == null ? 'top' : 'over' : '', V0 = '<div class="pic"></div>', M0 = '<div class="mid"></div>', P0 = V0 + M0, R0 = w.tick ? '<button type="button" class="btn quiet run"></button>' : '', C0 = '<div class="ctl"></div>', O0 = '<div class="out" aria-live="polite"></div>';
+  host.innerHTML = `<div class="wg ${kind}">${kind === 'step' ? P0 + O0 + R0 + C0 : kind === 'over' ? V0 + C0 + R0 + O0 + M0 : kind ? C0 + R0 + P0 + O0 : P0 + R0 + C0 + O0}</div>`;
   const pic = host.querySelector('.pic'), ctl = host.querySelector('.ctl'), out = host.querySelector('.out'), mid = host.querySelector('.mid'), wg = host.querySelector('.wg');
   let H = [], Z = [], size = [360, 240], held = null, down = null, on = false, last = '', els = [], was = [], shown = null;
-  const stay = mount.stay = () => { if (!kind && pic.classList) pic.classList.toggle('stay', innerWidth < 700 && size[1] / size[0] * (pic.clientWidth || 340) < innerHeight * .42); };
+  const stay = mount.stay = () => { if (kind !== 'step' && kind !== 'top' && pic.classList) pic.classList.toggle('stay', innerWidth < 700 && size[1] / size[0] * (pic.clientWidth || 340) < innerHeight * .42); };
   const controls = () => typeof w.c === 'function' ? w.c(s) : (w.c || []);
   const shape = L => JSON.stringify(L.map(c => [c[0], c[1], c[2], typeof c[3] === 'number' ? 0 : c[3], c[0] === 't' ? c[4] : 0]));
   function build(L) {
@@ -370,6 +370,7 @@ function mount(host, w, changed) {
     const b = e.target.closest('button'); if (!b) return; const c = controls()[b.dataset.i]; Sound.play('tap');
     if (c[0] === 'o') { s[c[1]] = c[3][b.dataset.k][0]; w.fix && w.fix(s, c[1]); } else c[2](s);
     act();
+    if (kind === 'top' && c[0] === 'b' && /^Run/.test(c[1]) && innerWidth < 700) { const y = (pic.hidden ? mid : pic).getBoundingClientRect().top; if (y > innerHeight * .5) scrollBy({ top: y - 66, behavior: calm() ? 'instant' : 'smooth' }); } // what runs must be seen
   };
   const at = e => { const b = pic.querySelector('svg').getBoundingClientRect(); return [(e.clientX - b.left) / b.width * size[0], (e.clientY - b.top) / b.height * size[1]]; };
   const near = (L, p, d) => { let best = null; for (const h of L) { const k = Math.hypot(h[1] - p[0], h[2] - p[1]); if (k < Math.max(d, (h[4] || 0) + 6) && (!best || k < best[1])) best = [h[0], k]; } return best && best[0]; };
@@ -3697,6 +3698,7 @@ async function work(win, o) {
       for (const h of X().cur.handles().map(h => h[0])) { const S = X().cur.size(); for (const [x, y] of [[.3, .35], [.75, .6]]) if ($(`#wid [data-h="${h}"]`)) { await drag(h, S[0] * x, S[1] * y); await step('handle ' + h); } }
     };
     await each(ctl()[0]?.[0] === 'o'); ok(seen.size > 1, 'widget does not react');
+    if (real && $('#wid .wg.top') && win.innerWidth < 700) { const i = ctl().findIndex(c => c[0] === 'b' && /^Run/.test(c[1])); if (i >= 0) { await tap(ctlEl(i), 'run'); await wait(.9); const m = $('#wid .pic:not([hidden])') || $('#wid .mid'), y = m.getBoundingClientRect().top; ok(y < win.innerHeight * .55, 'result out of sight after Run', Math.round(y)); n.runs = (n.runs || 0) + 1; } }
     const rb = $('#wid .run'); if (rb && rb.hidden) n.still = (n.still || 0) + 1; if (rb && real && !rb.hidden) { // it must stand still when paused, and again out of sight
       near($('#wid .run')); if (rb.textContent === 'Play') await tap(rb, 'play'); let p = pic(); for (let i = 0; i < 8 && pic() === p; i++) await wait(.06); if (pic() !== p) n.moving++; await tap(rb, 'pause'); ok(rb.textContent === 'Play', 'pause button'); p = pic(); await wait(.12); ok(pic() === p, 'moves while paused'); await tap(rb, 'play'); ok(rb.textContent === 'Pause', 'play button');
     }
