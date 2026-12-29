@@ -30,7 +30,7 @@ svg{display:block;max-width:100%}svg text{font-family:var(--round)}
 .hero .wrap,.card,.duo,.slab,.study,.les,.les>section,.les>header,.prose,.wg,.mid,.out,.ex ol,.q,.sol,.sol ol,.lab,.game,.res,.find,.vault article{grid-template-columns:minmax(0,1fr)}
 
 /* maths */
-b.v{font-family:"Times New Roman",Cambria,Georgia,serif;font-size:1.08em}.run{justify-self:start;min-height:44px;padding:6px 16px}
+b.v{font-family:"Times New Roman",Cambria,Georgia,serif;font-size:1.08em}.run{align-self:flex-start;min-height:44px;padding:6px 16px}
 .m i{font-family:"Times New Roman",Cambria,Georgia,serif;font-size:1.08em}
 .op{margin:0 .24em}.m sup,.m sub{font-size:.68em;line-height:0}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.2;margin:0 .15em}
@@ -90,10 +90,11 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .prose{display:grid;gap:10px}
 .key{background:var(--sun2);border-radius:16px;padding:16px 18px;font-size:18px;line-height:1.5}.key h3,.spot h3{font-size:16px;margin-bottom:4px}
 .spot{background:var(--blue2);border-radius:16px;padding:16px 18px}
-.wg{background:var(--panel);border-radius:18px;padding:12px;display:grid;gap:12px}
+.wg{background:var(--panel);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:12px}.wg>*{min-width:0}
 .pic svg{width:100%;max-width:620px;margin:auto;height:auto}.drag{user-select:none;-webkit-user-select:none}
 .hd{cursor:grab;touch-action:none;outline-offset:0}.kn{fill:var(--red);stroke:var(--bg);stroke-width:3}.kn.ring{fill:transparent;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 4}.kn.bare{fill:transparent;stroke:transparent}.hd:focus-visible{outline:none}.hd:focus-visible .kn{stroke:var(--ink);stroke-width:4}
 .ctl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:end}
+.dock{grid-column:1/-1;display:grid;gap:8px 10px;grid-template-columns:1fr 1fr;align-items:stretch}.dock .rng{grid-column:1/-1}.dock .btn{padding-inline:8px}.step .out{min-height:3.2em;align-content:start}
 .rng{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-weight:600;font-size:15px}
 .rng output{font-family:var(--round);font-weight:800;color:var(--blue)}
 .rng input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--blue)}
@@ -171,6 +172,7 @@ code{font:600 .92em/1.3 var(--mono);background:var(--blue2);border-radius:6px;pa
 .two{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:start}.two>*{min-width:0}
 .txt{display:grid;gap:4px;font-weight:600;font-size:15px;grid-column:1/-1}.txt input,.txt textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 12px;font:500 16px/1.45 var(--mono);color:var(--ink);resize:vertical}
 .q .mid{font-weight:400}svg .mo{font-family:var(--mono);white-space:pre}
+@media(max-width:699px) and (min-height:560px){.step .ctl{display:contents}.dock{position:sticky;bottom:0;z-index:3;margin-inline:-10px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:2px solid var(--line);border-radius:0 0 14px 14px}.pic.stay{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:2;background:var(--panel);padding-block:4px}}
 </style>
 </head>
 <body>
@@ -324,19 +326,23 @@ function restless(w) {
 function mount(host, w, changed) {
   const s = JSON.parse(JSON.stringify(typeof w.s === 'function' ? w.s() : w.s));
   const id = 'w' + (mount.n = (mount.n || 0) + 1);
-  host.innerHTML = `<div class="wg"><div class="pic"></div><div class="mid"></div>${w.tick ? '<button type="button" class="btn quiet run"></button>' : ''}<div class="ctl"></div><div class="out" aria-live="polite"></div></div>`;
+  /* step: something to step through, whose buttons stay at the lower edge of a phone while its code or picture is in view; top: long tables or programs, with the controls before them; the rest: picture first, and it stays in sight where it leaves room */
+  const r0 = w.d(s) || {}, kind = w.frames ? 'step' : w.top || w.bench || (r0.m && (r0.v == null || r0.m.length > 500)) ? 'top' : '', P0 = '<div class="pic"></div><div class="mid"></div>', R0 = w.tick ? '<button type="button" class="btn quiet run"></button>' : '', C0 = '<div class="ctl"></div>', O0 = '<div class="out" aria-live="polite"></div>';
+  host.innerHTML = `<div class="wg ${kind}">${kind === 'step' ? P0 + O0 + R0 + C0 : kind ? C0 + R0 + P0 + O0 : P0 + R0 + C0 + O0}</div>`;
   const pic = host.querySelector('.pic'), ctl = host.querySelector('.ctl'), out = host.querySelector('.out'), mid = host.querySelector('.mid'), wg = host.querySelector('.wg');
   let H = [], Z = [], size = [360, 240], held = null, down = null, on = false, last = '', els = [], was = [], shown = null;
+  const stay = mount.stay = () => { if (!kind && pic.classList) pic.classList.toggle('stay', innerWidth < 700 && size[1] / size[0] * (pic.clientWidth || 340) < innerHeight * .42); };
   const controls = () => typeof w.c === 'function' ? w.c(s) : (w.c || []);
   const shape = L => JSON.stringify(L.map(c => [c[0], c[1], c[2], typeof c[3] === 'number' ? 0 : c[3], c[0] === 't' ? c[4] : 0]));
   function build(L) {
     const f = document.activeElement, fk = f && f.dataset && ctl.contains(f) && /^(text|textarea)$/.test(f.type) && f.dataset.key, at0 = fk && f.selectionStart;
-    ctl.innerHTML = L.map((c, i) => {
+    const dk = kind === 'step' ? L.findIndex(c => c[0] === 'r' && c[1] === 'k') : -1, H0 = L.map((c, i) => {
       if (c[0] === 'r') return `<label class="rng" for="${id}-${i}"><span>${T(c[2])}</span><output id="${id}-${i}o"></output><input type="range" id="${id}-${i}" data-i="${i}" data-key="${c[1]}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></label>`;
       if (c[0] === 'o') return `<div class="seg" role="group" aria-label="${esc((c[2] || 'Choose').replace(/[$«»{}^]/g, ''))}">${c[2] ? `<span>${T(c[2])}</span>` : ''}${c[3].map((q, k) => `<button type="button" data-i="${i}" data-key="${c[1]}" data-k="${k}">${T(q[1])}</button>`).join('')}</div>`;
       if (c[0] === 't') return `<label class="txt" for="${id}-${i}"><span>${T(c[2])}</span>${c[4] > 1 ? `<textarea id="${id}-${i}" data-i="${i}" data-key="${c[1]}" rows="${c[4]}" maxlength="${c[3]}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>` : `<input type="text" id="${id}-${i}" data-i="${i}" data-key="${c[1]}" maxlength="${c[3]}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">`}</label>`;
       return `<button type="button" class="btn quiet" data-i="${i}">${T(c[1])}</button>`;
-    }).join('');
+    });
+    ctl.innerHTML = dk < 0 ? H0.join('') : `${H0.slice(0, dk).join('')}<div class="dock">${H0.slice(dk).join('')}</div>`;
     ctl.hidden = !ctl.innerHTML; was = [];
     els = L.map((c, i) => c[0] === 'r' ? [ctl.querySelector(`input[data-i="${i}"]`), ctl.querySelector(`#${id}-${i}o`)] : c[0] === 't' ? [ctl.querySelector(`#${id}-${i}`)] : [...ctl.querySelectorAll(`button[data-i="${i}"]`)]);
     const z = fk && L.findIndex(c => c[0] === 't' && c[1] === fk); if (fk && z >= 0) { const e = els[z][0]; e.value = s[fk]; e.focus({ preventScroll: true }); try { e.setSelectionRange(at0, at0); } catch { } } // the controls may change while someone types
@@ -345,7 +351,7 @@ function mount(host, w, changed) {
   function draw() {
     const L = controls(), sh = shape(L); if (sh !== last) { last = sh; build(L); }
     const a = document.activeElement?.dataset, f = a?.h, t = a?.t, r = w.d(s) || {};
-    size = [r.w || 360, r1(r.h || 240)]; H = r.hs || []; Z = r.ts || [];
+    const z0 = size.join(); size = [r.w || 360, r1(r.h || 240)]; if (z0 !== size.join() || shown == null) stay(); H = r.hs || []; Z = r.ts || [];
     pic.hidden = r.v == null; const live = H.length || Z.length;
     if (r.v != null) { const v = `<svg viewBox="0 0 ${size[0]} ${size[1]}" class="${live ? 'drag' : ''}" ${live ? '' : 'role="img"'} aria-label="${esc(r.l || 'Interactive diagram')}">${r.v}${Z.map(h => spot(h, 1)).join('')}${H.map(h => spot(h, 0)).join('')}</svg>`; if (v !== shown) { pic.innerHTML = shown = v; if (f) pic.querySelector(`[data-h="${f}"]`)?.focus(); if (t) pic.querySelector(`[data-t="${t}"]`)?.focus(); } }
     if (mid.was !== r.m) { const x = [...mid.querySelectorAll('.scroll,.cd')].map(e => e.scrollLeft); mid.innerHTML = r.m || ''; mid.was = r.m; if (x.some(Boolean)) [...mid.querySelectorAll('.scroll,.cd')].forEach((e, i) => { if (x[i]) e.scrollLeft = x[i]; }); } mid.hidden = !r.m;
@@ -392,6 +398,7 @@ function mount(host, w, changed) {
   return { s, draw };
 }
 /* moves s[key] smoothly towards a goal; dt 0 jumps there */
+if (typeof addEventListener === 'function') addEventListener('resize', () => mount.stay && mount.stay());
 const ease = (s, key, goal, dt, rate = 5) => { const v = s[key]; if (!dt || v == null || Math.abs(goal - v) < 1e-3 * (Math.abs(goal) + .01)) s[key] = goal; else s[key] = v + (goal - v) * Math.min(1, dt * rate); return s[key]; };
 /* repeatable "random" numbers, so a drawing made twice looks the same: rnd(i) is between 0 and 1 */
 const rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -1261,7 +1268,7 @@ print("Bill closed")`;
   const START = 'Day 1: sun\nDay 2: rain\n', build = L => L.map(o => o[0] === 'open' ? `f = open("diary.txt", "${o[1]}")` : o[0] === 'write' ? `f.write(${JSON.stringify(o[1])})` : o[0] === 'read' ? `print(f.read(${o[1] < 0 ? '' : o[1]}))` : o[0] === 'readline' ? 'print(f.readline())' : o[0] === 'seek' ? `f.seek(${o[1]})` : o[0] === 'tell' ? 'print("at", f.tell())' : 'f.close()').join('\n');
   const FL = { 'diary.txt': START }, labr = L => go(build(L) || 'pass', [], FL);
   const act = (s, op) => { if (s.L.length >= 14) return; const r = labr([...s.L, op]); if (r.err) { s.err = r.err; return; } s.err = ''; const was = lastf(s.L); s.L.push(op); s.a = was ? was.pos : 0; s.t = 0; }, lastf = L => { const r = labr(L), e = r.trace[r.trace.length - 1], f = e.v.find(v => v[2] && v[2].file); return f && f[2]; }, isopen = L => L.length && L[L.length - 1][0] !== 'close';
-  const labw = { s: { L: [], m: 'r', n: 6, at: 0, x: 'Day 3: wind', err: '', t: 1, a: 0 },
+  const labw = { top: 1, s: { L: [], m: 'r', n: 6, at: 0, x: 'Day 3: wind', err: '', t: 1, a: 0 },
     c: s => s.L.length >= 14 ? [['b', 'Start afresh', q => { Object.assign(q, { L: [], err: '', t: 1, a: 0 }); }]] : isopen(s.L) ? [['b', '`f.readline()`', q => act(q, ['readline'])], ['b', '`f.read()` to the end', q => act(q, ['read', -1])], ['r', 'n', 'Characters to read', 1, 20, 1], ['b', '`f.read(n)`', q => act(q, ['read', q.n])], ['t', 'x', 'Text to write', 20, 1], ['b', '`f.write(text)`', q => act(q, ['write', q.x])], ['r', 'at', 'Place to seek', 0, 30, 1], ['b', '`f.seek(place)`', q => act(q, ['seek', q.at])], ['b', '`f.tell()`', q => act(q, ['tell'])], ['b', '`f.close()`', q => act(q, ['close'])]] : [['o', 'm', 'Mode', MODES.map(m => [m, code(m)])], ['b', 'Open the file', q => act(q, ['open', q.m])], ['b', 'Start afresh', q => { Object.assign(q, { L: [], err: '', t: 1, a: 0 }); }]],
     fix(s) { s.err = ''; }, tick(s, dt) { s.t = dt ? Math.min(1, s.t + dt * 1.6) : 1; },
     d(s) { const r = labr(s.L), f = s.L.length ? lastf(s.L) : null, e = r.trace[r.trace.length - 1], F = e.f.find(q => q[0] === 'diary.txt') || ['', START, START], op = isopen(s.L), text = F[2], src = build(s.L); return { h: tapeh(text.length), l: 'The file diary.txt with the place of the file object', v: G.tape(text, f ? f.pos : 0, { from: f ? s.a : 0, t: smooth(s.t), open: op ? 1 : 0, hot: f && f.pos > s.a ? [s.a, f.pos] : null }), m: (src ? py(src, { cur: s.L.length }) : '') + capt('Screen') + con(r.out, s.err) + (op && F[1] !== F[2] ? capt(`On the disk now: \`${F[1].length}\` characters. The rest waits in the buffer.`) : ''), o: say(s.err ? 'That is not allowed here, so the line was left out.' : !s.L.length ? 'The file is on the disk. Choose a mode and open it.' : op ? late(s) ? 'Python had read ahead to the end of the file, so the text was written there. Use seek() before you write.' : `The file object is at position ${f.pos}. The file has ${text.length} characters.` : 'The file is closed, and everything is on the disk.', s.err ? 'no' : '') }; } };
@@ -3647,7 +3654,13 @@ async function work(win, o) {
   const X = () => win.trial(), $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
   win.onerror = m => { errs++; no('error', m); };
   const ev = (el, type, x, y) => el.dispatchEvent(o.event ? o.event(type, x, y) : type === 'click' ? new win.MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, view: win }) : new win.PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, pointerType: 'touch', isPrimary: true }));
-  const near = el => { if (!real) return; const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > win.innerHeight - 10) el.scrollIntoView({ block: 'center', behavior: 'instant' }); };
+  const near = el => { if (!real) return; const r = el.getBoundingClientRect(); const k = el.closest('.wg') && !el.closest('.pic') && $('#wid .pic.stay'), q = el.closest('.wg') && $('#wid .dock'), lo = 58 + (k ? k.getBoundingClientRect().height : 0), hi = win.innerHeight - (q ? q.contains(el) ? -1 : q.getBoundingClientRect().height : 10); if (r.top < lo || r.bottom > hi) win.scrollBy({ top: (r.top + r.bottom - lo - hi) / 2, behavior: 'instant' }); };
+  /* on a phone the code or picture and the buttons that move it are in sight together */
+  const together = () => {
+    if (!real || win.innerWidth >= 700 || win.innerHeight < 560) return; const g = $('#wid .wg'), k = $('#wid .dock'), p = $('#wid .pic.stay'), to = y => win.scrollBy({ top: y, behavior: 'instant' });
+    if (k) { to(g.getBoundingClientRect().top - 58); const r = k.getBoundingClientRect(); ok(r.bottom <= win.innerHeight + 1 && r.top > 58 + 200, 'step buttons out of sight', Math.round(r.top), Math.round(r.bottom)); n.docks = (n.docks || 0) + 1; }
+    else if (p) { const e = [...g.querySelectorAll('.ctl button, .ctl input')].pop(); if (!e) return; near(e); const r = p.getBoundingClientRect(); ok(r.top >= 40 && r.bottom < e.getBoundingClientRect().bottom, 'picture out of sight', Math.round(r.top)); n.stays = (n.stays || 0) + 1; }
+  };
   /* a finger tap in the middle of a control: it must be big enough and nothing may lie over it */
   const tap = async (el, what) => {
     if (!ok(el, 'missing', what)) return false; if (!ok(!el.disabled, 'disabled', what)) return false; near(el); const b = el.getBoundingClientRect(), c = el.getAttribute('data-t') && el.lastElementChild, v = c && el.closest('svg'), g = v && v.getBoundingClientRect(), z = v && v.getAttribute('viewBox').split(' '), [x, y] = v ? [g.left + c.getAttribute('cx') / z[2] * g.width, g.top + c.getAttribute('cy') / z[3] * g.height] : [b.left + b.width / 2, b.top + b.height / 2]; let hit = el; n.taps++;
@@ -3673,7 +3686,7 @@ async function work(win, o) {
   const ctl = () => X().cur.controls(), ctlEl = (i, k) => $(k == null ? `#wid .ctl [data-i="${i}"]` : `#wid .ctl button[data-i="${i}"][data-k="${k}"]`);
   /* works every control, spot and handle of the widget on the page, and the pause button */
   const widget = async () => {
-    n.widgets++; const seen = new Set([pic()]), step = async what => { await wait(.03); clean(what); seen.add(pic()); }; let k = 0;
+    n.widgets++; together(); const seen = new Set([pic()]), step = async what => { await wait(.03); clean(what); seen.add(pic()); }; let k = 0;
     const each = async deep => {
       for (let i = 0; i < ctl().length; i++) { const c = ctl()[i]; if (!c) break;
         if (c[0] === 'o') for (let j = 0; j < c[3].length; j++) { const b = ctlEl(i, j); if (!ctl()[i] || ctl()[i][1] !== c[1]) break; await tap(b, 'choice ' + c[3][j][1]); await step('choice ' + c[3][j][1]); ok(ctlEl(i, j)?.getAttribute('aria-pressed') === 'true', 'choice does not stay pressed', c[3][j][1]); if (deep && i === 0) await each(false); }
