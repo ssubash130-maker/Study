@@ -32,7 +32,7 @@ svg{display:block;max-width:100%}svg text{font-family:var(--round)}
 
 /* maths */
 .ce{white-space:nowrap}.ce sup,.ce sub{font-size:.72em;line-height:0}.ce small{font-size:.78em}.arw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .3em;text-align:center}.arw small{font-size:.68em;padding:0 .3em;max-width:9em}.arw b{font-size:1.25em;line-height:.8;font-weight:500}
-b.v{font-family:"Times New Roman",Cambria,Georgia,serif;font-size:1.08em}.run{justify-self:start;min-height:44px;padding:6px 16px}
+b.v{font-family:"Times New Roman",Cambria,Georgia,serif;font-size:1.08em}.run{justify-self:start;align-self:flex-start;min-height:44px;padding:6px 16px}
 .m i{font-family:"Times New Roman",Cambria,Georgia,serif;font-size:1.08em}
 .op{margin:0 .24em}.m sup,.m sub{font-size:.68em;line-height:0}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.2;margin:0 .15em}
@@ -92,7 +92,8 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .prose{display:grid;gap:10px}
 .key{background:var(--sun2);border-radius:16px;padding:16px 18px;font-size:18px;line-height:1.5}.key h3,.spot h3{font-size:16px;margin-bottom:4px}
 .spot{background:var(--blue2);border-radius:16px;padding:16px 18px}
-.wg{background:var(--panel);border-radius:18px;padding:12px;display:grid;gap:12px}
+.wg{background:var(--panel);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:12px}.wg>*{min-width:0}
+.pic.stay{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:2;background:var(--panel);padding-block:4px}.stay~.ctl button,.stay~.ctl input{scroll-margin-top:250px}
 .pic svg{width:100%;max-width:620px;margin:auto;height:auto}.drag{user-select:none;-webkit-user-select:none}
 .hd{cursor:grab;touch-action:none;outline-offset:0}.kn{fill:var(--red);stroke:var(--bg);stroke-width:3}.kn.ring{fill:transparent;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 4}.kn.bare{fill:transparent;stroke:transparent}.hd:focus-visible{outline:none}.hd:focus-visible .kn{stroke:var(--ink);stroke-width:4}
 .ctl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:end}
@@ -338,10 +339,12 @@ function mount(host, w, changed) {
     els = L.map((c, i) => c[0] === 'r' ? [ctl.querySelector(`input[data-i="${i}"]`), ctl.querySelector(`#${id}-${i}o`)] : [...ctl.querySelectorAll(`button[data-i="${i}"]`)]);
   }
   const spot = (h, k) => `<g class="${k ? 'tp' : 'hd'}" data-${k ? 't' : 'h'}="${h[0]}" tabindex="0" role="button" aria-label="${esc(k ? h[3] || h[0] : 'Move ' + (h[3] || h[0]) + ' with the arrow keys')}"><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${k ? Math.max(32, h[4] || 0) : 31}" fill="transparent"/>${k ? '' : `<circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${h[4] || 9}" class="kn${h[5] ? ' bare' : h[4] ? ' ring' : ''}"/>`}</g>`;
+  /* on a phone the picture stays in view while its controls are used, unless it is tall */
+  const stay = () => pic.classList && pic.classList.toggle('stay', innerWidth < 700 && size[1] / size[0] * (pic.clientWidth || 300) < innerHeight * .36);
   function draw() {
     const L = controls(), sh = shape(L); if (sh !== last) { last = sh; build(L); }
     const a = document.activeElement?.dataset, f = a?.h, t = a?.t, r = w.d(s) || {};
-    size = [r.w || 360, r1(r.h || 240)]; H = r.hs || []; Z = r.ts || [];
+    const z0 = size && size.join(); size = [r.w || 360, r1(r.h || 240)]; if (size.join() !== z0) stay(); H = r.hs || []; Z = r.ts || [];
     pic.hidden = r.v == null; const live = H.length || Z.length;
     if (r.v != null) { const v = `<svg viewBox="0 0 ${size[0]} ${size[1]}" class="${live ? 'drag' : ''}" ${live ? '' : 'role="img"'} aria-label="${esc(r.l || 'Interactive diagram')}">${r.v}${Z.map(h => spot(h, 1)).join('')}${H.map(h => spot(h, 0)).join('')}</svg>`; if (v !== shown) { pic.innerHTML = shown = v; if (f) pic.querySelector(`[data-h="${f}"]`)?.focus(); if (t) pic.querySelector(`[data-t="${t}"]`)?.focus(); } }
     if (out.was !== r.o) { out.innerHTML = r.o || ''; out.was = r.o; } out.hidden = !r.o;
@@ -375,13 +378,13 @@ function mount(host, w, changed) {
     if (!k || !h) return; e.preventDefault(); const z = w.step || 12; w.g(s, h[0], cl(h[1] + k[0] * z, 0, size[0]), cl(h[2] + k[1] * z, 0, size[1])); act();
   };
   if (w.tick) { // moves as often as the device draws, or half as often where one picture takes long; starts paused for people who ask their device for less motion
-    const rb = host.querySelector('.run'); let seen = true, past = 0, cost = 0; on = !calm();
+    const rb = host.querySelector('.run'); let seen = true, until = 0, past = 0, cost = 0; on = !calm();
     const show = () => { rb.textContent = on ? 'Pause' : 'Play'; out.setAttribute('aria-live', on ? 'off' : 'polite'); };
-    if (typeof IntersectionObserver === 'function') new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (!seen) past = 0; }).observe(pic);
-    const step = t => { if (!host.isConnected) return; if (on && seen && t - past >= (cost > 5 ? 30 : 14)) { const dt = past ? Math.min(.1, (t - past) / 1000) : .016; past = t; const a = performance.now(); w.tick(s, dt); draw(); cost += (performance.now() - a - cost) * .1; mount.frames = (mount.frames || 0) + 1; mount.cost = cost; } requestAnimationFrame(step); };
+    if (typeof IntersectionObserver === 'function') new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (!seen && performance.now() > until) past = 0; }).observe(pic); ctl.addEventListener('click', () => { until = performance.now() + 9000; }); ctl.addEventListener('input', () => { until = performance.now() + 9000; }); // what a control starts also runs to its end when the picture is out of view
+    const step = t => { if (!host.isConnected) return; if (on && (seen || t < until) && t - past >= (cost > 5 ? 30 : 14)) { const dt = past ? Math.min(.1, (t - past) / 1000) : .016; past = t; const a = performance.now(); w.tick(s, dt); draw(); cost += (performance.now() - a - cost) * .1; mount.frames = (mount.frames || 0) + 1; mount.cost = cost; } requestAnimationFrame(step); };
     rb.onclick = () => { on = !on; past = 0; Sound.play('tap'); show(); act(); }; show(); if (!on) w.tick(s, 0); requestAnimationFrame(step);
   }
-  draw();
+  draw(); if (typeof ResizeObserver === 'function') { let W = 0; new ResizeObserver(() => { if (W !== innerWidth) { W = innerWidth; stay(); } }).observe(pic); }
   mount.cur = { s, w, controls, spots: () => Z, handles: () => H, size: () => size };
   return { s, draw };
 }
@@ -1470,7 +1473,7 @@ const near1 = (p, i, k = 1.8) => cl(1.35 - Math.abs(p - i) * k, 0, 1);
       { t: 'Editing the message', sec: '5.5.3', p: ['Eukaryotic nuclei have at least three RNA polymerases. **I** makes 28S, 18S and 5.8S rRNA. **II** makes hnRNA, the precursor of mRNA. **III** makes tRNA, 5S rRNA and snRNA.', 'The first transcript does not work yet. **Splicing** removes introns and joins exons in order. **Capping** adds methyl guanosine triphosphate at the 5′ end. **Tailing** adds 200 to 300 adenylate residues at the 3′ end.'],
         key: 'hnRNA − introns + cap at 5′ + poly-A tail at 3′ = mRNA. Only then does it leave the nucleus.',
         wt: 'Process the hnRNA', wp: 'Tap each intron to cut it out. Then add cap and tail.',
-        w: { s: { i1: 0, i2: 0, a: 1, b: 1, cap: 0, tail: 0, w: '', c: 0 }, c: [['b', 'Add the cap', s => { s.cap = 1; s.w = ''; }], ['b', 'Add the tail', s => { s.tail = 1; s.w = ''; }], ['b', 'New hnRNA', s => { Object.assign(s, { i1: 0, i2: 0, a: 1, b: 1, cap: 0, tail: 0, w: '' }); }]], tap(s, id) { if (id[0] === 'i') { s[id] = 1; s.w = ''; Sound.play('drop'); } else { s.w = 'e'; Sound.play('bad'); } }, tick(s, dt) { s.c += dt; ease(s, 'a', s.i1 ? 0 : 1, dt, 4); ease(s, 'b', s.i2 ? 0 : 1, dt, 4); }, d(s) { const w1 = 46 * s.a, w2 = 46 * s.b, tot = 168 + w1 + w2, x0 = 170 - tot / 2, X = [x0, x0 + 56, x0 + 56 + w1, x0 + 112 + w1, x0 + 112 + w1 + w2], ok = s.i1 && s.i2 && s.cap && s.tail, y = 80 + Math.sin(s.c * 1.5) * 2; const loop = (k, x, i) => k ? G.op(1 - .5 * (1 - s[i ? 'b' : 'a']), G.pa(`M${x} 158q-22 0 -18 -18t22 -10t14 20`, 'none', 'soft', 6)) + G.tx(x, 186, 'intron out', 'soft', 12) : ''; return { h: 194, l: 'An RNA with exons and introns', v: (s.cap ? G.ln(X[0] - 14, y, X[0], y, 'ink', 4) + G.ci(X[0] - 22, y, 11, 'green', 'bg', 1.5) + G.tx(X[0] - 22, y - 18, 'cap', 'green', 13) : '') + [0, 2, 4].map((k, i) => G.re(X[k], y - 15, 56, 30, 'blue2', 'blue', 2.4) + G.tx(X[k] + 28, y + 5, `exon ${i + 1}`, 'blue', 13)).join('') + (s.i1 ? '' : G.re(X[1], y - 8, w1, 16, 'line', 'soft', 2)) + (s.i2 ? '' : G.re(X[3], y - 8, w2, 16, 'line', 'soft', 2)) + (s.tail ? Array.from({ length: 6 }, (_, i) => G.g(X[4] + 62 + i * 11, y + 3 * Math.sin(s.c * 3 + i), 1, G.tx(0, 5, 'A', 'red', 14))).join('') + G.tx(X[4] + 88, y - 18, 'tail', 'red', 13) : '') + G.tx(Math.max(10, X[0] - (s.cap ? 40 : 14)), y + 32, P5, 'ink', 13) + G.tx(Math.min(350, X[4] + 60 + (s.tail ? 60 : 8)), y + 32, P3, 'ink', 13) + loop(s.i1, 120, 0) + loop(s.i2, 240, 1), ts: [['e1', X[0] + 28, y, 'exon 1', 24], ...(s.i1 ? [] : [['i1', X[1] + w1 / 2, y, 'intron 1', 22]]), ['e2', X[2] + 28, y, 'exon 2', 24], ...(s.i2 ? [] : [['i2', X[3] + w2 / 2, y, 'intron 2', 22]]), ['e3', X[4] + 28, y, 'exon 3', 24]], o: say(s.w ? 'That is an exon. It belongs in the message, so it stays.' : ok ? 'Fully processed. This mRNA can leave the nucleus.' : `Still to do: ${[!(s.i1 && s.i2) && 'splicing', !s.cap && 'capping', !s.tail && 'tailing'].filter(Boolean).join(', ')}.`, s.w ? 'no' : ok ? 'ok' : '') }; } },
+        w: { s: { i1: 0, i2: 0, a: 1, b: 1, cap: 0, tail: 0, w: '', c: 0 }, c: [['b', 'Add the cap', s => { s.cap = 1; s.w = ''; }], ['b', 'Add the tail', s => { s.tail = 1; s.w = ''; }], ['b', 'New hnRNA', s => { Object.assign(s, { i1: 0, i2: 0, a: 1, b: 1, cap: 0, tail: 0, w: '' }); }]], tap(s, id) { if (id[0] === 'i') { s[id] = 1; s.w = ''; Sound.play('drop'); } else { s.w = 'e'; Sound.play('bad'); } }, tick(s, dt) { s.c += dt; ease(s, 'a', s.i1 ? 0 : 1, dt, 4); ease(s, 'b', s.i2 ? 0 : 1, dt, 4); }, d(s) { const w1 = 32 * s.a, w2 = 32 * s.b, tot = 150 + w1 + w2, x0 = 170 - tot / 2, X = [x0, x0 + 50, x0 + 50 + w1, x0 + 100 + w1, x0 + 100 + w1 + w2], ok = s.i1 && s.i2 && s.cap && s.tail, y = 80 + Math.sin(s.c * 1.5) * 2; const loop = (k, x, i) => k ? G.op(1 - .5 * (1 - s[i ? 'b' : 'a']), G.pa(`M${x} 158q-22 0 -18 -18t22 -10t14 20`, 'none', 'soft', 6)) + G.tx(x, 186, 'intron out', 'soft', 12) : ''; return { h: 194, l: 'An RNA with exons and introns', v: (s.cap ? G.ln(X[0] - 14, y, X[0], y, 'ink', 4) + G.ci(X[0] - 22, y, 11, 'green', 'bg', 1.5) + G.tx(X[0] - 22, y - 18, 'cap', 'green', 13) : '') + [0, 2, 4].map((k, i) => G.re(X[k], y - 15, 50, 30, 'blue2', 'blue', 2.4) + G.tx(X[k] + 25, y + 5, `exon ${i + 1}`, 'blue', 13)).join('') + (s.i1 ? '' : G.re(X[1], y - 8, w1, 16, 'line', 'soft', 2)) + (s.i2 ? '' : G.re(X[3], y - 8, w2, 16, 'line', 'soft', 2)) + (s.tail ? Array.from({ length: 6 }, (_, i) => G.g(X[4] + 58 + i * 10, y + 3 * Math.sin(s.c * 3 + i), 1, G.tx(0, 5, 'A', 'red', 14))).join('') + G.tx(X[4] + 83, y - 18, 'tail', 'red', 13) : '') + G.tx(Math.max(10, X[0] - (s.cap ? 40 : 14)), y + 32, P5, 'ink', 13) + G.tx(Math.min(350, X[4] + 54 + (s.tail ? 58 : 8)), y + 32, P3, 'ink', 13) + loop(s.i1, 120, 0) + loop(s.i2, 240, 1), ts: [['e1', X[0] + 25, y, 'exon 1', 24], ...(s.i1 ? [] : [['i1', X[1] + w1 / 2, y, 'intron 1', 22]]), ['e2', X[2] + 25, y, 'exon 2', 24], ...(s.i2 ? [] : [['i2', X[3] + w2 / 2, y, 'intron 2', 22]]), ['e3', X[4] + 25, y, 'exon 3', 24]], o: say(s.w ? 'That is an exon. It belongs in the message, so it stays.' : ok ? 'Fully processed. This mRNA can leave the nucleus.' : `Still to do: ${[!(s.i1 && s.i2) && 'splicing', !s.cap && 'capping', !s.tail && 'tailing'].filter(Boolean).join(', ')}.`, s.w ? 'no' : ok ? 'ok' : '') }; } },
         spot: 'Split genes are probably very old. Splicing may be a memory of the RNA world.',
         ex: { q: 'An hnRNA has 1200 bases, with two introns of 350 and 250. It gets a tail of 200 A. How long is the mRNA, without the cap?', s: ['After splicing: $1200 − 350 − 250 = 600$', 'With the tail: $600 + 200 = 800$ bases'] },
         chk: [{ q: 'Which enzyme transcribes hnRNA?', o: ['RNA polymerase II', 'RNA polymerase I', 'RNA polymerase III', 'DNA polymerase'], why: 'I makes rRNA, III makes tRNA, 5S rRNA and snRNA.' }] },
@@ -2893,7 +2896,7 @@ async function work(win, o) {
   const X = () => win.trial(), $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
   win.onerror = m => { errs++; no('error', m); };
   const ev = (el, type, x, y) => el.dispatchEvent(o.event ? o.event(type, x, y) : type === 'click' ? new win.MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, view: win }) : new win.PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, pointerType: 'touch', isPrimary: true }));
-  const near = el => { if (!real) return; const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > win.innerHeight - 10) el.scrollIntoView({ block: 'center', behavior: 'instant' }); };
+  const near = el => { if (!real) return; const r = el.getBoundingClientRect(); const k = d.querySelector('.pic.stay'), low = k && !k.contains(el) && el.closest('.wg') ? k.getBoundingClientRect().height + 60 : 70; if (r.top < low || r.bottom > win.innerHeight - 10) el.scrollIntoView({ block: 'center', behavior: 'instant' }); };
   /* a finger tap in the middle of a control: it must be big enough and nothing may lie over it */
   const tap = async (el, what) => {
     if (!ok(el, 'missing', what)) return false; if (!ok(!el.disabled, 'disabled', what)) return false; near(el); const b = el.getBoundingClientRect(), c = el.getAttribute('data-t') && el.lastElementChild, v = c && el.closest('svg'), g = v && v.getBoundingClientRect(), z = v && v.getAttribute('viewBox').split(' '), [x, y] = v ? [g.left + c.getAttribute('cx') / z[2] * g.width, g.top + c.getAttribute('cy') / z[3] * g.height] : [b.left + b.width / 2, b.top + b.height / 2]; let hit = el; n.taps++;
@@ -2930,6 +2933,7 @@ async function work(win, o) {
     await each(ctl()[0]?.[0] === 'o'); ok(seen.size > 1, 'widget does not react');
     const rb = $('#wid .run'); if (rb && real) { // it must stand still when paused, and again out of sight
       near($('#wid .pic')); if (rb.textContent === 'Play') await tap(rb, 'play'); let p = pic(); for (let i = 0; i < 8 && pic() === p; i++) await wait(.06); if (pic() !== p) n.moving++; await tap(rb, 'pause'); ok(rb.textContent === 'Play', 'pause button'); p = pic(); await wait(.12); ok(pic() === p, 'moves while paused'); await tap(rb, 'play'); ok(rb.textContent === 'Pause', 'play button');
+      if (!n.still) { n.still = 1; const e = $('#nx') || $('#end'); await wait(9.4); $('#wid .pic').scrollIntoView({ block: 'center', behavior: 'instant' }); await wait(.3); const m0 = pic(); await wait(.3); ok(pic() !== m0, 'stopped while in view'); win.scrollTo(0, 0); await wait(.4); const r = $('#wid .pic').getBoundingClientRect(); if (r.top > win.innerHeight) { const m1 = pic(); await wait(.4); ok(pic() === m1, 'moves while out of view') && (n.rests = 1); } }
     }
     return k;
   };
