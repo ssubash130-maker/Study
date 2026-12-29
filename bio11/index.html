@@ -333,6 +333,7 @@ function mount(host, w, changed) {
   const controls = () => typeof w.c === 'function' ? w.c(s) : (w.c || []);
   const shape = L => JSON.stringify(L.map(c => [c[0], c[1], c[2], typeof c[3] === 'number' ? 0 : c[3]]));
   function build(L) {
+    const a = document.activeElement, f = a?.closest?.('.ctl') === ctl && a.dataset; // the pressed control keeps the keyboard's place when its neighbours change
     ctl.innerHTML = L.map((c, i) => {
       if (c[0] === 'r') return `<label class="rng" for="${id}-${i}"><span>${T(c[2])}</span><output id="${id}-${i}o"></output><input type="range" id="${id}-${i}" data-i="${i}" data-key="${c[1]}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></label>`;
       if (c[0] === 'o') return `<div class="seg" role="group" aria-label="${esc((c[2] || 'Choose').replace(/[$«»{}^]/g, ''))}">${c[2] ? `<span>${T(c[2])}</span>` : ''}${c[3].map((q, k) => `<button type="button" data-i="${i}" data-key="${c[1]}" data-k="${k}">${T(q[1])}</button>`).join('')}</div>`;
@@ -340,6 +341,7 @@ function mount(host, w, changed) {
     }).join('');
     ctl.hidden = !ctl.innerHTML; was = [];
     els = L.map((c, i) => c[0] === 'r' ? [ctl.querySelector(`input[data-i="${i}"]`), ctl.querySelector(`#${id}-${i}o`)] : [...ctl.querySelectorAll(`button[data-i="${i}"]`)]);
+    if (f && f.i) ctl.querySelector(`[data-i="${f.i}"]${f.k ? `[data-k="${f.k}"]` : ''}`)?.focus({ preventScroll: true });
   }
   const spot = (h, k) => `<g class="${k ? 'tp' : 'hd'}" data-${k ? 't' : 'h'}="${h[0]}" tabindex="0" role="button" aria-label="${esc(k ? h[3] || h[0] : 'Move ' + (h[3] || h[0]) + ' with the arrow keys')}"><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${k ? Math.max(32, h[4] || 0) : 31}" fill="transparent"/>${k ? '' : `<circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${h[4] || 9}" class="kn${h[5] ? ' bare' : h[4] ? ' ring' : ''}"/>`}</g>`;
   function draw() {
@@ -2792,8 +2794,8 @@ G.cr = (k, x, y, z = 1, c = 0) => G.at(x, y, CR[k](c), 0, z);
     ],
     lab: { t: 'The growth lab', p: 'Test five regulators, light a coleoptile from one side, and trim a shoot.',
       w: multi([['b', 'Test bench', bench], ['c', 'Coleoptile', colew], ['g', 'Growth curve', grab({ s: { t: 2, k: 's', c: 0 }, c: [['o', 'k', 'Curve', [['s', 'S-curve'], ['l', 'arithmetic'], ['e', 'exponential']]], ['r', 't', 'Day', 0, 10, 1]], tick(s, dt) { s.c += dt; }, d(s) { const F = { s: sig, l: t => 8 + 8 * t, e: t => 3 * Math.exp(.345 * t) }[s.k], g = axes(0, 10, 0, 100, { H: 216, xl: 'days', yl: 'size', xt: [0, 2, 4, 6, 8, 10], yt: [0, 50, 100] }), y = F(s.t); return { h: 216, l: 'A growth curve', v: g.g + g.fn(F, 'green', 3.6) + G.dot(g.X(s.t), g.Y(y), 'red', 8), o: say(s.k === 'l' ? `Size ${fx(y, 0)}. The same amount, 8, is added every day.` : s.k === 'e' ? `Size ${fx(y, 0)}. It doubles about every 2 days.` : `${s.t < 3 ? 'Lag phase: slow at first.' : s.t < 7 ? 'Exponential phase: fast growth.' : 'Stationary phase: growth comes to a stop.'} Size ${fx(y, 0)}.`, 'ok') }; } }, 'the point on the curve', s => [44 + s.t / 10 * 302, 180 - { s: sig, l: t => 8 + 8 * t, e: t => 3 * Math.exp(.345 * t) }[s.k](s.t) * 1.56], (s, x) => { s.t = snap((x - 44) / 30.2, 0, 10, 1); })]]),
-      mis: [['Make the rosette cabbage bolt.', s => { const q = stat(s, 'b'); return q.t === 'ros' && q.h === 'gib' && q.z > .8; }, [['o', 'lab', 'b'], ['o', 't', 'ros'], ['o', 'h', 'gib'], ['b', 'Apply'], ['w', 2.5]]],
-        ['Find a treatment that keeps the lit coleoptile straight although its tip is still there.', s => stat(s, 'c').k === 'o' && stat(s, 'c').z > .6, [['o', 'lab', 'c'], ['o', 'k', 'o'], ['w', 3]]],
+      mis: [['Make the rosette cabbage bolt.', s => { const q = stat(s, 'b'); return q.t === 'ros' && q.h === 'gib' && q.on === 1; }, [['o', 'lab', 'b'], ['o', 't', 'ros'], ['o', 'h', 'gib'], ['b', 'Apply']]],
+        ['Find a treatment that keeps the lit coleoptile straight although its tip is still there.', s => stat(s, 'c').k === 'o', [['o', 'lab', 'c'], ['o', 'k', 'o']]],
         ['Show a day in the stationary phase of the S-curve.', s => stat(s, 'g').k === 's' && stat(s, 'g').t >= 8, [['o', 'lab', 'g'], ['o', 'k', 's'], ['r', 't', 9]]]] },
     game: [
       [mq(10, a => `Which growth regulator ${a}?`, EFF, 'Growth, division, ripening or stress?'),
@@ -3134,7 +3136,7 @@ G.cr = (k, x, y, z = 1, c = 0) => G.at(x, y, CR[k](c), 0, z);
     ],
     lab: { t: 'The heart and blood lab', p: 'Match blood groups, freeze a heartbeat, follow both circuits, and look into an artery.',
       w: multi([['b', 'Blood bank', trans], ['h', 'Heart', beat], ['c', 'Circuits', circ], ['a', 'Artery', art]]),
-      mis: [['A patient of group B needs blood. Give it from a donor of another group, safely.', s => { const q = stat(s, 'b'); return q.r === 'B' && q.d === 'O' && q.z > .6; }, [['o', 'lab', 'b'], ['o', 'r', 'B'], ['o', 'd', 'O'], ['w', 2]]],
+      mis: [['A patient of group B needs blood. Give it from a donor of another group, safely.', s => { const q = stat(s, 'b'); return q.r === 'B' && q.d === 'O'; }, [['o', 'lab', 'b'], ['o', 'r', 'B'], ['o', 'd', 'O']]],
         ['Freeze the heart while its semilunar valves are open.', s => { const q = stat(s, 'h'); return q.m === 's' && VE(q.x / 100) > .35 && Math.abs(q.u - q.x / 100) < .04; }, [['o', 'lab', 'h'], ['o', 'm', 's'], ['r', 'x', 40], ['w', 2]]],
         ['Show only the circuit that feeds the body.', s => stat(s, 'c').k === 's', [['o', 'lab', 'c'], ['o', 'k', 's']]]] },
     game: [
@@ -3852,7 +3854,7 @@ async function work(win, o) {
       for (let k = 0; k < 13 && $('#ask'); k++) { const r = X().run, st = r.st; ok(st === Math.floor(k / 2), 'stage order'); if (k === 1) await tap($('#ask [data-hint]'), 'hint'); clean('stage ' + (st + 1)); await answer(r.q, mode === 'win'); await wait(.02); ok($('#ask .sol li'), 'no solution'); left = X().run.hearts; await tap($('#ask .fb button'), 'next'); await wait(.02); }
       const t = $('#app').textContent; ok(mode === 'win' ? /You reached the flag/.test(t) && X().P.stars[c.id] === 3 && left === 3 : /Out of hearts/.test(t) && left === 0, 'end of game'); ok($$('.res > div').length, 'accuracy list'); clean('result'); n.games++; say1(`Game ${c.id}, ${mode === 'win' ? 'all right, 3 stars' : 'all wrong, out of hearts'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
     async vault() { const was = bad.length; await go('vault'); clean('vault'); const all = $$('.vault article').length, q = $('#vq'), type = async t => { q.value = t; q.dispatchEvent(o.event ? o.event('input') : new win.Event('input', { bubbles: true })); await wait(.02); }; for (const t of ['xylem', 'nephron', 'meiosis']) { await type(t); const k = $$('.vault article').length; ok(k > 0 && k < all, 'search', t, k); } await type('zzz'); ok(/Nothing/.test($('#vn').textContent), 'empty search'); await type('');
-      const hrefs = $$('.vault a').map(a => a.getAttribute('href')); for (let i = 0; i < hrefs.length; i += o.every || 1) { await go('vault'); await tap($$('.vault a')[i], 'jump to lesson'); await wait(.04); ok(win.location.hash === hrefs[i] && $('.les h2'), 'vault link', hrefs[i]); n.links++; } say1(`Vault: ${all} cards, ${n.links} links ${bad.length > was ? 'PROBLEM' : 'fine'}`); },
+      const hrefs = $$('.vault a').map(a => a.getAttribute('href')); for (let i = 0; i < hrefs.length; i += o.every || 1) { await go('vault'); await tap($$('.vault a')[i], 'jump to lesson'); await wait(real ? .15 : .04); ok(win.location.hash === hrefs[i] && $('.les h2'), 'vault link', hrefs[i]); n.links++; } say1(`Vault: ${all} cards, ${n.links} links ${bad.length > was ? 'PROBLEM' : 'fine'}`); },
     async arena() { for (const mode of ['all right', 'half right', 'stopped early']) { const was = bad.length; await go('arena'); at = 'arena ' + mode; if ($('#again')) { await tap($('#again'), 'again'); await wait(.03); } await tap($('#go'), 'start'); await wait(.03); const b = X().boss, N = b.qs.length; let r = 0;
       for (let i = 0; i < N; i++) { if (mode === 'stopped early' && i === 3) { await tap($('#quit'), 'finish'); await wait(.05); await tap($('dialog [data-n]'), 'cancel'); await wait(.05); ok($('#ask'), 'carry on'); await tap($('#quit'), 'finish'); await wait(.05); await tap($('dialog [data-y]'), 'yes'); break; } ok(/left/.test($('#tm').textContent), 'clock'); clean('question'); const y = mode !== 'half right' || i % 2 === 0; await answer(b.qs[i], y); r += y; const el = $('#ask'); for (let z = 0; z < 60 && el.isConnected; z++) await wait(.02); }
       await wait(.1); const p = Math.round(r / N * 100); ok($('.big')?.textContent === grade(p), 'grade', $('.big')?.textContent, p); ok($$('.sol').length === N - r, 'missed solutions'); clean('grade'); n.arena++; say1(`Arena, ${mode}: ${N} questions, grade ${$('.big')?.textContent} ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
