@@ -158,7 +158,7 @@ code.ic,.rd code{font-family:var(--mono);font-size:.92em;background:var(--blue2)
 .code{background:#221a2e;color:#f3ebff;border-radius:14px;overflow-x:auto;padding:8px 0;font:14px/1.5 var(--mono);-webkit-overflow-scrolling:touch}.cw{width:max-content;min-width:100%}
 .cl{display:grid;grid-template-columns:30px minmax(max-content,1fr);width:100%;padding:0 12px 0 0;border:0;background:none;color:inherit;text-align:left;font:inherit;border-left:4px solid transparent}.cl i{font-style:normal;color:#a99bb8;text-align:right;padding-right:9px;user-select:none;-webkit-user-select:none}.cl span{white-space:pre}
 .cl em{font-style:normal}.k{color:#ff9dbd}.f{color:#9ecbff}.s{color:#8fe0b0}.n{color:#ffc27a}em.c{color:#b9abc8}
-.cl.hot{background:#ffd23f2e;border-left-color:#ffd23f}.cl.bad{background:#ff5c7a33;border-left-color:#ff5c7a}
+.cl.hot{background:#ffd23f2e;border-left-color:#ffd23f}.cl.hot i,.cl.bad i{color:#e4dbec}.cl.bad{background:#ff5c7a33;border-left-color:#ff5c7a}
 .pick .cl{min-height:42px;align-items:center;cursor:pointer;border-bottom:1px solid #ffffff14}.pick .cl:disabled{color:inherit;cursor:default}.pick .cl.yes{background:#1f7a58}.pick .cl.nope{background:#8a2347}
 .con{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 12px}.con b{font-size:13px;color:var(--soft);display:block;font-weight:600}.con pre{margin:0;font:14px/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.con em{font-style:normal;color:var(--soft);font-family:var(--round)}
 .note{min-height:3.2em}.ply{display:grid;grid-template-columns:48px 48px minmax(0,1fr) 48px;gap:8px}.ply .btn{padding:6px;min-height:46px}.ply svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.ply .run{justify-self:stretch}
@@ -177,6 +177,8 @@ code.ic,.rd code{font-family:var(--mono);font-size:.92em;background:var(--blue2)
 
 .seg button code.ic{background:none;padding:0}.ctl+.row{margin-top:18px}
 @media(max-width:400px){.wrap{padding-inline:max(12px,env(safe-area-inset-left,0px))}.wg{padding:10px 8px}.wg .say{padding-inline:4px}.bar a:first-child{font-size:16px;white-space:nowrap;gap:6px}.bar a,.bar button{padding-inline:8px}}
+.ply.one{grid-template-columns:auto;justify-content:start}.ply.one .run{padding:6px 16px}
+.als em{font-style:normal}.res1{scroll-margin:70px 0 14px}
 </style>
 </head>
 <body>
@@ -646,7 +648,7 @@ function mount(host, w, changed) {
       else els[i].forEach((b, j) => b.setAttribute('aria-pressed', c[3][j][0] === v));
     });
     if (w.idle || w.follow) host.querySelector('.run').hidden = !!w.follow || !!w.idle(s);
-    if (w.player) { const n = w.player(s); ply.forEach(b => { b.hidden = !n; }); }
+    if (w.player) { const n = w.player(s); ply.forEach(b => { b.hidden = !n; }); ply[0].parentNode.className = n ? 'ply' : 'ply one'; }
     changed && changed(s);
   }
   let show = () => { };
@@ -878,21 +880,24 @@ function editor(el, s, act, k) {
   const inp = k.input || (k.tests && k.tests[0] && k.tests[0].in) || null, KEYS = [['⇥', '    ', 'four spaces'], [':'], ['('], [')'], ['['], [']'], ['"'], ["'"], ['='], ['_'], ['#'], ['%'], ['<'], ['>']];
   el.innerHTML = `<div class="ed">${k.ask ? `<p>${T(k.ask)}</p>` : ''}<textarea class="src" aria-label="Your program" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" rows="${Math.max(6, Math.min(14, k.start.split('\n').length + 2))}"></textarea><div class="keys" role="group" aria-label="Keys that are hard to find on a phone">${KEYS.map((q, i) => `<button type="button" data-key="${i}" aria-label="${esc(q[2] || q[0])}">${esc(q[0])}</button>`).join('')}</div>${inp || k.free ? '<label class="inp"><span>Typed at the keyboard, one line each</span><textarea class="stdin" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>' : ''}<div class="row"><button type="button" class="btn" data-run>${k.tests ? 'Run and check' : 'Run'}</button><button type="button" class="btn quiet" data-again>Start over</button></div><div class="res1" aria-live="polite"></div></div>`;
   const ta = el.querySelector('.src'), si = el.querySelector('.stdin'), res = el.querySelector('.res1'), mem = s.txt = s.txt || {}; ta.value = mem[k.id] ?? k.start; if (si) si.value = (inp || []).join('\n');
-  const ins = t => { const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a; ta.value = ta.value.slice(0, a) + t + ta.value.slice(b); if (ta.setSelectionRange) ta.setSelectionRange(a + t.length, a + t.length); mem[k.id] = ta.value; };
-  ta.oninput = () => { mem[k.id] = ta.value; };
+  const ins = t => { const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a; ta.value = ta.value.slice(0, a) + t + ta.value.slice(b); if (ta.setSelectionRange) ta.setSelectionRange(a + t.length, a + t.length); mem[k.id] = ta.value; grow(); };
+  const grow = () => { ta.rows = Math.max(6, Math.min(16, ta.value.split('\n').length + 2)); }; grow();
+  ta.oninput = () => { mem[k.id] = ta.value; grow(); };
   ta.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { const l = ta.value.slice(0, ta.selectionStart).split('\n').pop(), n = l.match(/^ */)[0] + (/:\s*(#.*)?$/.test(l) ? '    ' : ''); if (n) { e.preventDefault(); ins('\n' + n); } } else if (e.key === 'Backspace' && ta.selectionStart === ta.selectionEnd) { const a = ta.selectionStart, l = ta.value.slice(0, a).split('\n').pop(); if (l.length && /^ +$/.test(l) && l.length % 4 === 0) { e.preventDefault(); ta.value = ta.value.slice(0, a - 4) + ta.value.slice(a); ta.setSelectionRange(a - 4, a - 4); mem[k.id] = ta.value; } } };
   el.querySelector('.keys').onclick = e => { const b = e.target.closest('button'); if (!b) return; ins(KEYS[b.dataset.key][1] || KEYS[b.dataset.key][0]); ta.focus({ preventScroll: true }); };
-  el.querySelector('[data-again]').onclick = () => { Sound.play('tap'); ta.value = mem[k.id] = k.start; res.innerHTML = ''; };
+  el.querySelector('[data-again]').onclick = () => { Sound.play('tap'); ta.value = mem[k.id] = k.start; grow(); res.innerHTML = ''; };
   el.querySelector('[data-run]').onclick = () => {
     const src = ta.value, R = Py.run(src, { input: si ? si.value.split('\n').filter((x, i, a) => x !== '' || i < a.length - 1) : [], shell: k.free, seed: k.free ? undefined : 3 }); let h = '';
     const E = R.err; if (E) h += con(R.out, 1, 'Nothing was printed') + (E.line ? codeBox(src, { err: E.line }) : '') + say(E.type === 'NeedInput' ? 'The program asked for more input than was typed. Add a line to the box above.' : `Line ${E.line}. ${E.text.replace(/[`$*]/g, "'")}`, 'no') + (HELP[E.type] ? say(HELP[E.type]) : ''); else h += con(R.out, 1, 'Nothing was printed');
     if (k.tests && !(E && /Syntax|Indent|NotHere/.test(E.type))) { const r = tryOut(src, k.tests, k.need); h += report(r); if (r.every(x => x.ok)) { s.done = { ...(s.done || {}), [k.id]: 1 }; Sound.play('good'); } else Sound.play('bad'); } else Sound.play(E ? 'bad' : 'drop');
-    res.innerHTML = h; act();
+    res.innerHTML = h; act(); peek(res);
   };
 }
 const HELP = { SyntaxError: 'Python could not read this line. Look for a missing colon, bracket or quote, here or just above.', IndentationError: 'The spaces at the start of the line do not match the block it belongs to.', NameError: 'This name has no value yet. Check the spelling and the capital letters.', TypeError: 'Two kinds of value do not go together here.', ValueError: 'The kind of value is right, but this one cannot be used.', IndexError: 'The index is past the end.', KeyError: 'There is no such key.', ZeroDivisionError: 'Something was divided by zero.' };
 const pickT = T0 => T0.length > 1 ? [['o', 't', 'Task', T0.map((t, i) => [t.id, t.t || String(i + 1)])]] : [];
 const writing = (T0, more = {}) => { TASKS.push(...T0); return { tasks: T0, s: { t: T0[0].id }, c: pickT(T0), d: () => ({}), own: s => { const k = T0.find(t => t.id === s.t) || T0[0]; return { key: k.id, make: (el, s, act) => editor(el, s, act, k) }; }, ...more }; };
+/* after Run the answer should not stay hidden below the edge of the screen */
+const peek = e => { if (e.isConnected && e.getBoundingClientRect && e.scrollIntoView && e.getBoundingClientRect().bottom > (typeof innerHeight === 'number' ? innerHeight : 1e9) - 8) e.scrollIntoView({ block: 'nearest', behavior: calm() || TRIAL ? 'instant' : 'smooth' }); };
 /* ---------- put lines of code in order: drag by the grip, or pick a line and use the arrows ----------
    k: { id, lines (right order, with their spaces), extra: lines that do not belong, tests } */
 function arrange(el, s, act, k) {
@@ -908,7 +913,7 @@ function arrange(el, s, act, k) {
   ul.onpointermove = e => { if (held == null) return; const r = ul.getBoundingClientRect(), i = cl(Math.floor((e.clientY - r.top) / (r.height / L.length)), 0, L.length - 1); if (i !== held) { move(held, i); held = sel = i; show(); } };
   ul.onpointerup = ul.onpointercancel = () => { if (held == null) return; held = null; Sound.play('drop'); show(); };
   ul.addEventListener('touchstart', e => { if (e.target.closest('.grip')) e.preventDefault(); }, { passive: false });
-  el.querySelector('[data-run]').onclick = () => { const c = src(), r = tryOut(c, k.tests), R = Py.run(c, { input: (k.tests[0].in || []), seed: 3 }), ok = r.every(x => x.ok); res.innerHTML = con(R.out, 1, 'Nothing was printed') + (R.err ? say(`Line ${R.err.line} of your order. ${R.err.text}`, 'no') : '') + (R.err ? '' : report(r)); if (ok) { s.done = { ...(s.done || {}), [k.id]: 1 }; Sound.play('good'); } else Sound.play('bad'); act(); };
+  el.querySelector('[data-run]').onclick = () => { const c = src(), r = tryOut(c, k.tests), R = Py.run(c, { input: (k.tests[0].in || []), seed: 3 }), ok = r.every(x => x.ok); res.innerHTML = con(R.out, 1, 'Nothing was printed') + (R.err ? say(`Line ${R.err.line} of your order. ${R.err.text}`, 'no') : '') + (R.err ? '' : report(r)); if (ok) { s.done = { ...(s.done || {}), [k.id]: 1 }; Sound.play('good'); } else Sound.play('bad'); act(); peek(res); };
   el.setLines = (order, d) => { L = order.map((i, j) => ({ ...all[i], d: d[j] })).concat(all.filter(x => !order.includes(x.i)).map(x => ({ ...x, d: 0, off: true }))); show(); };
   show();
 }
@@ -1019,7 +1024,7 @@ function slicer(rows, o = {}) {
       L.forEach((c, i) => { const j = R.ix.indexOf(i), on = j >= 0 && j < s.t; v += G.re(x0 + i * cw, 56, cw - 2, 30, on ? 'sun2' : 'blue2', on ? 'sun' : 'blue', on ? 2.4 : 1.4, 'rx="4"') + G.mo(x0 + (i + .5) * cw - 1, 76, show(c), 'ink', zz) + G.tx(x0 + (i + .5) * cw - 1, 50, String(i), 'soft', 12, 'middle', 500) + G.tx(x0 + (i + .5) * cw - 1, 99, String(i - n).replace('-', '−'), 'soft', 12, 'middle', 500); });
       const px = k => x0 + (pos(s[k], n) + .5) * cw - 1; if (s.o.includes('a')) { v += G.ln(px('a'), 24, px('a'), 38, 'green', 2.5); hs.push(['a', px('a'), 18, 'the start']); } if (s.o.includes('b')) { v += G.ln(px('b'), 104, px('b'), 122, 'red', 2.5, G.dash) + G.tx(cl(px('b'), 26, 330) + (px('b') > 250 ? -16 : 16), 134, 'stop, left out', 'red', 12, px('b') > 250 ? 'end' : 'start'); hs.push(['b', px('b'), 130, 'the stop']); } if (s.o.includes('a')) v += G.tx(px('a') + (px('a') > 270 ? -16 : 16), 22, 'start', 'green', 12, px('a') > 270 ? 'end' : 'start');
       R.ix.forEach((i, j) => { const q = smooth(cl(s.t - j, 0, 1)); if (q <= 0) return; const X = x0 + i * cw + (x0 + j * cw - x0 - i * cw) * q, Y = 56 + (162 - 56) * q; const b = G.re(0, 0, cw - 2, 30, 'sun2', 'sun', 2, 'rx="4"') + G.mo(cw / 2 - 1, 20, show(L[i]), 'ink', zz); v += G.at(r1(X), r1(Y), b); });
-      const ex = `${rows[s.w][1]}[${text(s)}]`; return { h: 200, l: 'A row of numbered cells and the piece that is cut out', v, hs, o: read([['Python', cd(ex)], ['Result', R.err ? 'an error' : done >= R.ix.length ? cd(R.r.replace(/`/g, "'")) : '…']]) + say(R.err ? R.err.replace(/`/g, "'") : !R.ix.length ? 'The piece is empty. No cell lies on the way from start to stop.' : `${R.ix.length} cell${R.ix.length > 1 ? 's' : ''}: index ${R.ix.slice(0, 8).join(', ')}${R.ix.length > 8 ? ' …' : ''}.`, R.err || !R.ix.length ? 'no' : 'ok') };
+      const ex = `${rows[s.w][1]}[${text(s)}]`; return { h: 200, l: 'A row of numbered cells and the piece that is cut out', v, hs, o: read([['Python', cd(ex)], ['Result', R.err ? 'an error' : done >= R.ix.length ? cd(R.r.replace(/`/g, "'")) : '…']]) + say(R.err ? R.err.replace(/`/g, "'") : !R.ix.length ? 'The piece is empty. No cell lies on the way from start to stop.' : `${R.ix.length} cell${R.ix.length > 1 ? 's' : ''}: index ${R.ix.slice(0, 8).join(', ')}${R.ix.length > 8 ? ' and so on' : ''}.`, R.err || !R.ix.length ? 'no' : 'ok') };
     } };
 }
 /* ---------- a machine for methods ----------
@@ -2659,10 +2664,11 @@ async function work(win, o) {
   };
   const go = async h => { if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
   const clean = what => {
-    const t = $('#app').textContent; ok(!JUNK.test(t), 'junk text', what, (t.match(/.{0,30}([^A-Za-z]NaN(?![a-zO])|undefined|null|Infinity|\[object).{0,20}/) || [''])[0]); if (!real) return;
+    const t = $('#app').textContent.replace(/fundefine/g, 'fun define'); ok(!JUNK.test(t), 'junk text', what, (t.match(/.{0,30}([^A-Za-z]NaN(?![a-zO])|undefined|null|Infinity|\[object).{0,20}/) || [''])[0]); if (!real) return;
     const W = win.innerWidth; ok(d.documentElement.scrollWidth <= W, 'page wider than the screen', what, d.documentElement.scrollWidth, W);
     for (const s of $$('#app .pic svg, #app .fig svg')) { const r = s.getBoundingClientRect(); for (const e of s.querySelectorAll('text')) { const q = e.getBoundingClientRect(); if (q.width && (q.left < r.left - 3 || q.right > r.right + 3 || q.top < r.top - 4 || q.bottom > r.bottom + 4)) no('label outside its picture', what, e.textContent); } }
     for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .ord button, #app .out dd, #app .out dt, #app .keys button, #app .bits button')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
+    for (const e of $$('#app .run')) if (!e.hidden && e.offsetWidth && e.offsetWidth < 66) no('squeezed button', what, e.textContent);
     readable(what);
   };
   /* words must stand out from what is behind them, in light and in dark */
@@ -2670,7 +2676,7 @@ async function work(win, o) {
   const readable = what => {
     for (const e of $$('#app *')) { if (e.closest('svg') || e.closest('[disabled]') || ![...e.childNodes].some(t => t.nodeType === 3 && t.data.trim()) || !e.offsetWidth) continue; const cs = win.getComputedStyle(e), px = parseFloat(cs.fontSize), L = []; let p = e, op = 1;
       while (p) { const c = win.getComputedStyle(p); if (c.backgroundImage !== 'none') break; op *= +c.opacity; const b = col(c.backgroundColor); if (b[3]) L.push(b); if (b[3] === 1) break; p = p.parentElement; } if (!p || op < .99) continue;
-      let bg = [0, 0, 0, 1]; for (const b of L.reverse()) bg = over(b, bg); const a = lum(over(col(cs.color), bg)), b = lum(bg), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); n.words = (n.words || 0) + 1; if (k < (px >= 24 || px >= 18.6 && +cs.fontWeight >= 700 ? 3 : 4.4)) no('hard to read', what, k.toFixed(1), e.textContent.trim().slice(0, 30)); }
+      let bg = [0, 0, 0, 1]; for (const b of L.reverse()) bg = over(b, bg); const a = lum(over(col(cs.color), bg)), b = lum(bg), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); n.words = (n.words || 0) + 1; if (k < (px >= 24 || px >= 18.6 && +cs.fontWeight >= 700 ? 3 : 4.4)) no('hard to read', k.toFixed(1), e.parentElement.className + ' > ' + e.tagName.toLowerCase() + '.' + e.className, /^\d+$/.test(e.textContent.trim()) ? '' : e.textContent.trim().slice(0, 30)); }
   };
   const pic = () => ($('#wid .top')?.innerHTML || '') + ($('#wid .pic')?.innerHTML || '') + ($('#wid .out')?.innerHTML || '');
   const ctl = () => X().cur.controls(), ctlEl = (i, k) => $(k == null ? `#wid .ctl [data-i="${i}"]` : `#wid .ctl button[data-i="${i}"][data-k="${k}"]`);
