@@ -93,6 +93,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .key{background:var(--sun2);border-radius:16px;padding:16px 18px;font-size:18px;line-height:1.5}.key h3,.spot h3{font-size:16px;margin-bottom:4px}
 .spot{background:var(--blue2);border-radius:16px;padding:16px 18px}
 .wg{background:var(--panel);border-radius:18px;padding:12px;display:grid;gap:12px}
+.wg.stick .pic{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:3;background:var(--panel);box-shadow:0 9px 9px -9px rgba(0,0,0,.45)}#go{margin-top:14px}
 .pic svg{width:100%;max-width:620px;margin:auto;height:auto}.drag{user-select:none;-webkit-user-select:none}
 .hd{cursor:grab;touch-action:none;outline-offset:0}.kn{fill:var(--red);stroke:var(--bg);stroke-width:3}.kn.ring{fill:transparent;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 4}.kn.bare{fill:transparent;stroke:transparent}.hd:focus-visible{outline:none}.hd:focus-visible .kn{stroke:var(--ink);stroke-width:4}
 .ctl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:end}
@@ -344,9 +345,10 @@ function mount(host, w, changed) {
   function draw() {
     const L = controls(), sh = shape(L); if (sh !== last) { last = sh; build(L); }
     const a = document.activeElement?.dataset, f = a?.h, t = a?.t, r = w.d(s) || {};
-    size = [r.w || 360, r1(r.h || 240)]; H = r.hs || []; Z = r.ts || [];
+    const sz = [r.w || 360, r1(r.h || 240)], turn = sz.join() !== size.join() || shown == null; size = sz; H = r.hs || []; Z = r.ts || [];
     pic.hidden = r.v == null; const live = H.length || Z.length;
     if (r.v != null) { const v = `<svg viewBox="0 0 ${size[0]} ${size[1]}" class="${live ? 'drag' : ''}" ${live ? '' : 'role="img"'} aria-label="${esc(r.l || 'Interactive diagram')}">${r.v}${Z.map(h => spot(h, 1)).join('')}${H.map(h => spot(h, 0)).join('')}</svg>`; if (v !== shown) { pic.innerHTML = shown = v; if (f) pic.querySelector(`[data-h="${f}"]`)?.focus(); if (t) pic.querySelector(`[data-t="${t}"]`)?.focus(); } }
+    if (turn) fit();
     if (out.was !== r.o) { out.innerHTML = r.o || ''; out.was = r.o; } out.hidden = !r.o;
     L.forEach((c, i) => {
       const v = s[c[1]], k = c[0] === 'r' ? v + '|' + c[3] + '|' + c[4] : v; if (c[0] === 'b' || was[i] === k) return; was[i] = k;
@@ -355,6 +357,8 @@ function mount(host, w, changed) {
     });
     changed && changed(s);
   }
+  /* where it leaves room for the controls, the picture stays in sight while they are used */
+  const fit = mount.fit = () => { const h = pic.offsetHeight; pic.parentNode.classList.toggle('stick', h > 0 && h < innerHeight * .5); };
   const act = () => { if (w.tick && !on) w.tick(s, 0); draw(); };
   ctl.oninput = e => { const c = controls()[e.target.dataset.i]; if (c && c[0] === 'r') { s[c[1]] = +e.target.value; w.fix && w.fix(s, c[1]); act(); } };
   ctl.onclick = e => {
@@ -388,6 +392,7 @@ function mount(host, w, changed) {
   mount.cur = { s, w, controls, spots: () => Z, handles: () => H, size: () => size };
   return { s, draw };
 }
+if (typeof addEventListener === 'function') addEventListener('resize', () => mount.fit && mount.fit());
 /* moves s[key] smoothly towards a goal; dt 0 jumps there */
 const ease = (s, key, goal, dt, rate = 5) => { const v = s[key]; if (!dt || v == null || Math.abs(goal - v) < 1e-3 * (Math.abs(goal) + .01)) s[key] = goal; else s[key] = v + (goal - v) * Math.min(1, dt * rate); return s[key]; };
 /* repeatable "random" numbers, so a drawing made twice looks the same: rnd(i) is between 0 and 1 */
@@ -1769,7 +1774,7 @@ G.cr = (k, x, y, z = 1, c = 0) => G.at(x, y, CR[k](c), 0, z);
     lab: { t: 'The frog room', p: 'Put the organs back, watch the heart at your own speed, and test where the frog breathes with what.',
       w: multi([['o', 'Organs', puzzle], ['h', 'Heart', heartw], ['b', 'Breathing', breath]]),
       mis: [['Put all seven organs back into the frog.', s => stat(s, 'o').i === 7, [['o', 'lab', 'o'], ['h', 'org', 180, 52], ['h', 'org', 112, 82], ['h', 'org', 244, 136], ['h', 'org', 180, 188], ['h', 'org', 262, 208], ['h', 'org', 130, 260], ['h', 'org', 188, 270]]],
-        ['Stop the heart while the ventricle pumps the blood out.', s => { const q = stat(s, 'h'); return q.go === 0 && q.p >= 2; }, [['o', 'lab', 'h'], ['w', 2.8], ['b', 'Stop the heart here']]],
+        ['Stop the heart while the ventricle pumps the blood out.', s => { const q = stat(s, 'h'); return q.go === 0 && q.p >= 2; }, [['o', 'lab', 'h'], ['u', 'The ventricle pumps'], ['b', 'Stop the heart here']]],
         ['Bring the frog to a place where its lungs work.', s => stat(s, 'b').k === 'l', [['o', 'lab', 'b'], ['o', 'k', 'l']]]] },
     game: [
       [fq(2, look({ H: 226, fig: outer, P: OUT }), 'The tympanum is behind the eye.', p => `Tap the ${p[3]} of the frog.`),
@@ -3782,7 +3787,7 @@ async function work(win, o) {
   const X = () => win.trial(), $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
   win.onerror = m => { errs++; no('error', m); };
   const ev = (el, type, x, y) => el.dispatchEvent(o.event ? o.event(type, x, y) : type === 'click' ? new win.MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, view: win }) : new win.PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, pointerType: 'touch', isPrimary: true }));
-  const near = el => { if (!real) return; const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > win.innerHeight - 10) el.scrollIntoView({ block: 'center', behavior: 'instant' }); };
+  const near = el => { if (!real) return; const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > win.innerHeight - 10) el.scrollIntoView({ block: 'center', behavior: 'instant' }); const p = $('#wid .stick .pic'), u = p && !p.contains(el) && p.parentNode.contains(el) ? el.getBoundingClientRect().top - p.getBoundingClientRect().bottom - 12 : 0; if (u < 0) win.scrollBy({ top: u, behavior: 'instant' }); };
   /* a finger tap in the middle of a control: it must be big enough and nothing may lie over it */
   const tap = async (el, what) => {
     if (!ok(el, 'missing', what)) return false; if (!ok(!el.disabled, 'disabled', what)) return false; near(el); const b = el.getBoundingClientRect(), c = el.getAttribute('data-t') && el.lastElementChild, v = c && el.closest('svg'), g = v && v.getBoundingClientRect(), z = v && v.getAttribute('viewBox').split(' '), [x, y] = v ? [g.left + c.getAttribute('cx') / z[2] * g.width, g.top + c.getAttribute('cy') / z[3] * g.height] : [b.left + b.width / 2, b.top + b.height / 2]; let hit = el; n.taps++;
@@ -3838,7 +3843,7 @@ async function work(win, o) {
     async labs() { for (const c of book) {
       let was = bad.length; await go(`ch${c.id}-lab`); await widget(); say1(`Lab ${c.id}, all controls ${bad.length > was ? 'PROBLEM' : 'fine'}`);
       for (let m = 0; m < 3; m++) { was = bad.length; const id = c.id + '-' + m; delete X().P.missions[id]; await go(`ch${c.id}-lab`); at = `lab ${c.id} mission ${m + 1}`; ok(!X().P.missions[id], 'done at the start');
-        for (const a of c.lab.mis[m][2]) { const L = ctl(), i = L.findIndex(q => a[0] === 'b' ? q[0] === 'b' && q[1] === a[1] : q[0] === a[0] && q[1] === a[1]); if (a[0] === 'w') { for (let t = 0; t < a[1] && !(real && X().P.missions[id]); t += .2) await wait(.2); continue; } if (a[0] === 'h') { await drag(a[1], a[2], a[3]); await wait(.05); continue; } if (a[0] === 't') { await tap($(`#wid [data-t="${a[1]}"]`), 'spot'); continue; } if (!ok(i >= 0, 'control missing', a[1])) break; if (a[0] === 'r') await slide(ctlEl(i), a[2]); if (a[0] === 'o') await tap(ctlEl(i, L[i][3].findIndex(q => q[0] === a[2])), 'choice'); if (a[0] === 'b') await tap(ctlEl(i), a[1]); await wait(.03); clean('mission'); }
+        for (const a of c.lab.mis[m][2]) { const L = ctl(), i = L.findIndex(q => a[0] === 'b' ? q[0] === 'b' && q[1] === a[1] : q[0] === a[0] && q[1] === a[1]); if (a[0] === 'w') { for (let t = 0; t < a[1] && !(real && X().P.missions[id]); t += .2) await wait(.2); continue; } if (a[0] === 'u') { for (let t = 0; t < 200 && !X().cur.w.d(X().cur.s).o.includes(a[1]); t++) await wait(.05); continue; } if (a[0] === 'h') { await drag(a[1], a[2], a[3]); await wait(.05); continue; } if (a[0] === 't') { await tap($(`#wid [data-t="${a[1]}"]`), 'spot'); continue; } if (!ok(i >= 0, 'control missing', a[1])) break; if (a[0] === 'r') await slide(ctlEl(i), a[2]); if (a[0] === 'o') await tap(ctlEl(i, L[i][3].findIndex(q => q[0] === a[2])), 'choice'); if (a[0] === 'b') await tap(ctlEl(i), a[1]); await wait(.03); clean('mission'); }
         for (let t = 0; t < 30 && real && !X().P.missions[id]; t++) await wait(.1); ok(X().P.missions[id], 'not reached') && n.missions++; say1(`Lab ${c.id}, mission ${m + 1} ${bad.length > was ? 'PROBLEM' : 'done'}`); }
       ok($('#end a'), 'no way on to the game'); } },
     async types() { for (const c of book) { const was = bad.length; let k = 0; for (let i = 0; i < 6; i++) for (let j = 0; j < c.game[i].length; j++) for (const right of [true, false]) { await go('vault'); at = `question type ${c.id}.${i + 1}.${j + 1}`; const q = X().one(c.id, i, j); await wait(.03); clean('question'); await tap($('#ask [data-hint]'), 'hint'); ok($('#ask .hint').textContent.length > 4, 'hint empty'); await answer(q, right); ok((right ? /Correct/ : /Not this time/).test($('#ask .fb').textContent), 'marked wrongly'); ok($('#ask .sol li'), 'no solution'); clean('answered'); if (right) { k++; n.types++; } } say1(`Question types of ${c.id}: ${k} ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
