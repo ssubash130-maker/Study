@@ -90,7 +90,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .prose{display:grid;gap:10px}
 .key{background:var(--sun2);border-radius:16px;padding:16px 18px;font-size:18px;line-height:1.5}.key h3,.spot h3{font-size:16px;margin-bottom:4px}
 .spot{background:var(--blue2);border-radius:16px;padding:16px 18px}
-.wg{background:var(--panel);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:12px}.wg>*{min-width:0}
+.wg{background:var(--panel);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:12px}.wg>*{min-width:0}.mid,.pic{overflow-anchor:none}
 .pic svg{width:100%;max-width:620px;margin:auto;height:auto}.drag{user-select:none;-webkit-user-select:none}
 .hd{cursor:grab;touch-action:none;outline-offset:0}.kn{fill:var(--red);stroke:var(--bg);stroke-width:3}.kn.ring{fill:transparent;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 4}.kn.bare{fill:transparent;stroke:transparent}.hd:focus-visible{outline:none}.hd:focus-visible .kn{stroke:var(--ink);stroke-width:4}
 .ctl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:end}
@@ -370,7 +370,7 @@ function mount(host, w, changed) {
     const b = e.target.closest('button'); if (!b) return; const c = controls()[b.dataset.i]; Sound.play('tap');
     if (c[0] === 'o') { s[c[1]] = c[3][b.dataset.k][0]; w.fix && w.fix(s, c[1]); } else c[2](s);
     act();
-    if (kind === 'top' && c[0] === 'b' && /^Run/.test(c[1]) && innerWidth < 700) { const y = (pic.hidden ? mid : pic).getBoundingClientRect().top; if (y > innerHeight * .5) scrollBy({ top: y - 66, behavior: calm() ? 'instant' : 'smooth' }); } // what runs must be seen
+    if (kind === 'top' && c[0] === 'b' && /^Run/.test(c[1]) && innerWidth < 700) { const see = behavior => { if (!host.isConnected) return; const y = (pic.hidden ? mid : pic).getBoundingClientRect().top; if (y > innerHeight * .5) scrollBy({ top: y - 66, behavior }); }; see(calm() ? 'instant' : 'smooth'); setTimeout(see, 700, 'instant'); } // what runs must be seen, also where the smooth way there was cut short
   };
   const at = e => { const b = pic.querySelector('svg').getBoundingClientRect(); return [(e.clientX - b.left) / b.width * size[0], (e.clientY - b.top) / b.height * size[1]]; };
   const near = (L, p, d) => { let best = null; for (const h of L) { const k = Math.hypot(h[1] - p[0], h[2] - p[1]); if (k < Math.max(d, (h[4] || 0) + 6) && (!best || k < best[1])) best = [h[0], k]; } return best && best[0]; };
