@@ -96,12 +96,12 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .hd{cursor:grab;touch-action:none;outline-offset:0}.kn{fill:var(--red);stroke:var(--bg);stroke-width:3}.kn.ring{fill:transparent;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 4}.kn.bare{fill:transparent;stroke:transparent}.hd:focus-visible{outline:none}.hd:focus-visible .kn{stroke:var(--ink);stroke-width:4}
 .ctl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:end}
 .rng{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-weight:600;font-size:15px}
-.rng output{font-family:var(--round);font-weight:800;color:var(--blue)}
+.rng output{text-align:right;font-family:var(--round);font-weight:800;color:var(--blue)}
 .rng input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--blue)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;grid-column:1/-1}.seg>span{width:100%;font-weight:600;font-size:15px}
 .seg button{min-height:44px;min-width:46px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:650;cursor:pointer;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
-.out{display:grid;gap:8px}.rd{display:flex;flex-wrap:wrap;gap:8px}
+.out{display:grid;gap:8px;align-content:start}.rd{display:flex;flex-wrap:wrap;gap:8px}
 .rd>div{flex:1 1 130px;min-width:min-content;max-width:100%;background:var(--bg);border-radius:12px;padding:8px 12px}.rd dt{font-size:13px;color:var(--soft)}.rd dd{font-weight:750;font-size:17px;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
 .say{font-size:16px;padding:2px 4px}.say.ok{color:var(--green);font-weight:650}.say.no{color:var(--red);font-weight:650}
 .ex ol{padding:0;list-style:none;display:grid;gap:8px;counter-reset:s}.ex li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:13px;padding:11px 13px}
@@ -298,7 +298,7 @@ function mount(host, w, changed) {
   const id = 'w' + (mount.n = (mount.n || 0) + 1);
   host.innerHTML = `<div class="wg"><div class="pic"></div>${w.tick ? '<button type="button" class="btn quiet run"></button>' : ''}<div class="ctl"></div><div class="out" aria-live="polite"></div></div>`;
   const pic = host.querySelector('.pic'), ctl = host.querySelector('.ctl'), out = host.querySelector('.out');
-  let go2 = () => { }, H = [], Z = [], size = [360, 240], held = null, down = null, on = false, last = '', els = [], was = [], shown = null, frameKey = null, knobs = null, ask = 1;
+  let go2 = () => { }, H = [], Z = [], size = [360, 240], held = null, down = null, on = false, last = '', els = [], was = [], shown = null, frameKey = null, knobs = null, ask = 1, tall = 0;
   const controls = () => typeof w.c === 'function' ? w.c(s) : (w.c || []);
   const shape = L => JSON.stringify(L.map(c => [c[0], c[1], c[2], typeof c[3] === 'number' ? 0 : c[3]]));
   function build(L) {
@@ -309,6 +309,11 @@ function mount(host, w, changed) {
     }).join('');
     ctl.hidden = !ctl.innerHTML; was = [];
     els = L.map((c, i) => c[0] === 'r' ? [ctl.querySelector(`input[data-i="${i}"]`), ctl.querySelector(`#${id}-${i}o`)] : [...ctl.querySelectorAll(`button[data-i="${i}"]`)]);
+    tall = 0; out.style.minHeight = '';
+    L.forEach((c, i) => { // room for the longest value from the start, so that nothing below moves when the number grows
+      if (c[0] !== 'r') return; const o = els[i][1], f = c[6] || (n => fx(n)), N = Math.min(300, Math.round((c[4] - c[3]) / c[5])), all = new Set(); for (let k = 0; k <= N; k++) all.add(T(f(+(c[3] + Math.round(k / N * (c[4] - c[3]) / c[5]) * c[5]).toFixed(6))));
+      let most = 0; for (const t of [...all].sort((a, b) => b.length - a.length).slice(0, 6)) { o.innerHTML = t; most = Math.max(most, o.offsetWidth || 0); } o.style.minWidth = most ? most + 1 + 'px' : '';
+    });
   }
   const spot = (h, k) => `<g class="${k ? 'tp' : 'hd'}" data-${k ? 't' : 'h'}="${h[0]}" tabindex="0" role="button" aria-label="${esc(k ? h[3] || h[0] : 'Move ' + (h[3] || h[0]) + ' with the arrow keys')}"><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${k ? Math.max(32, h[4] || 0) : 31}" fill="transparent"/>${k ? '' : `<circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${h[4] || 9}" class="kn${h[5] ? ' bare' : h[4] ? ' ring' : ''}"/>`}</g>`;
   /* on a phone the picture stays in view while its controls are used, unless it is tall */
@@ -337,7 +342,7 @@ function mount(host, w, changed) {
   ctl.oninput = e => { const c = controls()[e.target.dataset.i]; if (c && c[0] === 'r') { s[c[1]] = +e.target.value; w.fix && w.fix(s, c[1]); act(); } };
   ctl.onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const c = controls()[b.dataset.i]; Sound.play('tap');
-    if (c[0] === 'o') { s[c[1]] = c[3][b.dataset.k][0]; w.fix && w.fix(s, c[1]); } else { c[2](s); if (c[3] && !on) { on = true; go2(); } } // a button that starts a motion also ends a pause
+    if (c[0] === 'o') { s[c[1]] = c[3][b.dataset.k][0]; w.fix && w.fix(s, c[1]); tall = 0; out.style.minHeight = ''; } else { c[2](s); if (c[3] && !on) { on = true; go2(); } } // a button that starts a motion also ends a pause
     act();
   };
   const at = e => { const b = pic.querySelector('svg').getBoundingClientRect(); return [(e.clientX - b.left) / b.width * size[0], (e.clientY - b.top) / b.height * size[1]]; };
@@ -365,7 +370,7 @@ function mount(host, w, changed) {
     const step = t => { if (!host.isConnected) return; if (ask) { ask = 0; due = t + 100; quiet = 0; } if (due && t >= due) look(); if (on && (seen || t < until) && t - past >= (cost > 5 ? 30 : 14)) { const dt = past ? Math.min(.1, (t - past) / 1000) : .016; past = t; const a = performance.now(); w.tick(s, dt); draw(); const g = [shown, out.was, H.map(h => h[1] + ',' + h[2]).join()]; if (g.some((v, i) => v !== sig[i])) { sig = g; quiet = 0; if (can !== 1 && !due) { can = 1; show(); } } else if (quiet >= 0 && (quiet += dt) > .8) { quiet = -1; look(); } cost += (performance.now() - a - cost) * .1; mount.frames = (mount.frames || 0) + 1; mount.cost = cost; } requestAnimationFrame(step); };
     rb.onclick = () => { if (ask || due) look(); if (can === 2) { Sound.play('tap'); starter()[2](s); on = true; can = 1; show(); act(); return; } on = !on; past = 0; if (!on) s._av = null; /* a paused picture stands exactly where its slider says */ Sound.play('tap'); show(); draw(); }; show(); if (!on) rest(); requestAnimationFrame(step);
   }
-  draw(); if (typeof ResizeObserver === 'function') { let W = 0; new ResizeObserver(() => { if (W !== innerWidth) { W = innerWidth; stay(); } }).observe(pic); }
+  draw(); if (typeof ResizeObserver === 'function') { let W = 0; new ResizeObserver(() => { if (W !== innerWidth) { W = innerWidth; tall = 0; out.style.minHeight = ''; stay(); } }).observe(pic); new ResizeObserver(() => { const h = out.offsetHeight; if (h > tall) { tall = h; out.style.minHeight = h + 'px'; } }).observe(out); } // a line that comes and goes under a moving picture does not push the page up and down
   mount.cur = { s, w, controls, spots: () => Z, handles: () => H, size: () => size };
   return { s, draw };
 }
@@ -2534,7 +2539,7 @@ async function work(win, o) {
     /* every slider, button, spot and handle that this combination of choices shows; a button or a spot may change the choices, so they are set again before each */
     const all = async set => { here = mode(); n.modes = (n.modes || 0) + 1; tick(''); const back = async () => { if (mode() !== here) for (const [key, v] of set) { const i = ctl().findIndex(c => c[0] === 'o' && c[1] === key), k = i < 0 ? -1 : ctl()[i][3].findIndex(q => q[0] === v); if (k >= 0) { await tap(ctlEl(i, k), 'choice again'); await step('choice again'); } } };
       for (let i = 0; i < ctl().length; i++) { await back(); const c = ctl()[i]; if (!c || c[0] === 'o') continue;
-        if (c[0] === 'r') for (const v of [c[3], c[4], c[3] + Math.round((c[4] - c[3]) / 2 / c[5]) * c[5]]) { const e = ctlEl(i); if (!e || e.type !== 'range') break; if (real) ok(e.getBoundingClientRect().width > 120 && e.getBoundingClientRect().height >= 28, 'small slider', c[1]); await slide(e, v); await step('slider ' + c[1]); tick(c[1]); }
+        const row = () => real && c[0] === 'r' ? ctlEl(i)?.closest('label')?.offsetHeight : 0, h0 = row(); if (c[0] === 'r') for (const v of [c[3], c[4], c[3] + Math.round((c[4] - c[3]) / 2 / c[5]) * c[5]]) { const e = ctlEl(i); if (!e || e.type !== 'range') break; if (real) ok(e.getBoundingClientRect().width > 120 && e.getBoundingClientRect().height >= 28, 'small slider', c[1]); await slide(e, v); await step('slider ' + c[1]); tick(c[1]); ok(row() === h0 || ctl()[i]?.[1] !== c[1], 'slider row changes its height', c[1]); }
         else for (let z = 0; z < 2; z++) { const q = ctl()[i]; if (!q || q[0] !== 'b') break; await tap(ctlEl(i), 'button ' + q[1]); tick(q[1]); await step('button ' + q[1]); await back(); } }
       for (const z of X().cur.spots().map(z => z[0])) { await back(); if ($(`#wid [data-t="${z}"]`)) { await tap($(`#wid [data-t="${z}"]`), 'spot ' + z); tick('spot ' + z); await step('spot ' + z); } } await back();
       for (const h of X().cur.handles().map(h => h[0])) { const S = X().cur.size(); for (const [x, y] of [[.3, .35], [.75, .6]]) if ($(`#wid [data-h="${h}"]`)) { await drag(h, S[0] * x, S[1] * y); tick('handle ' + h); await step('handle ' + h); } }
