@@ -3606,7 +3606,7 @@ G.cr = (k, x, y, z = 1, c = 0) => G.at(x, y, CR[k](c), 0, z);
       w: multi([['m', 'Membrane', pump], ['a', 'Axon', axon], ['r', 'Reaction', react]]),
       mis: [['Bring the membrane into the state in which the inside is positive.', s => stat(s, 'm').m === 'd', [['o', 'lab', 'm'], ['o', 'm', 'd']]],
         ['Send an impulse along the faster kind of fibre.', s => stat(s, 'a').k === 'm' && stat(s, 'a').on === 1 && stat(s, 'a').x > .4, [['o', 'lab', 'a'], ['o', 'k', 'm'], ['b', 'Stimulate at A'], ['w', 1]]],
-        ['Start the reaction test and answer after the light has turned green.', s => stat(s, 'r').r === 3, [['o', 'lab', 'r'], ['b', 'Start'], ['w', 4], ['b', 'Tap!']]]] },
+        ['Start the reaction test and answer after the light has turned green.', s => stat(s, 'r').r === 3, [['o', 'lab', 'r'], ['b', 'Start'], ['u', 'Now!'], ['b', 'Tap!']]]] },
     game: [
       [fq(3, look({ H: 190, fig: c => neuron(c), P: NP }), 'The axon leads to the right.'),
         mq(2, a => `Which kind of fibre or system is it: ${a}?`, [['carries impulses from the skin to the CNS', 'afferent fibre'], ['relays impulses from the CNS to skeletal muscles', 'somatic neural system'], ['sends impulses to smooth muscles and involuntary organs', 'autonomic neural system'], ['consists of brain and spinal cord', 'central neural system']], 'Towards the centre or away from it?'),
