@@ -111,7 +111,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .q .fig svg{max-width:400px;width:100%;margin:auto;background:var(--panel);border-radius:14px}
 .ops{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 .ops button{min-height:54px;text-align:left;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ops button>span{flex:1}.ops button:disabled{cursor:default}.ops .yes{border-color:var(--green);background:var(--green2)}.ops .nope{border-color:var(--red);background:var(--red2)}
+.ops button>span{flex:1;min-width:0;overflow-wrap:anywhere}.ops button:disabled{cursor:default}.ops .yes{border-color:var(--green);background:var(--green2)}.ops .nope{border-color:var(--red);background:var(--red2)}
 .ops em{font-size:14px;font-style:normal;flex:none}
 .ord{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.ord button{min-height:54px;text-align:left;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:17px;display:flex;align-items:center;gap:12px}.ord b{flex:none;width:32px;height:32px;border-radius:50%;border:2px dashed var(--soft);text-align:center;font:800 17px/28px var(--round)}.ord span{flex:1}.ord [aria-pressed=true]{border-color:var(--blue)}.ord [aria-pressed=true] b{background:var(--blue);color:var(--bg);border:2px solid var(--blue)}.ord .yes{border-color:var(--green);background:var(--green2)}.ord .nope{border-color:var(--red);background:var(--red2)}
 .sol{background:var(--panel);border-radius:14px;padding:14px 16px;display:grid;gap:8px}.sol h3.g{color:var(--green)}.sol h3.b{color:var(--red)}
@@ -616,6 +616,11 @@ const cl = (n, a, b) => Math.min(b, Math.max(a, n));
    own(s) gives { key, make(el, s, act) }: a piece of page of its own, such as a code editor, rebuilt when key changes.
    controls: ['r', key, label, min, max, step, format?], ['o', key, label, [[value, name]...]], ['b', label, s => change] */
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* the page of a widget as one string; and is the picture lively, that is, does it go on changing by itself? A copy of the state settles first and is then watched for up to ten seconds. Only a lively picture has something to pause */
+const face = (w, s) => { const r = w.d(s) || {}; return (r.v || '') + (r.m || '') + (r.top || '') + (r.o || ''); }, twin = s => JSON.parse(JSON.stringify(s));
+const lively = (w, s) => { const u = twin(s); for (let i = 0; i < 16; i++) w.tick(u, .1); const a = face(w, u); for (const n of [1, 2, 4, 8, 12, 18, 25, 30]) { for (let i = 0; i < n; i++) w.tick(u, .1); if (face(w, u) !== a) return true; } return false; };
+/* a button was pressed while the picture was paused: did it start something that a standing picture cannot show? a and b are copies of the state before and after */
+const starts = (w, a, b) => { for (let i = 1; i < 60; i++) { w.tick(a, .06); w.tick(b, .06); if (i % 6 === 1 && face(w, a) !== face(w, b)) return true; } return false; };
 const PI1 = { a: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg>', b: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5l-10 7 10 7z"/></svg>', s: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM18 5v14"/></svg>' };
 function mount(host, w, changed) {
   const s = JSON.parse(JSON.stringify(typeof w.s === 'function' ? w.s() : w.s));
@@ -653,13 +658,13 @@ function mount(host, w, changed) {
     if (w.player) { const n = w.player(s); ply.forEach(b => { b.hidden = !n; }); ply[0].parentNode.className = n ? 'ply' : 'ply one'; }
     changed && changed(s);
   }
-  let show = () => { };
+  let show = () => { }, past = 0, look = () => { };
   const flags = () => { if (s.play != null) { on = s.play ? !calm() : false; s.play = null; show(); } }; // a widget may ask to run or to stand still
-  const act = () => { flags(); if (w.tick && !on && !glide) w.tick(s, 0); draw(); };
+  const act = () => { flags(); if (w.tick && !on && !glide) w.tick(s, 0); draw(); look(); };
   ctl.oninput = e => { const c = controls()[e.target.dataset.i]; if (c && c[0] === 'r') { s[c[1]] = +e.target.value; w.fix && w.fix(s, c[1]); act(); } };
   ctl.onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const c = controls()[b.dataset.i]; if (!c) return; Sound.play('tap');
-    if (c[0] === 'o') { s[c[1]] = c[3][b.dataset.k][0]; w.fix && w.fix(s, c[1]); } else c[2](s);
+    if (c[0] === 'o') { s[c[1]] = c[3][b.dataset.k][0]; w.fix && w.fix(s, c[1]); } else { const a = w.tick && !on && twin(s); c[2](s); if (a && s.play == null && !glide) { const b = twin(s), q = twin(s); w.tick(q, 0); if (face(w, a) === face(w, q) && starts(w, a, b)) { on = true; past = 0; show(); } } }
     act();
   };
   const at = e => { const b = pic.querySelector('svg').getBoundingClientRect(); return [(e.clientX - b.left) / b.width * size[0], (e.clientY - b.top) / b.height * size[1]]; };
@@ -678,13 +683,15 @@ function mount(host, w, changed) {
     if (!k || !h) return; e.preventDefault(); const z = w.step || 12; w.g(s, h[0], cl(h[1] + k[0] * z, 0, size[0]), cl(h[2] + k[1] * z, 0, size[1])); act();
   };
   if (w.tick) { // moves as often as the device draws, or half as often where one picture takes long; starts paused for people who ask their device for less motion
-    const rb = host.querySelector('.run'); let seen = true, past = 0, cost = 0; on = !calm();
+    const rb = host.querySelector('.run'); let seen = true, cost = 0, due = 0, rest = 0; on = !calm();
+    /* the button is there only while it has something to do; stories (player, again) see to that themselves */
+    const own1 = w.player || w.again || w.follow, rouse = () => { if (own1) return; rb.style.visibility = !(w.idle && w.idle(s)) && lively(w, s) ? '' : 'hidden'; };
     show = () => { rb.textContent = on ? 'Pause' : w.again && !(w.idle && w.idle(s)) && w.over(s) ? 'Play again' : 'Play'; out.setAttribute('aria-live', on ? 'off' : 'polite'); };
     if (typeof IntersectionObserver === 'function') new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (!seen) past = 0; }).observe(host.querySelector('.wg'));
-    const step = t => { if (!host.isConnected) return; if ((on || glide) && seen && t - past >= (cost > 5 ? 30 : 14)) { const dt = past ? Math.min(.1, (t - past) / 1000) : .016; past = t; const a = performance.now(); if (on) w.tick(s, dt); else { s.f = Math.min(1, s.f + dt * 1.8); if (s.f >= 1) { glide = 0; w.tick(s, 0); } } flags(); draw(); cost += (performance.now() - a - cost) * .1; mount.frames = (mount.frames || 0) + 1; mount.cost = cost; } requestAnimationFrame(step); };
+    const step = t => { if (!host.isConnected) return; if (due && !--due) rouse(); if ((on || glide) && seen && t - past >= (cost > 5 ? 30 : 14)) { const dt = past ? Math.min(.1, (t - past) / 1000) : .016; past = t; const a = performance.now(), v0 = shown, o0 = out.was; if (on) w.tick(s, dt); else { s.f = Math.min(1, s.f + dt * 1.8); if (s.f >= 1) { glide = 0; w.tick(s, 0); } } flags(); draw(); rest = v0 === shown && o0 === out.was ? rest + dt : 0; if (rest > 1) { rest = -2; rouse(); } cost += (performance.now() - a - cost) * .1; mount.frames = (mount.frames || 0) + 1; mount.cost = cost; } requestAnimationFrame(step); };
     rb.onclick = () => { on = !on; past = 0; glide = 0; if (on && w.player && s.k >= w.player(s) - 1) { s.k = 0; s.f = 0; } if (on && w.again && w.over(s)) w.again(s); Sound.play('tap'); show(); if (on) draw(); else act(); };
     if (w.player) host.querySelector('.ply').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const n = w.player(s), p = b.dataset.p; Sound.play('tap'); on = false; past = 0; s.k = p === 'a' ? 0 : cl(s.k + (p === 's' ? 1 : -1), 0, n - 1); glide = p === 's' && !calm() ? 1 : 0; s.f = glide ? 0 : 1; show(); if (!glide) w.tick(s, 0); draw(); };
-    show(); if (!on) w.tick(s, 0); requestAnimationFrame(step);
+    show(); if (!on) w.tick(s, 0); rouse(); look = () => { due = 6; rest = 0; }; requestAnimationFrame(step);
   }
   draw();
   mount.cur = { s, w, controls, spots: () => Z, handles: () => H, size: () => size, own: () => own };
@@ -1046,7 +1053,7 @@ function shelf(first, o = {}) {
   const line = (s, k) => `L.${k}(${{ append: s.v, insert: `${s.i}, ${s.v}`, pop: s.i, remove: s.v }[k] ?? ''})`;
   const act = (s, k) => { s.was = s.L.map(x => x.slice()); s.gone = null; s.err = ''; s.r = null; s.f = 0; s.play = 1; s.now = line(s, k); if (/append|insert/.test(k) && s.L.length >= 8) { s.err = 'No room here: the picture holds eight. A real list can go on growing.'; s.now = ''; return; } try { const r = OP[k](s); s.r = r === undefined ? 'None' : String(r); } catch (e) { s.err = e; } };
   return { shelf: { first, act, OP }, s: () => ({ L: first.map((v, i) => [i, v]), was: null, id: first.length, i: 1, v: 7, f: 1, now: '', r: null, err: '', gone: null }), c: [['r', 'i', 'Index', 0, 8, 1, n => String(n)], ['r', 'v', 'Value', 1, 9, 1, n => String(n)], ...Object.keys(OP).map(k => ['b', { append: '`append(value)`', insert: '`insert(index, value)`', pop: '`pop(index)`', remove: '`remove(value)`', reverse: '`reverse()`', sort: '`sort()`' }[k], s => act(s, k)]), ['b', 'Start again', s => { Object.assign(s, { L: first.map((v, i) => [i, v]), was: null, id: first.length, f: 1, now: '', r: null, err: '', gone: null }); }]],
-    ...once(s => !s.was), tick(s, dt) { s.f = dt ? Math.min(1, s.f + dt * 1.1) : 1; if (dt && s.f >= 1) s.play = 0; },
+    ...once(s => !s.was || !!s.err), tick(s, dt) { s.f = dt ? Math.min(1, s.f + dt * 1.1) : 1; if (dt && s.f >= 1) s.play = 0; },
     d(s) { const q = smooth(s.f), cw = 42, X = i => 12 + i * cw, old = new Map((s.was || []).map((x, i) => [x[0], i])); let v = G.re(6, 98, 348, 6, 'line', 'none', 0, 'rx="3"'); for (let i = 0; i < 8; i++) v += G.tx(X(i) + 19, 122, String(i), i < s.L.length ? 'ink' : 'line', 13);
       const box = (x, y, t, f, c, a = 1) => G.at(r1(x), r1(y), G.re(0, 0, 38, 38, f, c, 2, 'rx="7"') + G.mo(19, 25, String(t), 'ink', 18), a);
       s.L.forEach(([id, t], i) => { const p = old.get(id), nu = s.was && p == null, x = p == null ? X(i) : X(p) + (X(i) - X(p)) * q, far = p != null && Math.abs(p - i) > 1; v += box(x, nu ? 6 + 54 * q : 60 - (far ? Math.sin(Math.PI * q) * Math.min(44, Math.abs(p - i) * 9) : 0), t, nu ? 'sun2' : 'blue2', nu ? 'sun' : 'blue', nu ? .3 + .7 * q : 1); });
@@ -1135,7 +1142,7 @@ function drawers(first, keys) {
         chk: [{ q: 'How many KB make 3 MB?', o: ['3072', '3000', '1027', '24'], why: '3 × 1024 = 3072.' }, { q: 'Which list goes from small to big?', o: ['KB, MB, GB, TB', 'MB, KB, GB, TB', 'GB, MB, TB, KB', 'KB, GB, MB, TB'], why: 'Kilo, mega, giga, tera: each is 1024 times the one before.' }] },
       { t: 'RAM and ROM', sec: '1.3.2', p: ['**Primary memory** is the one that the CPU reaches directly. **RAM** holds the programs and data in use. It is **volatile**: switch off the power and it is empty.', '**ROM** keeps its contents without power. It holds things that rarely change, such as the small startup program (boot loader) that brings the operating system into RAM.'],
         key: 'RAM: read and write, volatile. ROM: read only, non-volatile. Both are primary memory.', wt: 'Pull the plug', wp: 'Tap RAM cells to write bits, then switch the power.',
-        w: { s: { on: 1, m: [1, 0, 1, 1, 0, 0, 1, 0], c: 0 }, c: [['o', 'on', 'Power', [[1, 'on'], [0, 'off']]], ['b', 'Load a program into RAM', s => { if (s.on) s.m = [0, 1, 1, 0, 1, 1, 0, 1]; }]], fix(s) { if (!s.on) s.m = s.m.map(() => null); else s.m = s.m.map(b => b ?? 0); }, tap(s, id) { if (s.on) { const i = +id; s.m[i] ^= 1; } }, tick(s, dt) { s.c += dt; ease(s, 'z', s.on, dt, 4); }, d(s) { const rom = [1, 1, 0, 1, 0, 1, 1, 1], z = s.z ?? s.on, X = i => 42 + i * 39.5; let v = G.tx(24, 24, 'RAM', 'blue', 15, 'start') + G.tx(24, 104, 'ROM', 'green', 15, 'start') + (s.on ? G.ci(336, 20, 7 + Math.sin(s.c * 4), 'green', 'bg', 1) : G.ci(336, 20, 7, 'none', 'soft', 2)) + G.tx(322, 25, s.on ? 'power on' : 'power off', 'soft', 12, 'end'); s.m.forEach((b, i) => { v += G.re(X(i) - 17, 36, 34, 44, b ? 'blue2' : 'bg', 'blue', 1.8, 'rx="6"') + (b == null ? '' : G.at(0, 0, G.mo(X(i), 65, String(b), 'ink', 20), .25 + .75 * z)); v += G.re(X(i) - 17, 116, 34, 44, rom[i] ? 'green2' : 'bg', 'green', 1.8, 'rx="6"') + G.mo(X(i), 145, String(rom[i]), 'ink', 20); }); return { h: 172, l: 'Eight cells of RAM and eight of ROM', v, ts: s.on ? s.m.map((b, i) => [String(i), X(i), 58, 'RAM cell ' + (i + 1), 18]) : [], o: say(s.on ? 'RAM cells can be read and written.' : 'RAM is empty. ROM still holds its bits and will start the computer again.', s.on ? '' : 'no') }; } },
+        w: { s: { on: 1, m: [1, 0, 1, 1, 0, 0, 1, 0], c: 0 }, c: s => [['o', 'on', 'Power', [[1, 'on'], [0, 'off']]], ...(s.on ? [['b', 'Load a program into RAM', s => { s.m = [0, 1, 1, 0, 1, 1, 0, 1]; }]] : [])], fix(s) { if (!s.on) s.m = s.m.map(() => null); else s.m = s.m.map(b => b ?? 0); }, tap(s, id) { if (s.on) { const i = +id; s.m[i] ^= 1; } }, tick(s, dt) { s.c += dt; ease(s, 'z', s.on, dt, 4); }, d(s) { const rom = [1, 1, 0, 1, 0, 1, 1, 1], z = s.z ?? s.on, X = i => 42 + i * 39.5; let v = G.tx(24, 24, 'RAM', 'blue', 15, 'start') + G.tx(24, 104, 'ROM', 'green', 15, 'start') + (s.on ? G.ci(336, 20, 7 + Math.sin(s.c * 4), 'green', 'bg', 1) : G.ci(336, 20, 7, 'none', 'soft', 2)) + G.tx(322, 25, s.on ? 'power on' : 'power off', 'soft', 12, 'end'); s.m.forEach((b, i) => { v += G.re(X(i) - 17, 36, 34, 44, b ? 'blue2' : 'bg', 'blue', 1.8, 'rx="6"') + (b == null ? '' : G.at(0, 0, G.mo(X(i), 65, String(b), 'ink', 20), .25 + .75 * z)); v += G.re(X(i) - 17, 116, 34, 44, rom[i] ? 'green2' : 'bg', 'green', 1.8, 'rx="6"') + G.mo(X(i), 145, String(rom[i]), 'ink', 20); }); return { h: 172, l: 'Eight cells of RAM and eight of ROM', v, ts: s.on ? s.m.map((b, i) => [String(i), X(i), 58, 'RAM cell ' + (i + 1), 18]) : [], o: say(s.on ? 'RAM cells can be read and written.' : 'RAM is empty. ROM still holds its bits and will start the computer again.', s.on ? '' : 'no') }; } },
         spot: 'You lose unsaved work in a power cut because it was only in RAM. The computer still starts afterwards because its first program is in ROM.',
         ex: { q: 'What happens in memory when you press the power button of a computer?', s: ['RAM is empty, so the CPU begins with the boot loader in ROM.', 'The boot loader copies the operating system from secondary storage into RAM.', 'From then on the CPU runs the operating system from RAM.'] },
         chk: [{ q: 'Which memory loses its contents when the power goes?', o: ['RAM', 'ROM', 'Hard disk', 'DVD'], why: 'RAM is volatile. The other three are non-volatile.' }] },
@@ -2646,7 +2653,7 @@ function drawers(first, keys) {
    work(win, o) drives a copy of the app the way a finger does and returns { log, bad }. o.wait(seconds) lets time pass; o.real is false in the stand-in used by the tests. */
 async function work(win, o) {
   const d = win.document, log = [], bad = [], n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0, programs: 0, orders: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|null|Infinity|\[object/;
-  let at = '', errs = 0; const no = (...a) => { const t = at + ': ' + a.join(' '); if (bad.includes(t)) return; bad.push(t); o.note && o.note(t, true); }, ok = (c, ...a) => { if (!c) no(...a); return c; }, say1 = t => { log.push(t); o.note && o.note(t); };
+  let at = '', here = '', errs = 0; const did = new Set(), no = (...a) => { const t = at + (here && ` [${here}]`) + ': ' + a.join(' '); if (bad.includes(t)) return; bad.push(t); o.note && o.note(t, true); }, ok = (c, ...a) => { if (!c) no(...a); return c; }, say1 = t => { log.push(t); o.note && o.note(t); };
   const X = () => win.trial(), $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
   win.onerror = m => { errs++; no('error', m); };
   const ev = (el, type, x, y) => el.dispatchEvent(o.event ? o.event(type, x, y) : type === 'click' ? new win.MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, view: win }) : new win.PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, pointerType: 'touch', isPrimary: true }));
@@ -2664,7 +2671,7 @@ async function work(win, o) {
     if (real) { const r = h.getBoundingClientRect(); ok(r.width >= 38, 'small handle', id, Math.round(r.width)); el = d.elementFromPoint(a, b); if (!ok(el && el.closest('.hd'), 'handle covered', id)) return; }
     ev(el, 'pointerdown', a, b); for (let i = 1; i <= 8; i++) { ev($('#wid .pic'), 'pointermove', a + (p - a) * i / 8, b + (q - b) * i / 8); if (real) await wait(.016); } ev($('#wid .pic'), 'pointerup', p, q);
   };
-  const go = async h => { if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
+  const go = async h => { if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 30 && real && win.location.hash !== '#' + h; i++) { n.slow = (n.slow || 0) + 1; await wait(.5); win.location.hash = h; } /* a browser ignores new addresses for some seconds when they come too fast, faster than any person taps */ for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
   const clean = what => {
     const t = $('#app').textContent.replace(/fundefine/g, 'fun define'); ok(!JUNK.test(t), 'junk text', what, (t.match(/.{0,30}([^A-Za-z]NaN(?![a-zO])|undefined|null|Infinity|\[object).{0,20}/) || [''])[0]); if (!real) return;
     const W = win.innerWidth; ok(d.documentElement.scrollWidth <= W, 'page wider than the screen', what, d.documentElement.scrollWidth, W);
@@ -2682,28 +2689,40 @@ async function work(win, o) {
   };
   const pic = () => ($('#wid .top')?.innerHTML || '') + ($('#wid .pic')?.innerHTML || '') + ($('#wid .out')?.innerHTML || '');
   const ctl = () => X().cur.controls(), ctlEl = (i, k) => $(k == null ? `#wid .ctl [data-i="${i}"]` : `#wid .ctl button[data-i="${i}"][data-k="${k}"]`);
-  /* works every control, spot and handle of the widget on the page, and the pause button */
+  /* works every control, spot and handle of the widget on the page in every combination of its choices, and the pause button in each of them */
   const widget = async () => {
-    n.widgets++; const seen = new Set([pic()]), step = async what => { await wait(.03); clean(what); seen.add(pic()); }; let k = 0;
+    n.widgets++; const seen = new Set([pic()]), step = async what => { await wait(.03); for (let i = 0; real && seen.size === 1 && seen.has(pic()) && i < 12; i++) await wait(.05); clean(what); seen.add(pic()); }, want = [], W = X().cur.w, home = at; let lost = 0;
+    const mode = () => ctl().filter(c => c[0] === 'o').map(c => c[1] + '=' + X().cur.s[c[1]]).join(), tick = c => did.add([home, mode(), c].join('|')), row = k => ctl().findIndex(c => c[0] === 'o' && c[1] === k), label = () => (rb() && !rb().hidden && rb().style.visibility !== 'hidden' && rb().textContent.trim()) || '', rb = () => $('#wid .run');
+    /* what was pressed may have changed a choice: put the choices of this round back. fresh() opens the page anew first */
+    const back = async () => { for (const [k, v] of want) { const i = row(k); if (i < 0 && !lost) { lost = 1; await fresh(); lost = 0; return; } if (i < 0 || X().cur.s[k] === v) continue; await tap(ctlEl(i, ctl()[i][3].findIndex(q => q[0] === v)), 'choice again'); await wait(.03); } }, fresh = async () => { const h = here; here = ''; await go(home); here = h; await back(); };
+    /* it must move after Play, stand still when paused, hear the buttons while it is paused, and move on */
+    const runs = async () => {
+      if (!label()) return; const see = () => { if (!real) return; const p = $('#wid .pic'); if (!p || p.hidden) return; const r = p.getBoundingClientRect(); if (r.top < 40 || r.bottom > win.innerHeight) p.scrollIntoView({ block: 'center', behavior: 'instant' }); }; see(); if (/^Play/.test(label())) await tap(rb(), 'play'); see(); let p = pic(); for (let i = 0; i < 90 && pic() === p; i++) await wait(.06); if (pic() !== p) n.moving++; else if (/^Pause/.test(label())) no('does not move after Play');
+      if (!/^Pause/.test(label())) return; await tap(rb(), 'pause'); if (!label()) return; ok(/^Play/.test(label()), 'pause button'); p = pic(); await wait(.12); ok(pic() === p, 'moves while paused');
+      for (const c of ctl().filter(c => c[0] === 'b').slice(0, 6)) { if (!/^Play/.test(label()) && label()) { await tap(rb(), 'pause'); await wait(.03); } const i = ctl().findIndex(q => q[0] === 'b' && q[1] === c[1]); if (i < 0) continue; const a = twin(X().cur.s), q = pic() + $('#wid .ctl').innerHTML + label(); await tap(ctlEl(i), 'button ' + c[1]); await wait(.03); n.heard = (n.heard || 0) + 1; if (pic() + $('#wid .ctl').innerHTML + label() === q && starts(W, a, twin(X().cur.s))) no('does nothing while paused', c[1]); }
+      await back(); if (/^Play/.test(label())) { await tap(rb(), 'play'); ok(!/^Play$/.test(label()), 'play button'); } };
+    const press = { async r(i, c) { for (const v of [c[3], c[4], c[3] + Math.round((c[4] - c[3]) / 2 / c[5]) * c[5]]) { const j = ctl().findIndex(q => q[0] === 'r' && q[1] === c[1]), e = ctlEl(j); if (j < 0 || !e || e.type !== 'range') break; if (real) ok(e.getBoundingClientRect().width > 120 && e.getBoundingClientRect().height >= 28, 'small slider', c[1]); await slide(e, v); await step('slider ' + c[1]); } },
+      async b(i, c) { for (let z = 0; z < 2; z++) { const j = ctl().findIndex(q => q[0] === 'b' && q[1] === c[1]); if (j < 0) break; await tap(ctlEl(j), 'button ' + c[1]); await step('button ' + c[1]); } } };
     const steps = async () => { if (X().cur.w.player && X().cur.w.player(X().cur.s) && $('#wid [data-p="s"]')) { const N = X().cur.w.player(X().cur.s); await tap($('#wid [data-p="a"]'), 'back to the start'); await step('start'); for (let i = 0; i < Math.min(N + 1, 45); i++) { await tap($('#wid [data-p="s"]'), 'step'); if (real) await wait(.02); await step('step'); } if (N < 45) ok(X().cur.s.k === N - 1, 'steps do not reach the end', X().cur.s.k, N); await tap($('#wid [data-p="b"]'), 'step back'); await step('back'); ok(X().cur.s.k < N - 1 || N < 2, 'step back'); n.players = (n.players || 0) + 1; } };
-    const done = new Set(), grab = async once => { for (const h of X().cur.handles().map(h => h[0])) { if (once && done.has(h)) continue; done.add(h); const S = X().cur.size(); for (const [x, y] of [[.3, .35], [.75, .6]]) if ($(`#wid [data-h="${h}"]`)) { await drag(h, S[0] * x, S[1] * y); await step('handle ' + h); } } };
-    const each = async (deep, from = 0) => {
-      for (let i = from; i < ctl().length; i++) { const c = ctl()[i]; if (!c) break;
-        if (c[0] === 'o') for (let j = 0; j < c[3].length; j++) { const b = ctlEl(i, j); if (!ctl()[i] || ctl()[i][1] !== c[1]) break; await tap(b, 'choice ' + c[3][j][1]); await step('choice ' + c[3][j][1]); ok(ctlEl(i, j)?.getAttribute('aria-pressed') === 'true', 'choice does not stay pressed', c[3][j][1]); await ownPiece(); if (deep && i === 0) await each(false, 1); else await grab(true); }
-        else if (c[0] === 'r') for (const v of [c[3], c[4], c[3] + Math.round((c[4] - c[3]) / 2 / c[5]) * c[5]]) { const e = ctlEl(i); if (!e || e.type !== 'range') break; if (real) ok(e.getBoundingClientRect().width > 120 && e.getBoundingClientRect().height >= 28, 'small slider', c[1]); await slide(e, v); await step('slider ' + c[1]); }
-        else { for (let z = 0; z < 2; z++) { const q = ctl()[i]; if (!q || q[0] !== 'b') break; await tap(ctlEl(i), 'button ' + q[1]); await step('button ' + q[1]); } } }
-      for (const z of X().cur.spots().map(z => z[0])) if ($(`#wid [data-t="${z}"]`)) { await tap($(`#wid [data-t="${z}"]`), 'spot ' + z); await step('spot ' + z); }
-      await grab();
-      if (!deep) await steps();
-    };
-    if (!ctl().some(c => c[0] === 'o')) await ownPiece();
-    await each(ctl()[0]?.[0] === 'o');
-    ok(seen.size > 1 || X().cur.w.own, 'widget does not react');
-    const rb = $('#wid .run'); if (rb && real && !rb.hidden) { // it must stand still when paused, and again out of sight
-      near(rb); if (rb.textContent !== 'Pause') await tap(rb, 'play'); let p = pic(); for (let i = 0; i < 25 && pic() === p; i++) await wait(.06); if (pic() !== p) n.moving++; if (rb.textContent === 'Pause') await tap(rb, 'pause'); ok(rb.textContent !== 'Pause', 'pause button'); p = pic(); await wait(.12); ok(pic() === p, 'moves while paused'); await tap(rb, 'play'); ok(rb.textContent === 'Pause', 'play button');
-    }
-    return k;
+    /* every slider, button, spot and handle that this combination shows, also those that appear on the way */
+    const list = () => [...ctl().filter(c => c[0] !== 'o').map(c => [c[0], c[1]]), ...X().cur.spots().map(z => ['spot', z[0]]), ...X().cur.handles().map(h => ['handle', h[0]])], name = q => q[0] === 'spot' || q[0] === 'handle' ? q[0] + ' ' + q[1] : q[1];
+    const all = async () => { here = mode(); n.modes = (n.modes || 0) + 1; tick(''); covers(); await ownPiece(); const got = new Set(), first = list(); let again = 0;
+      for (let g = 0; g < 90; g++) { await back(); let q = list().find(q => !got.has(name(q))); if (!q && again < 12 && (q = first.find(q => !got.has(name(q))))) { again++; await fresh(); if (!list().some(z => name(z) === name(q))) { got.add(name(q)); continue; } } if (!q) break;
+        got.add(name(q)); tick(name(q)); n.parts = (n.parts || 0) + 1; const S = X().cur.size();
+        if (q[0] === 'spot') { await tap($(`#wid [data-t="${q[1]}"]`), 'spot ' + q[1]); await step('spot ' + q[1]); } else if (q[0] === 'handle') { for (const [x, y] of [[.3, .35], [.75, .6]]) if ($(`#wid [data-h="${q[1]}"]`)) { await drag(q[1], S[0] * x, S[1] * y); await step('handle ' + q[1]); } }
+        else { const i = ctl().findIndex(c => c[0] === q[0] && c[1] === q[1]); await press[q[0]](i, ctl()[i]); } }
+      await back(); await steps(); await runs(); here = ''; };
+    /* every choice of every row, each with every choice of the other rows */
+    const each = async () => { const c = ctl().find(c => c[0] === 'o' && !want.some(q => q[0] === c[1])); if (!c) return all();
+      for (const [v, t] of c[3]) { await back(); const i = row(c[1]); if (!ok(i >= 0, 'row of choices gone', c[1])) break; const j = ctl()[i][3].findIndex(q => q[0] === v); if (j < 0) continue; await tap(ctlEl(i, j), 'choice ' + t); await step('choice ' + t); ok(ctlEl(row(c[1]), j)?.getAttribute('aria-pressed') === 'true', 'choice does not stay pressed', t); want.push([c[1], v]); await each(); want.pop(); } };
+    await each(); ok(seen.size > 1 || W.own, 'widget does not react'); if (!label()) n.still = (n.still || 0) + 1;
   };
+  /* names in the picture must not lie under a point to drag when the picture opens */
+  const covers = () => { if (!real) return; const K = $$('#wid .pic .kn:not(.ring):not(.bare)').map(e => e.getBoundingClientRect()); for (const e of $$('#wid .pic svg text')) { const q = e.getBoundingClientRect(); for (const k of K) { const a = Math.min(q.right, k.right) - Math.max(q.left, k.left), b = Math.min(q.bottom, k.bottom) - Math.max(q.top, k.top); if (a > 0 && b > 0 && a * b > .4 * q.width * q.height) no('name under a drag point', e.textContent); } } };
+  /* finds every combination of choices by itself, straight from the widgets, and wants every control, spot and handle of each to have been worked */
+  const missed = (h, W) => { const C = s => (typeof W.c === 'function' ? W.c(s) : W.c) || [], q = [twin(typeof W.s === 'function' ? W.s() : W.s)], met = new Set(); while (q.length) { const s = q.pop(), L = C(s), m = L.filter(k => k[0] === 'o').map(k => k[1] + '=' + s[k[1]]).join(); if (met.has(m)) continue; met.add(m); n.allModes = (n.allModes || 0) + 1; W.tick && W.tick(s, 0); const r = W.d(s) || {};
+      for (const k of ['', ...L.filter(k => k[0] !== 'o').map(k => k[1]), ...(r.ts || []).map(z => 'spot ' + z[0]), ...(r.hs || []).map(z => 'handle ' + z[0])]) { n.allParts = (n.allParts || 0) + 1; if (!did.has([h, m, k].join('|'))) { at = h; here = m; no('never tried:', k || 'the combination itself'); here = ''; } }
+      for (const k of L) if (k[0] === 'o') for (const v of k[3]) { const u = twin(s); u[k[1]] = v[0]; W.fix && W.fix(u, k[1]); q.push(u); } } };
   const say2 = (el, v) => { el.value = v; el.dispatchEvent(o.event ? o.event('input') : new win.Event('input', { bubbles: true })); }, own = s => $('#wid .own ' + s);
   /* types a program into the editor on the page, uses the helper keys and runs it */
   const program = async (code, want) => { const e = own('.src'); if (!ok(e, 'no editor')) return; n.programs++; near(e); if (real) ok(e.getBoundingClientRect().width > 240, 'narrow editor'); say2(e, ''); await tap(own('[data-key="1"]'), 'key'); ok(e.value === ':', 'helper key', e.value); say2(e, code); await tap(own('[data-run]'), 'run'); await wait(.03); const t = own('.res1').textContent; if (want != null) ok((/checks? pass(es)?\.$/.test(t.trim()) && !/ of \d+ checks/.test(t)) === want, 'program check', want, t.slice(-120)); clean('after a program'); };
@@ -2726,13 +2745,13 @@ async function work(win, o) {
   const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'vault', 'arena', 'pad', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
   const PART = {
     async lessons() { for (const c of book) for (let i = 0; i < c.lessons.length; i++) {
-      const l = c.lessons[i], was = bad.length; await go(`ch${c.id}-study-${i + 1}`); clean('at start'); await widget(); ok($('#wid .pic svg') || $('#wid .out')?.textContent || own('.res1') || own('.ans'), 'widget is empty');
+      const l = c.lessons[i], was = bad.length; await go(`ch${c.id}-study-${i + 1}`); clean('at start'); await widget(); missed(at, l.w); ok($('#wid .pic svg') || $('#wid .out')?.textContent || own('.res1') || own('.ans'), 'widget is empty');
       await tap($('#nx'), 'next step'); if ($('#al') && !$('#al').hidden) await tap($('#al'), 'all steps'); ok($$('#exs li').length === l.ex.s.length, 'worked example steps');
       for (let k = 0; k < l.chk.length; k++) { await answer(l.chk[k], false, '#chk'); await wait(.02); ok(/Not this time/.test($('#chk .fb').textContent), 'wrong answer not marked'); await tap($('#chk .fb button'), 'try again'); await answer(l.chk[k], true, '#chk'); await wait(.02); ok(/Correct/.test($('#chk .fb').textContent), 'right answer not marked'); if (k + 1 < l.chk.length) await tap($('#chk .fb button'), 'next question'); }
       ok(X().P.lessons[c.id + '-' + i], 'lesson not completed'); clean('at end'); n.lessons++; say1(`Lesson ${c.id}.${i + 1} ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
     async labs() { for (const c of book) {
-      let was = bad.length; await go(`ch${c.id}-lab`); await widget(); say1(`Lab ${c.id}, all controls ${bad.length > was ? 'PROBLEM' : 'fine'}`);
-      for (let m = 0; m < 3; m++) { was = bad.length; const id = c.id + '-' + m; delete X().P.missions[id]; await go(`ch${c.id}-lab`); at = `lab ${c.id} mission ${m + 1}`; ok(!X().P.missions[id], 'done at the start');
+      let was = bad.length; await go(`ch${c.id}-lab`); await widget(); missed(at, c.lab.w); say1(`Lab ${c.id}, all controls ${bad.length > was ? 'PROBLEM' : 'fine'}`);
+      for (let m = 0; m < 3; m++) { was = bad.length; const id = c.id + '-' + m; await go('vault'); delete X().P.missions[id]; await go(`ch${c.id}-lab`); at = `lab ${c.id} mission ${m + 1}`; ok(!X().P.missions[id], 'done at the start');
         for (const a of c.lab.mis[m][2]) { const L = ctl(), i = L.findIndex(q => a[0] === 'b' ? q[0] === 'b' && q[1] === a[1] : q[0] === a[0] && q[1] === a[1]); if (a[0] === 'w') { for (let t = 0; t < a[1] && !(real && X().P.missions[id]); t += .2) await wait(.2); continue; } if (a[0] === 'h') { await drag(a[1], a[2], a[3]); await wait(.05); continue; } if (a[0] === 'x') { await program(a[1], true); continue; } if (a[0] === 'a') { await sortLines(X().cur.w.orders.find(t => t.id === X().cur.s.t) || X().cur.w.orders[0]); continue; } if (a[0] === 'p') { for (let i = 0; i < a[1]; i++) await tap($('#wid [data-p="s"]'), 'step'); await wait(1); continue; } if (a[0] === 't') { await tap($(`#wid [data-t="${a[1]}"]`), 'spot'); continue; } if (!ok(i >= 0, 'control missing', a[1])) break; if (a[0] === 'r') await slide(ctlEl(i), a[2]); if (a[0] === 'o') await tap(ctlEl(i, L[i][3].findIndex(q => q[0] === a[2])), 'choice'); if (a[0] === 'b') await tap(ctlEl(i), a[1]); await wait(.03); clean('mission'); }
         for (let t = 0; t < 30 && real && !X().P.missions[id]; t++) await wait(.1); ok(X().P.missions[id], 'not reached') && n.missions++; say1(`Lab ${c.id}, mission ${m + 1} ${bad.length > was ? 'PROBLEM' : 'done'}`); }
       ok($('#end a'), 'no way on to the game'); } },
@@ -2750,7 +2769,7 @@ async function work(win, o) {
     async saving() { if (!o.reload) return; const was = JSON.stringify(X().P); win = await o.reload(); const now = JSON.stringify(win.trial().P); at = 'saving'; ok(was === now && was.length > 200, 'progress lost on reload'); say1(`Reload: ${was === now ? 'progress kept' : 'PROBLEM'}`); }
   };
   for (const p of parts) { try { await PART[p](); } catch (e) { no('stopped', e.stack || e); } }
-  return { log, bad, n };
+  return { log, bad, n, did };
 }
 function selfCheck() {
   app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Colours"><span>Colours</span>${['light', 'dark'].map(w => `<button type="button" data-v="${w}" aria-pressed="${w === 'light'}">${w}</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'vault', 'arena', 'pad'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Chapter"><span>Chapter</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;

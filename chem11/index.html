@@ -115,7 +115,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .q .fig svg{max-width:400px;width:100%;margin:auto;background:var(--panel);border-radius:14px}
 .ops{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 .ops button{min-height:54px;text-align:left;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ops button>span{flex:1}.ops button:disabled{cursor:default}.ops .yes{border-color:var(--green);background:var(--green2)}.ops .nope{border-color:var(--red);background:var(--red2)}
+.ops button>span{flex:1;min-width:0;overflow-wrap:anywhere}.ops button:disabled{cursor:default}.ops .yes{border-color:var(--green);background:var(--green2)}.ops .nope{border-color:var(--red);background:var(--red2)}
 .ops em{font-size:14px;font-style:normal;flex:none}
 .sol{background:var(--panel);border-radius:14px;padding:14px 16px;display:grid;gap:8px}.sol h3.g{color:var(--green)}.sol h3.b{color:var(--red)}
 .sol ol{list-style:none;padding:0;counter-reset:s;display:grid;gap:8px}.sol li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px}
@@ -134,7 +134,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .find select{min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;width:100%}
 .vault{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}.vault article{background:var(--panel);border-radius:16px;padding:16px;display:grid;gap:8px;align-content:start}.vault article>p{font-size:17px}.vault a{color:var(--blue);font-weight:650;min-height:44px;display:inline-flex;align-items:center;align-self:end}
 dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:24px;max-width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0009}dialog .row{margin-top:18px}
-.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--on);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;z-index:9;max-width:calc(100vw - 32px);border:2px solid var(--hero)}
+.toast{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top,0px));pointer-events:none;transform:translateX(-50%);background:var(--on);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;z-index:9;max-width:calc(100vw - 32px);border:2px solid var(--hero)}
 .check{position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:var(--on);color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;pointer-events:none;opacity:.92}
 .pop{animation:pop .28s}@keyframes pop{from{transform:scale(.97);opacity:.3}}
 /* movement in the game: a hop, a shake, and a burst of atoms */
@@ -330,6 +330,11 @@ function plot(x0, x1, y0, y1, W = 360, H = 260, st = 1, p = 14) {
 /* ---------- movement ----------
    one switch for everything that moves by itself; it starts off for people who ask their device for less motion */
 const Motion = { on: !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches), set(v) { this.on = !!v; document.documentElement.classList[v ? 'remove' : 'add']('still'); } };
+/* the page of a widget as one string; and is the picture lively, that is, does it go on changing by itself? A copy of the state settles first and is then watched for up to ten seconds. Only a lively picture has something to pause */
+const face = (w, s) => { const r = w.d(s) || {}; return (r.v || '') + (r.m || '') + (r.top || '') + (r.o || ''); }, twin = s => JSON.parse(JSON.stringify(s));
+const lively = (w, s) => { const u = twin(s); for (let i = 0; i < 16; i++) w.tick(u, .1); const a = face(w, u); for (const n of [1, 2, 4, 8, 12, 18, 25, 30]) { for (let i = 0; i < n; i++) w.tick(u, .1); if (face(w, u) !== a) return true; } return false; };
+/* a button was pressed while the picture was paused: did it start something that a standing picture cannot show? a and b are copies of the state before and after */
+const starts = (w, a, b) => { for (let i = 1; i < 60; i++) { w.tick(a, .06); w.tick(b, .06); if (i % 6 === 1 && face(w, a) !== face(w, b)) return true; } return false; };
 
 /* ---------- interactive widgets ----------
    { s: start state, c: [controls], d(s) => { v: svg body, w, h, o: html readout, hs: [[id, x, y, name, ring?]], ts: [[id, x, y, w, h, name]] } }
@@ -341,7 +346,7 @@ function mount(host, w, changed) {
   const id = 'w' + (mount.n = (mount.n || 0) + 1);
   host.innerHTML = `<div class="wg"><div class="pic"></div>${w.tick ? '<button type="button" class="btn quiet run"></button>' : ''}<div class="ctl"></div><div class="out" aria-live="polite"></div></div>`;
   const pic = host.querySelector('.pic'), ctl = host.querySelector('.ctl'), out = host.querySelector('.out');
-  let H = [], Z = [], size = [360, 240], held = null, down = null;
+  let H = [], Z = [], size = [360, 240], held = null, down = null, wake = () => { }, look = () => { };
   const controls = () => typeof w.c === 'function' ? w.c(s) : (w.c || []);
   const shape = () => JSON.stringify(controls().map(c => [c[0], c[1], c[2], typeof c[3] === 'number' ? 0 : c[3]]));
   let last = '';
@@ -360,7 +365,7 @@ function mount(host, w, changed) {
     const a = document.activeElement?.dataset, f = a && (a.h ? `[data-h="${a.h}"]` : a.t ? `[data-t="${a.t}"]` : ''), r = w.d(s) || {};
     size = [r.w || 360, r1(r.h || 240)]; H = r.hs || []; Z = r.ts || [];
     pic.hidden = r.v == null;
-    if (r.v != null) { const h = `<svg viewBox="0 0 ${size[0]} ${size[1]}" class="${H.length ? 'drag' : ''}" ${H.length || Z.length ? '' : 'role="img"'} aria-label="${esc(r.l || 'Interactive diagram')}">${r.v}${Z.map(t => `<rect class="tp" data-t="${t[0]}" x="${r1(t[1])}" y="${r1(t[2])}" width="${r1(t[3])}" height="${r1(t[4])}" rx="8" tabindex="0" role="button" aria-label="${esc(t[5])}"/>`).join('')}${H.map(h => `<g class="hd" data-h="${h[0]}" tabindex="0" role="button" aria-label="${esc('Move ' + (h[3] || h[0]) + ' with the arrow keys')}"><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="26" fill="transparent"/><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${h[4] || 10}" class="kn${h[4] ? ' ring' : ''}"/></g>`).join('')}</svg>`; if (h !== pic.was) { pic.innerHTML = h; pic.was = h; if (f) pic.querySelector(f)?.focus({ preventScroll: true }); } }
+    if (r.v != null) { const h = `<svg viewBox="0 0 ${size[0]} ${size[1]}" class="${H.length ? 'drag' : ''}" ${H.length || Z.length ? '' : 'role="img"'} aria-label="${esc(r.l || 'Interactive diagram')}">${r.v}${Z.map(t => `<rect class="tp" data-t="${t[0]}" x="${r1(t[1])}" y="${r1(t[2])}" width="${r1(t[3])}" height="${r1(t[4])}" rx="8" tabindex="0" role="button" aria-label="${esc(t[5])}"/>`).join('')}${H.map(h => `<g class="hd" data-h="${h[0]}" tabindex="0" role="button" aria-label="${esc('Move ' + (h[3] || h[0]) + ' with the arrow keys')}"><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="32" fill="transparent"/><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${h[4] || 10}" class="kn${h[4] ? ' ring' : ''}"/></g>`).join('')}</svg>`; if (h !== pic.was) { pic.innerHTML = h; pic.was = h; if (f) pic.querySelector(f)?.focus({ preventScroll: true }); } }
     if (out.was !== r.o) { out.innerHTML = r.o || ''; out.was = r.o; } out.hidden = !r.o;
     controls().forEach((c, i) => {
       if (c[0] === 'r') { const e = ctl.querySelector(`input[data-i="${i}"]`); e.min = c[3]; e.max = c[4]; e.value = s[c[1]]; const h = T((c[6] || (n => fx(n)))(s[c[1]])), t = ctl.querySelector(`#${id}-${i}o`); if (t.was !== h) { t.innerHTML = h; t.was = h; } }
@@ -368,11 +373,12 @@ function mount(host, w, changed) {
     });
     changed && changed(s);
   }
-  ctl.oninput = e => { const c = controls()[e.target.dataset.i]; if (c && c[0] === 'r') { s[c[1]] = +e.target.value; w.fix && w.fix(s, c[1]); draw(); } };
+  ctl.oninput = e => { const c = controls()[e.target.dataset.i]; if (c && c[0] === 'r') { s[c[1]] = +e.target.value; w.fix && w.fix(s, c[1]); draw(); look(); } };
   ctl.onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const c = controls()[b.dataset.i]; if (!c) return; Sound.play('tap');
-    if (c[0] === 'o') { s[c[1]] = c[3][b.dataset.k][0]; w.fix && w.fix(s, c[1]); } else c[2](s);
-    draw();
+    if (c[0] === 'o') { s[c[1]] = c[3][b.dataset.k][0]; w.fix && w.fix(s, c[1]); }
+    else { if (w.tick && s.still) { const a = twin(s), n = twin(s), z = twin(s), find = u => (typeof w.c === 'function' ? w.c(u) : w.c)[b.dataset.i][2]; find(z)(z); n.still = false; find(n)(n); if ((w.wake || face(w, a) === face(w, z)) && starts(w, a, n)) wake(); } c[2](s); }
+    draw(); look();
   };
   const at = e => { const b = pic.querySelector('svg').getBoundingClientRect(); return [(e.clientX - b.left) / b.width * size[0], (e.clientY - b.top) / b.height * size[1]]; };
   const hit = p => Z.find(t => p[0] >= t[1] && p[0] <= t[1] + t[3] && p[1] >= t[2] && p[1] <= t[2] + t[4]);
@@ -383,21 +389,23 @@ function mount(host, w, changed) {
     if (!best) return; held = best; down = null; e.preventDefault(); try { pic.setPointerCapture(e.pointerId); } catch { }
   };
   pic.addEventListener('touchstart', e => { if (e.target.closest('.hd')) e.preventDefault(); }, { passive: false }); // a drag must not scroll the page
-  pic.onpointermove = e => { if (held) { const p = at(e); w.g(s, held, cl(p[0], 0, size[0]), cl(p[1], 0, size[1])); draw(); } };
-  pic.onpointerup = e => { if (!held && down && down[1]) { const p = at(e), t = hit(p); if (t && t[0] === down[1][0] && Math.hypot(p[0] - down[0][0], p[1] - down[0][1]) < 16) { Sound.play('tap'); w.p(s, t[0]); draw(); } } held = down = null; };
+  pic.onpointermove = e => { if (held) { const p = at(e); w.g(s, held, cl(p[0], 0, size[0]), cl(p[1], 0, size[1])); draw(); look(); } };
+  pic.onpointerup = e => { if (!held && down && down[1]) { const p = at(e), t = hit(p); if (t && t[0] === down[1][0] && Math.hypot(p[0] - down[0][0], p[1] - down[0][1]) < 16) { Sound.play('tap'); w.p(s, t[0]); draw(); look(); } } held = down = null; };
   pic.onpointercancel = () => { held = down = null; };
   pic.onkeydown = e => {
-    const t = e.target.dataset?.t; if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); Sound.play('tap'); w.p(s, t); draw(); return; }
+    const t = e.target.dataset?.t; if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); Sound.play('tap'); w.p(s, t); draw(); look(); return; }
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], h = H.find(q => q[0] === e.target.dataset?.h);
-    if (!k || !h) return; e.preventDefault(); const z = w.step || 12; w.g(s, h[0], cl(h[1] + k[0] * z, 0, size[0]), cl(h[2] + k[1] * z, 0, size[1])); draw();
+    if (!k || !h) return; e.preventDefault(); const z = w.step || 12; w.g(s, h[0], cl(h[1] + k[0] * z, 0, size[0]), cl(h[2] + k[1] * z, 0, size[1])); draw(); look();
   };
-  build(); draw();
+  build(); draw(); mount.cur = { s, w, controls, spots: () => Z, handles: () => H, size: () => size };
   if (w.tick) { // moves about 30 times a second while it can be seen
-    const rb = host.querySelector('.run'); let on = Motion.on, seen = true, past = 0, io = null;
+    const rb = host.querySelector('.run'); let on = Motion.on, seen = true, past = 0, io = null, due = 0, rest = 0;
     const show = () => { rb.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>Pause' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z" fill="currentColor"/></svg>Play'; rb.setAttribute('aria-label', on ? 'Pause the movement' : 'Play the movement'); s.still = !on; out.setAttribute('aria-live', on ? 'off' : 'polite'); };
+    /* the button is there only while it has something to do: a widget marked quiet never needs one, the others keep its place free */
+    const rouse = () => { if (w.quiet) return; rb.style.visibility = lively(w, { ...s, still: false }) ? '' : 'hidden'; };
     if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; past = 0; }); io.observe(pic); }
-    const step = t => { if (!host.isConnected) { io && io.disconnect(); return; } if (on && seen && !document.hidden && t - past >= 30) { const dt = past ? Math.min(.1, (t - past) / 1000) : .03; past = t; w.tick(s, dt); draw(); } requestAnimationFrame(step); };
-    rb.onclick = () => { on = !on; past = 0; Sound.play('tap'); show(); draw(); }; show(); draw(); requestAnimationFrame(step);
+    const step = t => { if (!host.isConnected) { io && io.disconnect(); return; } if (due && !--due) rouse(); if (on && seen && !document.hidden && t - past >= 30) { const dt = past ? Math.min(.1, (t - past) / 1000) : .03; past = t; const v0 = pic.was, o0 = out.was; w.tick(s, dt); draw(); rest = v0 === pic.was && o0 === out.was ? rest + dt : 0; if (rest > 1) { rest = -2; rouse(); } } requestAnimationFrame(step); };
+    rb.onclick = () => { on = !on; past = rest = 0; Sound.play('tap'); show(); draw(); }; show(); rb.hidden = !!w.quiet; draw(); rouse(); wake = () => { on = true; past = 0; show(); }; look = () => { due = 6; rest = 0; }; requestAnimationFrame(step);
   }
   return { s, draw };
 }
@@ -733,7 +741,7 @@ const sorter = (bins, items, o = {}) => ({
       { t: 'Dalton’s atomic theory', sec: '1.6', p: ['In 1808 Dalton gave one picture that explains the laws of mass. Matter is made of atoms that cannot be divided. All atoms of an element are alike and have the same mass. Atoms of different elements differ in mass.', 'Compounds form when atoms of different elements join in a fixed ratio. In a reaction atoms are only rearranged. None is made and none is destroyed. So mass must stay the same.'],
         key: 'A chemical reaction rearranges atoms. It neither makes nor destroys them.',
         wt: 'Rearrange the atoms', wp: 'Slide through the burning of methane and count the atoms.',
-        w: { s: { p: 0, t: 0 }, c: [['r', 'p', 'Progress', 0, 100, 5, n => n + '%']], tick(s, dt) { s.t += dt; }, d(s) { const f = ease(s.p / 100), A = [['C', 70, 80, 270, 62], ['H', 48, 58, 236, 128], ['H', 92, 58, 272, 128], ['H', 48, 102, 298, 128], ['H', 92, 102, 334, 128], ['O', 130, 52, 243, 62], ['O', 152, 52, 297, 62], ['O', 130, 112, 254, 118], ['O', 152, 112, 316, 118]]; return { h: 162, v: A.map((a, i) => { const o = wob(s.t, i, 1.3); return G.at(a[1] + (a[3] - a[1]) * f + o[0], a[2] + (a[4] - a[2]) * f + o[1] - 24 * Math.sin(Math.PI * f) * (i % 2 ? 1 : -1), a[0], a[0] === 'H' ? 10 : 13); }).join('') + G.cf(180, 156, 'CH4 + 2O2 -> CO2 + 2H2O', 'ink', 15), o: table(['', 'C', 'H', 'O'], [['Before', 1, 4, 4], ['Now', 1, 4, 4]]) }; } },
+        w: { s: { p: 0, t: 0 }, c: [['r', 'p', 'Progress', 0, 100, 5, n => n + '%']], tick(s, dt) { s.t += dt; }, d(s) { const f = ease(s.p / 100), A = [['C', 70, 80, 270, 62], ['H', 48, 58, 236, 128], ['H', 92, 58, 272, 128], ['H', 48, 102, 298, 128], ['H', 92, 102, 334, 128], ['O', 130, 52, 243, 62], ['O', 152, 52, 297, 62], ['O', 130, 112, 254, 118], ['O', 152, 112, 316, 118]]; return { h: 162, v: A.map((a, i) => { const o = wob(s.t, i, 1.3); return G.at(a[1] + (a[3] - a[1]) * f + o[0], a[2] + (a[4] - a[2]) * f + o[1] - Math.sin(Math.PI * f) * (i % 2 ? 24 : -8), a[0], a[0] === 'H' ? 10 : 13); }).join('') + G.cf(180, 156, 'CH4 + 2O2 -> CO2 + 2H2O', 'ink', 15), o: table(['', 'C', 'H', 'O'], [['Before', 1, 4, 4], ['Now', 1, 4, 4]]) }; } },
         spot: 'The theory explained the laws of mass but not Gay Lussac’s volumes, and it could not say why atoms join. Later the atom itself was split. The next unit starts there.',
         ex: { q: 'Which of Dalton’s statements do isotopes contradict?', s: ['Isotopes are atoms of one element with different masses, such as carbon-12 and carbon-13.', 'Dalton said that all atoms of an element have the same mass.', 'So that statement had to be given up.'] },
         chk: [{ q: 'Which law follows directly from “atoms are neither created nor destroyed”?', o: ['Conservation of mass', 'Gay Lussac’s law of volumes', 'Avogadro’s law', 'Definite proportions'], why: 'The same atoms before and after must have the same total mass.' }] },
@@ -911,7 +919,7 @@ const sorter = (bins, items, o = {}) => ({
       { t: 'What Rutherford’s atom cannot explain', sec: '2.2.5', p: ['An electron on a circle keeps changing direction, so it is accelerated. Maxwell’s theory says that an accelerated charge sends out radiation. It would lose energy and spiral inwards. The atom would collapse in about $10^{-8}$ s.', 'It does not. Atoms last. And the model says nothing about how the electrons are arranged or what energies they have.'],
         key: 'Two failures: it cannot explain why atoms are stable, and it does not describe the arrangement and energy of electrons.',
         wt: 'Let the atom collapse', wp: 'This is what the old physics predicts.',
-        w: { s: { t: 0, a: 0, on: 0 }, c: [['b', 'Start the fall', s => { s.on = 1; s.t = s.still ? .5 : 0; }], ['b', 'Reset', s => { s.on = 0; s.t = 0; }]], tick(s, dt) { if (s.on) s.t = Math.min(1, s.t + dt / 5); s.a = (s.a + dt * (3 + 22 * s.t ** 2)) % P2; }, d(s) { const R = 80 * Math.cbrt(1 - s.t) , x = 150 + R * Math.cos(s.a), y = 100 + R * Math.sin(s.a), sprl = []; for (let i = 0; i < 40; i++) { const r = Math.min(80, R + i * .12 * (s.on ? 1 : 0)), a = s.a - i * .12; sprl.push([150 + r * Math.cos(a), 100 + r * Math.sin(a)]); } return { h: 200, v: G.ci(150, 100, 80, 'none', 'line', 1.6, G.dash) + G.pl(sprl, 'sun', 2.5, 'stroke-opacity=".6"') + G.ci(150, 100, 9, 'red', 'ink', 2) + G.tx(150, 105, '+', 'bg', 15) + (R > 9 ? G.el(x, y, 6) : '') + (s.on && s.t < 1 ? G.cv(q => 40 + 6 * Math.sin(q * (.5 + s.t) - s.t * 60), 250, 340, 'red', 2.5, 80) + G.tx(295, 70, 'radiation', 'red', 13) : '') + G.tx(295, 150, `${fx(s.t * 10, 1)} ns`, 'ink', 18), o: say(s.t >= 1 ? 'Gone in about ten billionths of a second. Real atoms do not do this, so the model must be incomplete.' : s.on ? 'It radiates, loses energy, and falls faster and faster.' : 'A planet can circle for ever because it carries no charge.', s.t >= 1 ? 'no' : '') }; } },
+        w: { wake: 1, s: { t: 0, a: 0, on: 0 }, c: [['b', 'Start the fall', s => { s.on = 1; s.t = s.still ? .5 : 0; }], ['b', 'Reset', s => { s.on = 0; s.t = 0; }]], tick(s, dt) { if (s.on) s.t = Math.min(1, s.t + dt / 5); s.a = (s.a + dt * (3 + 22 * s.t ** 2)) % P2; }, d(s) { const R = 80 * Math.cbrt(1 - s.t) , x = 150 + R * Math.cos(s.a), y = 100 + R * Math.sin(s.a), sprl = []; for (let i = 0; i < 40; i++) { const r = Math.min(80, R + i * .12 * (s.on ? 1 : 0)), a = s.a - i * .12; sprl.push([150 + r * Math.cos(a), 100 + r * Math.sin(a)]); } return { h: 200, v: G.ci(150, 100, 80, 'none', 'line', 1.6, G.dash) + G.pl(sprl, 'sun', 2.5, 'stroke-opacity=".6"') + G.ci(150, 100, 9, 'red', 'ink', 2) + G.tx(150, 105, '+', 'bg', 15) + (R > 9 ? G.el(x, y, 6) : '') + (s.on && s.t < 1 ? G.cv(q => 40 + 6 * Math.sin(q * (.5 + s.t) - s.t * 60), 250, 340, 'red', 2.5, 80) + G.tx(295, 70, 'radiation', 'red', 13) : '') + G.tx(295, 150, `${fx(s.t * 10, 1)} ns`, 'ink', 18), o: say(s.t >= 1 ? 'Gone in about ten billionths of a second. Real atoms do not do this, so the model must be incomplete.' : s.on ? 'It radiates, loses energy, and falls faster and faster.' : 'A planet can circle for ever because it carries no charge.', s.t >= 1 ? 'no' : '') }; } },
         spot: 'Could the electrons simply stand still? No: then the nucleus would pull them straight in.',
         ex: { q: 'Why does the earth not spiral into the sun by the same argument?', s: ['The earth is accelerated too, since its direction keeps changing.', 'But only accelerated charges send out electromagnetic radiation, and the earth is neutral.', 'So it does not lose energy in this way.'] },
         chk: [{ q: 'According to Maxwell, an electron on a circular orbit should', o: ['radiate energy and spiral into the nucleus', 'move faster and escape', 'stay for ever on its orbit', 'turn into a proton'], why: 'Circular motion is accelerated motion, and an accelerated charge radiates.' }] },
@@ -1268,7 +1276,7 @@ const sorter = (bins, items, o = {}) => ({
       { t: 'The ionic bond', sec: '4.1, 4.2', p: ['On one side of the noble gases stand metals that lose electrons easily, on the other the halogens that take them. When sodium meets chlorine, one electron moves over. Both ions now have a noble gas configuration, and opposite charges attract.', 'This attraction is the ionic or electrovalent bond. The charge on the ion is its electrovalence. Such bonds form most easily when the metal has a low ionization enthalpy and the non-metal a very negative electron gain enthalpy.'],
         key: '{Na -> Na+ + e^-}, {Cl + e^- -> Cl-}, and then {Na+ + Cl- -> NaCl}',
         wt: 'Hand over the electrons', wp: 'Press the button and watch the transfer.',
-        w: { s: { k: 'NaCl', f: 0, t: 0 }, c: [['o', 'k', 'Compound', [['NaCl', '{NaCl}'], ['CaF2', '{CaF2}'], ['MgO', 'MgO']]], ['b', 'Transfer', s => { go(s, 'f'); }]], fix(s) { s.f = 0; }, tick(s, dt) { s.t += dt; adv(s, 'f', dt, 2); }, d(s) { const f = ease(Math.min(1, s.f * 1.6)), g = ease((s.f - .62) / .38), D = { NaCl: [['Na', 1]], CaF2: [['Ca', 2]], MgO: [['Mg', 2]] }[s.k][0], B = { NaCl: ['Cl'], CaF2: ['F', 'F'], MgO: ['O'] }[s.k], dn = s.f >= .62; let v = ''; const mx = B.length === 2 ? 180 : 110 + 34 * g; const bx = B.length === 2 ? [70 + 58 * g, 290 - 58 * g] : [250 - 34 * g]; v += dn ? G.io(mx, 80, D[0], D[1], 30) : G.at(mx, 80, D[0], 30); B.forEach((e, i) => { v += dn ? G.io(bx[i], 80, e, B.length === 2 ? -1 : -D[1], 30) : G.at(bx[i], 80, e, 30); }); if (!dn) for (let i = 0; i < D[1]; i++) { const T0 = B.length === 2 ? bx[i] : bx[0], x0 = mx + (T0 > mx ? 38 : -38), y0 = 80 + (B.length === 1 && D[1] === 2 ? (i ? 14 : -14) : 0), x1 = T0 + (T0 > mx ? -38 : 38); v += G.el(x0 + (x1 - x0) * f, y0 - 40 * Math.sin(Math.PI * f), 6.5); } return { h: 150, v: v + G.tx(180, 138, dn ? 'opposite charges attract' : '', 'soft', 14), o: say(dn ? { NaCl: '{Na+} has the shell of neon and {Cl-} that of argon.', CaF2: 'Calcium gives one electron to each fluorine: {Ca^2+} with two {F-}.', MgO: 'Two electrons move: {Mg^2+} and {O^2-}, both like neon.' }[s.k] : 'Electrons are ready to go.', dn ? 'ok' : '') }; } },
+        w: { s: { k: 'NaCl', f: 0, t: 0 }, c: [['o', 'k', 'Compound', [['NaCl', '{NaCl}'], ['CaF2', '{CaF2}'], ['MgO', 'MgO']]], ['b', 'Transfer', s => { go(s, 'f'); }]], fix(s) { s.f = 0; }, tick(s, dt) { s.t += dt; adv(s, 'f', dt, 2); }, d(s) { const f = ease(Math.min(1, s.f * 1.6)), g = ease((s.f - .62) / .38), D = { NaCl: [['Na', 1]], CaF2: [['Ca', 2]], MgO: [['Mg', 2]] }[s.k][0], B = { NaCl: ['Cl'], CaF2: ['F', 'F'], MgO: ['O'] }[s.k], dn = s.f >= .62; let v = ''; const mx = B.length === 2 ? 180 : 110 + 34 * g; const bx = B.length === 2 ? [70 + 58 * g, 290 - 58 * g] : [250 - 34 * g]; const mid = dn ? G.io(mx, 80, D[0], D[1], 30) : G.at(mx, 80, D[0], 30), side = B.map((e, i) => dn ? G.io(bx[i], 80, e, B.length === 2 ? -1 : -D[1], 30) : G.at(bx[i], 80, e, 30)); v += B.length === 2 ? side[1] + mid + side[0] : mid + side[0]; if (!dn) for (let i = 0; i < D[1]; i++) { const T0 = B.length === 2 ? bx[i] : bx[0], x0 = mx + (T0 > mx ? 38 : -38), y0 = 80 + (B.length === 1 && D[1] === 2 ? (i ? 14 : -14) : 0), x1 = T0 + (T0 > mx ? -38 : 38); v += G.el(x0 + (x1 - x0) * f, y0 - 40 * Math.sin(Math.PI * f), 6.5); } return { h: 150, v: v + G.tx(180, 138, dn ? 'opposite charges attract' : '', 'soft', 14), o: say(dn ? { NaCl: '{Na+} has the shell of neon and {Cl-} that of argon.', CaF2: 'Calcium gives one electron to each fluorine: {Ca^2+} with two {F-}.', MgO: 'Two electrons move: {Mg^2+} and {O^2-}, both like neon.' }[s.k] : 'Electrons are ready to go.', dn ? 'ok' : '') }; } },
         spot: 'Not every positive ion comes from a metal. The ammonium ion {NH4+} is made of two non-metals, and it forms salts just like sodium does.',
         ex: { q: 'Show the formation of calcium fluoride by electron transfer.', s: ['{Ca -> Ca^2+ + 2e^-}', '{F + e^- -> F-}, twice', '{Ca^2+ + 2F- -> CaF2}'] },
         chk: [{ q: 'Which pair will form the most ionic bond?', o: ['Cs and F', 'C and O', 'N and O', 'Be and I'], why: 'Caesium gives its electron most easily, and fluorine is the most electronegative element.' }] },
@@ -2704,6 +2712,8 @@ const sorter = (bins, items, o = {}) => ({
 }
 
 /* ===== app ===== */
+/* pictures that move only for a moment after something is changed: no Pause button there. Made by test/quiet.js */
+for (const q of '1.3 1.9 2.13 3.6 4.6 4.9 6.11 6.15 6.22 7.1 7.8 7.11 8.14 8.20 8.24 9.1 9.22'.split(' ')) { const [c, l] = q.split('.'), C = BOOK.find(b => b.id === c); if (C) (l === 'lab' ? C.lab : C.lessons[l - 1]).w.quiet = 1; }
 /* ---------- saved progress ---------- */
 const TITLE = 'NCERT Class 11 Chemistry';
 let KEY = 'ncert-chemistry-11-studio';
@@ -2958,7 +2968,7 @@ addEventListener('hashchange', route); route();
    It keeps its own saved progress, so a learner's progress is not touched. */
 const CHK = '-check', wait = ms => new Promise(r => setTimeout(r, ms));
 async function selfTest(opt = {}) {
-  const F = [], N = { checks: 0, lessons: 0, widgets: 0, states: 0, moving: 0, missions: 0, wins: 0, losses: 0, answers: 0, vault: 0, arena: 0 }, real = typeof document.elementFromPoint === 'function', D = document;
+  const F = [], N = { checks: 0, lessons: 0, widgets: 0, states: 0, modes: 0, allModes: 0, parts: 0, heard: 0, moving: 0, missions: 0, wins: 0, losses: 0, answers: 0, vault: 0, arena: 0 }, real = typeof document.elementFromPoint === 'function', D = document;
   const ok = (c, ...m) => { N.checks++; if (!c && F.length < 200) F.push(m.join(' ')); return c; };
   const base = KEY.replace(CHK, ''); KEY = base + CHK; const seenBefore = sessionStorage.getItem(KEY); Sound.on = false;
   const note = D.createElement('div'); note.className = 'check'; D.body.append(note); const tell = t => { note.textContent = t; };
@@ -2966,7 +2976,7 @@ async function selfTest(opt = {}) {
   const all = s => [...D.querySelectorAll(s)];
   /* scrolls an element into view, makes sure a finger can reach it, then presses it */
   const press = (e, at, small) => {
-    if (!ok(e, at, 'button missing')) return; if (real) { e.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = e.getBoundingClientRect(), p = D.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); ok(p && (e === p || e.contains(p) || p.contains(e)), at, 'covered:', e.textContent.slice(0, 30)); ok(b.width >= 43.5 && b.height >= 43.500 || small, at, 'too small to tap:', e.textContent.slice(0, 30), Math.round(b.width), Math.round(b.height)); ok(b.left >= -1 && b.right <= innerWidth + 1 || e.closest('.steps'), at, 'off the screen:', e.textContent.slice(0, 30)); }
+    if (!ok(e, at, 'button missing')) return; if (real) { e.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = e.getBoundingClientRect(), p = D.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); ok(p && (e === p || e.contains(p) || p.contains(e)), at, 'covered:', e.textContent.slice(0, 30), 'by', p ? p.outerHTML.slice(0, 70) : 'nothing', Math.round(b.top), Math.round(b.left)); ok(b.width >= 43.5 && b.height >= 43.500 || small, at, 'too small to tap:', e.textContent.slice(0, 30), Math.round(b.width), Math.round(b.height)); ok(b.left >= -1 && b.right <= innerWidth + 1 || e.closest('.steps'), at, 'off the screen:', e.textContent.slice(0, 30)); }
     e.click();
   };
   const slide = (e, v, at) => { if (!ok(e, at, 'slider missing')) return; e.value = v; ok(Math.abs(+e.value - v) < 1e-9, at, 'slider cannot reach', v); e.dispatchEvent(new Event('input', { bubbles: true })); };
@@ -2990,17 +3000,38 @@ async function selfTest(opt = {}) {
     if (!loose) for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) { if (L[i][2] && L[j][2]) continue; const p = L[i][0], q = L[j][0], h = Math.min(p.height, q.height), ox = Math.min(p.right, q.right) - Math.max(p.left, q.left), oy = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top); if (ox > 3 && oy > h * .42) ok(false, at, 'labels overlap:', L[i][1], '/', L[j][1]); }
   };
   const runBtn = () => D.querySelector('#wid .run'), pic = () => D.querySelector('#wid .pic').innerHTML;
-  /* every control of a widget, end to end */
-  const work = async (at, w) => {
-    N.widgets++; look(at); const n = () => all('#wid .ctl [data-i]');
-    if (w.tick) { const b = runBtn(); if (!Motion.on) b.click(); ok(/Pause/.test(b.textContent), at, 'not moving'); b.scrollIntoView?.({ block: 'center', behavior: 'instant' }); await wait(180); press(b, at); await wait(40); const p = pic(); await wait(120); ok(p === pic(), at, 'moves while paused'); press(b, at); N.moving++; }
-    const seen = new Set(); let was = D.getElementById('wid').innerHTML, moved = false;
-    for (let k = 0; k < n().length; k++) { const e = n()[k]; if (!e) break; const id = e.dataset.key + '/' + (e.dataset.k ?? ''); if (seen.has(id)) continue; seen.add(id);
-      if (e.type === 'range') for (const v of [e.min, e.max, +e.min + Math.round((e.max - e.min) / 2 / e.step) * e.step]) { slide(n()[k], +(+v).toFixed(9), at); look(at); if (D.getElementById('wid').innerHTML !== was) moved = true; } else { press(e, at); look(at); if (!e.dataset.k) { await wait(20); look(at, 1); } else k = -1; } if (D.getElementById('wid').innerHTML !== was) moved = true; }
-    for (const h of all('#wid [data-h]').map(e => e.dataset.h)) { const s = D.querySelector('#wid .pic svg').getAttribute('viewBox').split(' '); for (const [x, y] of [[.3, .4], [.75, .6], [.5, .2]]) { drag(h, x * s[2], y * s[3], at); look(at, 1); } if (D.getElementById('wid').innerHTML !== was) moved = true; }
-    for (const t of all('#wid [data-t]').map(e => e.dataset.t).slice(0, 12)) { tap(t, at); look(at, 1); if (D.getElementById('wid').innerHTML !== was) moved = true; }
-    ok(moved, at, 'does not react');
+  /* works every control, part and handle of a widget in every combination of its choices, and the pause button in each of them */
+  const did = new Set(), work = async (at, w) => {
+    N.widgets++; look(at); const want = [], home = location.hash.slice(1), cur = () => mount.cur, C = () => cur().controls(), S = () => cur().s, box = () => D.getElementById('wid').innerHTML, was = box(); const el = (i, j) => all('#wid .ctl [data-i]').find(e => e.dataset.i === String(i) && (j == null || e.dataset.k === String(j))); let moved = false, again = 0, lost = 0, rounds = 0;
+    const row = k => C().findIndex(c => c[0] === 'o' && c[1] === k), mode = () => C().filter(c => c[0] === 'o').map(c => c[1] + '=' + S()[c[1]]).join(), rb = () => runBtn(), label = () => rb() && !rb().hidden && rb().style.visibility !== 'hidden' ? rb().textContent.trim() : '', here1 = () => at + (mode() ? ` [${mode()}]` : ''), tick = c => did.add([home, mode(), c].join('|')), seen1 = () => { if (!moved && box() !== was) moved = true; };
+    const pickO = async (k, v, name) => { const i = row(k), j = C()[i][3].findIndex(q => q[0] === v); press(el(i, j), at + ' ' + (name || 'choice')); await wait(4); look(here1()); seen1(); };
+    const back = async () => { for (const [k, v] of want) { const i = row(k); if (i < 0 && !lost) { lost = 1; await fresh(); lost = 0; return; } if (i >= 0 && S()[k] !== v) await pickO(k, v); } }, fresh = async () => { await go2('home'); await go2(home); await back(); };
+    /* it must move after Play, stand still when paused, hear the buttons while it is paused, and move on */
+    const runs = async () => {
+      if (!label()) return; rb().scrollIntoView?.({ block: 'center', behavior: 'instant' }); if (/^Play/.test(label())) press(rb(), at); D.querySelector('#wid .pic').scrollIntoView?.({ block: 'center', behavior: 'instant' }); let p = pic(); for (let i = 0; i < 90 && pic() === p; i++) await wait(60); if (pic() !== p) N.moving++; else if (/^Pause/.test(label())) ok(false, here1(), 'does not move after Play');
+      if (!/^Pause/.test(label())) return; press(rb(), at); if (!label()) return; ok(/^Play/.test(label()), here1(), 'pause button'); await wait(40); p = pic(); await wait(120); ok(p === pic(), here1(), 'moves while paused');
+      for (const c of C().filter(c => c[0] === 'b').slice(0, 6)) { if (/^Pause/.test(label())) { press(rb(), at); await wait(30); } const i = C().findIndex(q => q[0] === 'b' && q[1] === c[1]); if (i < 0) continue; const a = twin(S()), q = box(); press(el(i), at + ' ' + c[1]); await wait(30); N.heard++; if (box() === q) { a.still = false; const b = twin(a); (typeof w.c === 'function' ? w.c(b) : w.c).find(q => q[0] === 'b' && q[1] === c[1])[2](b); ok(!starts(w, a, b), here1(), 'does nothing while paused:', c[1]); } }
+      await back(); if (/^Play/.test(label())) { press(rb(), at); ok(!/^Play/.test(label()), here1(), 'play button'); } };
+    const list = () => [...C().filter(c => c[0] !== 'o').map(c => [c[0], c[1]]), ...cur().spots().map(z => ['part', z[0]]), ...cur().handles().map(h => ['handle', h[0]])], name = q => q[0] === 'part' || q[0] === 'handle' ? q[0] + ' ' + q[1] : q[1];
+    /* every slider, button, part and handle that this combination shows, also those that appear on the way */
+    const every = async () => { N.modes++; tick(''); covers(here1()); const got = new Set(), first = list();
+      for (let g = 0; g < 90; g++) { await back(); let q = list().find(q => !got.has(name(q))); if (!q && again < 40 && (q = first.find(q => !got.has(name(q))))) { again++; await fresh(); if (!list().some(z => name(z) === name(q))) { got.add(name(q)); continue; } } if (!q) break;
+        got.add(name(q)); tick(name(q)); const Z = cur().size(), I = () => C().findIndex(c => c[0] === q[0] && c[1] === q[1]);
+        if (q[0] === 'part') { tap(q[1], here1()); await wait(4); look(here1(), 1); } else if (q[0] === 'handle') for (const [x, y] of [[.3, .4], [.75, .6], [.5, .2]]) { drag(q[1], x * Z[0], y * Z[1], here1()); await wait(4); look(here1(), 1); }
+        else if (q[0] === 'r') { const c = C()[I()]; for (const v of [c[3], c[4], c[3] + Math.round((c[4] - c[3]) / 2 / c[5]) * c[5]]) { if (I() < 0) break; slide(el(I()), +(+v).toFixed(9), here1()); await wait(4); look(here1()); seen1(); } }
+        else for (let z = 0; z < 2 && I() >= 0; z++) { press(el(I()), here1()); look(here1(), 1); await wait(20); look(here1(), 1); }
+        seen1(); }
+      await back(); await runs(); };
+    /* every choice of every row, each with every choice of the other rows */
+    const each = async () => { const c = C().find(c => c[0] === 'o' && !want.some(q => q[0] === c[1])); if (!c) return every(); for (const [v, t] of c[3]) { await back(); if (!ok(row(c[1]) >= 0, at, 'row of choices gone', c[1])) break; await pickO(c[1], v, t); ok(all('#wid .ctl [data-i]').some(e => e.dataset.key === c[1] && e.getAttribute('aria-pressed') === 'true') && S()[c[1]] === v, at, 'choice does not stay pressed:', t); want.push([c[1], v]); await each(); want.pop(); } };
+    await each(); ok(moved, at, 'does not react'); missed(home, at, w);
   };
+  /* names in the picture must not lie under a point to drag */
+  const covers = at => { if (!real) return; const K = all('#wid .pic .kn:not(.ring):not(.bare)').map(e => e.getBoundingClientRect()); for (const e of all('#wid .pic svg text')) { const q = e.getBoundingClientRect(); for (const k of K) { const a = Math.min(q.right, k.right) - Math.max(q.left, k.left), b = Math.min(q.bottom, k.bottom) - Math.max(q.top, k.top); if (a > 0 && b > 0) ok(a * b <= .4 * q.width * q.height, at, 'name under a drag point:', e.textContent); } } };
+  /* finds every combination of choices by itself, straight from the widget, and wants every control, part and handle of each to have been worked */
+  const missed = (home, at, w) => { const C = s => (typeof w.c === 'function' ? w.c(s) : w.c) || [], q = [twin(typeof w.s === 'function' ? w.s() : w.s)], met = new Set(); while (q.length) { const s = q.pop(), L = C(s), m = L.filter(k => k[0] === 'o').map(k => k[1] + '=' + s[k[1]]).join(); if (met.has(m)) continue; met.add(m); N.allModes++; const r = w.d(s) || {};
+      for (const k of ['', ...L.filter(k => k[0] !== 'o').map(k => k[1]), ...(r.ts || []).map(z => 'part ' + z[0]), ...(r.hs || []).map(z => 'handle ' + z[0])]) { N.parts++; ok(did.has([home, m, k].join('|')), `${at} [${m}]`, 'never tried:', k || 'the combination itself'); }
+      for (const k of L) if (k[0] === 'o') for (const v of k[3]) { const u = twin(s); u[k[1]] = v[0]; w.fix && w.fix(u, k[1]); q.push(u); } } };
   const play = async (ops, at) => { for (const [k, a, b, c] of ops) { if (k === 'o') { const i = labC.lab.w, u = typeof i.c === 'function' ? i.c(labS.s) : i.c, q = u.find(x => x[0] === 'o' && x[1] === a); press(ok(q, at, 'choice missing', a) && ctl(a, q[3].findIndex(x => x[0] === b)), at); } else if (k === 'r') slide(ctl(a), b, at); else if (k === 'b') for (let z = 0; z < (b || 1); z++) press(ctl(a), at); else if (k === 'd') drag(a, b, c, at); else if (k === 't') tap(a, at); else if (k === 'w') { if (/Play/.test(runBtn()?.textContent)) runBtn().click(); await wait(a * 1000 * (opt.fast || 1)); } look(at, 1); } };
   const answer = (text, right) => { const e = D.createElement('div'); e.innerHTML = T(text); const b = all('.ops button').filter(b => (b.firstElementChild.innerHTML === e.innerHTML) === right)[0]; press(b, 'answer', !right); };
   let labC, labS; const units = BOOK.filter(c => !opt.only || opt.only.includes(c.id));
@@ -3035,7 +3066,7 @@ async function selfTest(opt = {}) {
   const old = JSON.parse(sessionStorage.getItem(KEY) || '{"F":[],"N":{}}'); if (seenBefore) { F.push(...old.F); Object.assign(N, old.N); }
   let kept = null; try { kept = JSON.parse(localStorage.getItem(KEY)); } catch { } ok(old.P && JSON.stringify(kept) === JSON.stringify(old.P), 'reload', 'progress was not kept'); localStorage.removeItem(KEY); sessionStorage.removeItem(KEY);
   note.remove(); const L = sum(units.map(c => c.lessons.length)), done = N.lessons === L && N.missions === units.length * 3 && N.wins === units.length && N.losses === units.length;
-  app.innerHTML = `<div class="wrap sec prose" id="report"><h1>${!F.length && done ? 'Every part works here' : `${F.length} problem${F.length === 1 ? '' : 's'} found`}</h1><p>Screen ${innerWidth} by ${innerHeight} pixels, animations ${Motion.on ? 'on' : 'off'}.</p>${table(['Part', 'Worked'], [['Lessons, each with its example and check', `${N.lessons} of ${L}`], ['Interactive pictures', N.widgets], ['Pictures that move, paused and played', N.moving], ['Lab missions', `${N.missions} of ${units.length * 3}`], ['Games won to the flag', `${N.wins} of ${units.length}`], ['Games lost at the third heart', `${N.losses} of ${units.length}`], ['Game answers', N.answers], ['Vault cards', N.vault], ['Arena questions', N.arena], ['Screens looked at', N.states], ['Single checks', N.checks]])}${F.length ? `<ol>${F.slice(0, 80).map(f => `<li>${esc(f)}</li>`).join('')}</ol>` : ''}<p>Your own progress was not touched.</p><a class="btn" href="#home" id="back">Back to the app</a></div>`;
+  app.innerHTML = `<div class="wrap sec prose" id="report"><h1>${!F.length && done ? 'Every part works here' : `${F.length} problem${F.length === 1 ? '' : 's'} found`}</h1><p>Screen ${innerWidth} by ${innerHeight} pixels, animations ${Motion.on ? 'on' : 'off'}.</p>${table(['Part', 'Worked'], [['Lessons, each with its example and check', `${N.lessons} of ${L}`], ['Interactive pictures', N.widgets], ['Combinations of choices', `${N.modes} of ${N.allModes}`], ['Buttons, sliders, parts and handles in them', N.parts - N.allModes], ['Pictures that move, paused and played', N.moving], ['Buttons pressed while paused', N.heard], ['Lab missions', `${N.missions} of ${units.length * 3}`], ['Games won to the flag', `${N.wins} of ${units.length}`], ['Games lost at the third heart', `${N.losses} of ${units.length}`], ['Game answers', N.answers], ['Vault cards', N.vault], ['Arena questions', N.arena], ['Screens looked at', N.states], ['Single checks', N.checks]])}${F.length ? `<ol>${F.slice(0, 80).map(f => `<li>${esc(f)}</li>`).join('')}</ol>` : ''}<p>Your own progress was not touched.</p><a class="btn" href="#home" id="back">Back to the app</a></div>`;
   $('#back').onclick = () => { location.hash = 'home'; location.reload(); }; selfTest.last = { F, N, done };
 }
 const maybeCheck = () => { let again = false; try { again = !!sessionStorage.getItem(KEY.replace(CHK, '') + CHK); } catch { } if (location.hash === '#selftest' || again && !run && !boss && performance.now() < 4000) setTimeout(() => selfTest(), 60); };
