@@ -143,7 +143,7 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding
 .flag{transform-box:fill-box;transform-origin:100% 50%;animation:flag 1.2s ease-in-out 3}@keyframes flag{50%{transform:scaleX(.72)}}
 .track i{transition:width .5s}.ops .yes{animation:pop .3s}.ops .nope{animation:shake .4s}
 .party{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}.party i{position:absolute;top:-24px;border-radius:2px;animation:fall 2.3s ease-in both}@keyframes fall{to{transform:translate(18px,105vh) rotate(560deg)}}
-.chk{margin:16px 0;overflow-x:auto}.chk iframe{border:3px solid var(--ink);border-radius:16px;background:var(--bg);max-width:none}.rep{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.sec>.ctl+.row{margin-top:18px}.sec>.prose+.ctl{margin-top:14px}.chk{margin:16px 0;overflow-x:auto}.chk iframe{border:3px solid var(--ink);border-radius:16px;background:var(--bg);max-width:none}.rep{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
 .pop{animation:pop .28s}@keyframes pop{from{transform:scale(.97);opacity:.3}}
 @media(min-width:700px){.stats .wrap{grid-template-columns:repeat(4,auto);justify-content:space-between}.duo{grid-template-columns:1fr 1fr}.find{grid-template-columns:minmax(0,1fr) 300px}}
 @media(min-width:860px){.hero svg{width:100%;margin:0}.hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
@@ -2022,8 +2022,8 @@ async function work(win, o) {
     return k;
   };
   const answer = async (q, right, box = '#ask') => { // through the page, the way a student answers
-    const root = $(box), norm = s => { const e = d.createElement('div'); e.innerHTML = T(s); return e.textContent; }; n.answers++; ok(!q.v || root.querySelector('.fig svg'), 'picture missing');
-    const bs = [...root.querySelectorAll('.ops button')], a = norm(q.o[0]); ok(bs.length === 4, 'four options'); return tap(bs.find(b => (b.firstElementChild.textContent === a) === right), 'option');
+    const root = $(box), norm = s => { const e = d.createElement('div'); e.innerHTML = T(s); return e.innerHTML; }; n.answers++; ok(!q.v || root.querySelector('.fig svg'), 'picture missing');
+    const bs = [...root.querySelectorAll('.ops button')], a = norm(q.o[0]); ok(bs.length === 4, 'four options'); return tap(bs.find(b => (b.firstElementChild.innerHTML === a) === right), 'option');
   };
   const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
   const PART = {
