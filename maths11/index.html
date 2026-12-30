@@ -339,7 +339,7 @@ function mount(host, w, changed) {
     size = [r.w || 360, r1(r.h || 240)]; if (size.join() !== z0 || shown == null) stay(); H = r.hs || [];
     pic.hidden = r.v == null; if (rb) { rb.hidden = r.v == null; rb.style.visibility = secs() ? '' : 'hidden'; }
     if (r.v != null) {
-      const v = `<svg viewBox="0 0 ${size[0]} ${size[1]}" class="${H.length ? 'drag' : ''}" ${H.length ? '' : 'role="img"'} aria-label="${esc(r.l || 'Interactive diagram')}">${r.v}${H.map(h => `<g class="hd" data-h="${h[0]}" tabindex="0" role="button" aria-label="${esc('Move ' + (h[3] || h[0]) + ' with the arrow keys')}"><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="26" fill="transparent"/><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${h[4] || 9}" class="kn${h[4] ? ' ring' : ''}"/></g>`).join('')}</svg>`;
+      const v = `<svg viewBox="0 0 ${size[0]} ${size[1]}" class="${H.length ? 'drag' : ''}" ${H.length ? '' : 'role="img"'} aria-label="${esc(r.l || 'Interactive diagram')}">${r.v}${H.map(h => `<g class="hd" data-h="${h[0]}" tabindex="0" role="button" aria-label="${esc('Move ' + (h[3] || h[0]) + ' with the arrow keys')}"><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="30" fill="transparent"/><circle cx="${r1(h[1])}" cy="${r1(h[2])}" r="${h[4] || 9}" class="kn${h[4] ? ' ring' : ''}"/></g>`).join('')}</svg>`;
       if (v !== shown) { pic.innerHTML = shown = v; if (f) pic.querySelector(`[data-h="${f}"]`)?.focus({ preventScroll: true }); }
     }
     if (out.was !== r.o) { out.innerHTML = r.o || ''; out.was = r.o; } out.hidden = !r.o;
