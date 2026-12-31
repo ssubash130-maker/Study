@@ -54,7 +54,7 @@ b.v{font-family:"Times New Roman",Cambria,Georgia,serif;font-size:1.08em}.run{al
 .hero .go{margin:18px 0 22px}.hero svg{width:calc(100% + 32px);max-width:none;margin-inline:-16px}
 .stats{background:var(--on);color:#fff}
 .stats .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding-block:18px}
-.stats b{display:block;font:800 26px/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
+.stats b{display:block;font:800 clamp(18px,6.2vw,26px)/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
 .sec{padding-block:30px}.sec>h2+p{color:var(--soft);margin:6px 0 18px;max-width:60ch}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--panel);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:space-between}
@@ -80,7 +80,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .head{background:var(--hero);color:var(--on)}.head .wrap{display:flex;gap:14px;align-items:center;padding-block:16px}
 .head svg{width:60px;height:60px;flex:none}.head .wrap>div{flex:1}.head h1{font-size:clamp(25px,6vw,38px)}.head p{font-size:15px}
 .tabs{background:var(--hero);color:var(--on)}.tabs .wrap{display:flex;gap:4px}
-.tabs a{flex:1;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
+.tabs a{flex:1 1 auto;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
 .tabs a[aria-current]{background:var(--bg);color:var(--ink)}
 .study{display:grid;gap:22px;padding-block:18px 40px}
 .steps{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px;margin:-3px}
@@ -150,6 +150,11 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding
 @media(min-width:960px){.study{grid-template-columns:260px minmax(0,1fr);gap:36px;align-items:start}.steps{display:grid;position:sticky;top:76px;overflow:visible}.steps a{max-width:none}}
 @media(max-width:480px){.bar .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.exam{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-block:18px 40px;max-width:820px}.kinds{display:flex;gap:6px;padding:4px;border-radius:15px;background:var(--panel)}.kinds a{flex:1;display:grid;place-items:center;min-height:46px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:750}.kinds a[aria-current]{background:var(--blue);color:var(--bg)}
+.nums{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px}.nums a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:46px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:750}.nums a[aria-current]{border-color:var(--ink)}.nums .ok{background:var(--green2);border-color:var(--green)}.nums .no{background:var(--red2);border-color:var(--red)}.nums .ok[aria-current],.nums .no[aria-current]{border-color:var(--ink)}.nums svg{width:16px;height:16px;fill:none;stroke:var(--green);stroke-width:3.5}
+.ques{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.ques h2{font-size:23px}.ques header p,.exam .note{color:var(--soft);font-size:15px}.ques .q>p{font-weight:500}.ques .sol{gap:12px}.ques .sol .fig svg{background:var(--bg)}.ques .sol h4{margin:0;font:800 17px/1.2 var(--round)}.ques .sol .tip{background:var(--sun2);border-radius:12px;padding:10px 14px}.ques .fb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.typed{display:grid;gap:8px}.typed label{font-weight:600;font-size:15px}.typed .row{flex-wrap:nowrap}.typed .btn{flex:none}.typed input{flex:1;width:120px;max-width:220px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 16px;font-size:18px}.typed .say:empty{display:none}
+.exb{grid-column:1/-1}.exb small{color:var(--soft);font-weight:650}
 </style>
 </head>
 <body>
@@ -2472,11 +2477,476 @@ const barsv = (t, o = {}) => { if (t.some(x => x < 0)) return barsn(t, o); const
   });
 }
 
+/* ===== ex00.js ===== */
+/* shared pieces for the JEE questions in ex*.js */
+const EX = {
+  S: (b, l, h = 180) => G.svg(b, 360, h, l),
+  t: (x, y, s, c = 'ink', a = 'middle', z = 14) => G.tx(x, y, s, c, z, a),
+  D: 'stroke-dasharray="6 5"',
+  ST: ['Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false', 'Statement I is false but Statement II is true'],
+  /* a plane from x = a to b and y = c to d, 320 units wide, with the same scale both ways unless k says otherwise */
+  P(a, b, c, d, k = 1) {
+    const u = 320 / (b - a), h = 24 + u * k * (d - c), X = x => 20 + (x - a) * u, Y = y => h - 12 - (y - c) * u * k;
+    const run = (f, p, q, n = 160) => Array.from({ length: n + 1 }, (_, i) => f(p + (q - p) * i / n)).filter(([x, y]) => x >= a - 1e-9 && x <= b + 1e-9 && y >= c - 1e-9 && y <= d + 1e-9).map(([x, y]) => [X(x), Y(y)]);
+    return {
+      h, X, Y, ax: (a <= 0 && b >= 0 ? G.ln(X(0), Y(c), X(0), Y(d), 'soft', 1.5) : '') + (c <= 0 && d >= 0 ? G.ln(X(a), Y(0), X(b), Y(0), 'soft', 1.5) : ''), run,
+      f: (f, p = a, q = b, col = 'blue', w = 2.5) => G.pl(run(x => [x, f(x)], p, q), col, w), r: (f, p, q, col = 'blue', w = 2.5) => G.pl(run(f, p, q), col, w),
+      s: (x, y, z, v, col = 'ink', w = 2, e = '') => G.ln(X(x), Y(y), X(z), Y(v), col, w, e), o: (x, y, col = 'red') => G.dot(X(x), Y(y), col, 4.5),
+      t: (x, y, s, dx = 0, dy = 0, col = 'ink', an = 'middle', z = 14) => G.tx(X(x) + dx, Y(y) + dy, s, col, z, an),
+      g: (p, f = 'green2', s = 'none', w = 1) => G.pg(p.map(([x, y]) => [X(x), Y(y)]), f, s, w), svg: (v, l) => G.svg(v, 360, h, l)
+    };
+  }
+};
+
+/* ===== ex01.js ===== */
+/* JEE questions. Each one: id, ex the exam, y and d the year and paper (left out when the question was written for this app),
+   les the lesson it belongs to, counted from 0, q the question, o four options with the right one at a, or a number n right to within tol and shown as ans,
+   s the steps, v a drawing for the question, sv one for the answer, tip one thing to remember. Where each was read is in exam-tab/sources.csv. */
+BOOK.find(c => c.id === '1').exam = [
+  { id: 'jm26-0402s1-q5', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 5', les: 7,
+    q: '$A$ is the set of the first 101 numbers of the list 1, 6, 11, … that goes up in fives. $B$ is the set of the first 71 numbers of the list 9, 16, 23, … that goes up in sevens. How many elements of $A ∩ B$ are divisible by 3?',
+    o: ['4', '5', '6', '7'], a: 1,
+    s: ['$A$ ends at $1 + 100 × 5 = 501$ and $B$ ends at $9 + 70 × 7 = 499$.', 'The first number in both lists is 16. The next ones come after steps of $5 × 7 = 35$: 16, 51, 86, 121, …', '16 is not divisible by 3, but 51 is. From there the multiples of 3 come after every $3 × 35 = 105$.', '51, 156, 261, 366, 471. The next would be 576, which is too big. That is 5 elements.'],
+    tip: 'Numbers common to two such lists form a list too. Its step is the least common multiple of the two steps.' },
+  { id: 'jm20-0904s1', ex: 'JEE Main', y: 2020, d: '4 September, shift 1', les: 7,
+    q: 'In a city 63% of the people read newspaper $A$ and 76% read newspaper $B$. If $x$% read both, which of these can $x$ be?',
+    o: ['65', '37', '29', '55'], a: 3,
+    s: ['Take 100 people: $n(A) = 63$, $n(B) = 76$, $n(A ∩ B) = x$.', '$n(A ∪ B) = 63 + 76 - x$ cannot be more than 100, so $x ≥ 39$.', '$A ∩ B$ is inside $A$, so $x ≤ 63$.', 'Only 55 lies from 39 to 63.'],
+    sv: EX.S(G.pg([[20, 14], [340, 14], [340, 176], [20, 176]], 'none', 'ink', 2) + G.ci(140, 95, 62, 'none', 'blue', 3) + G.ci(215, 95, 68, 'none', 'red', 3) + EX.t(106, 100, '63 − x') + EX.t(176, 100, 'x') + EX.t(242, 100, '76 − x') + EX.t(76, 36, 'A', 'blue') + EX.t(290, 36, 'B', 'red') + EX.t(312, 168, '100'), 'Two overlapping circles in a box of 100 people, with 63 minus x, x and 76 minus x in the three parts', 190),
+    tip: 'The overlap is smallest when the two sets fill the whole box, and largest when the smaller set lies inside the other.' },
+  { id: 'jm20-0906s1', ex: 'JEE Main', y: 2020, d: '6 September, shift 1', les: 4,
+    q: 'Set $A$ has $m$ elements and set $B$ has $n$ elements. $A$ has 112 more subsets than $B$. What is $m · n$?',
+    n: 28, tol: .1, ans: '28',
+    s: ['A set with $m$ elements has $2^m$ subsets, so $2^m - 2^n = 112$.', 'Take out the smaller power: $2^n(2^{m - n} - 1) = 112 = 16 × 7$.', 'The bracket is odd, so $2^n = 16$ and $2^{m - n} - 1 = 7$.', '$n = 4$ and $m - n = 3$, so $m = 7$. The product is 28.'],
+    tip: 'Split such a number into a power of 2 times an odd number. There is only one way to do it.' },
+  { id: 'jm20-0903s1', ex: 'JEE Main', y: 2020, d: '3 September, shift 1', les: 8,
+    q: '$A$ is the set of all real $m$ for which both roots of $x^2 - (m + 1)x + m + 4 = 0$ are real, and $B = [-3, 5)$. Which statement is **not** true?',
+    o: ['$A - B = (-∞, -3) ∪ (5, ∞)$', '$A ∩ B = {-3}$', '$B - A = (-3, 5)$', '$A ∪ B = ~R$'], a: 0,
+    s: ['Real roots need $(m + 1)^2 - 4(m + 4) ≥ 0$, so $m^2 - 2m - 15 ≥ 0$.', '$(m - 5)(m + 3) ≥ 0$ gives $A = (-∞, -3] ∪ [5, ∞)$.', 'Take $B = [-3, 5)$ away from $A$: −3 goes, but 5 stays, because 5 is not in $B$.', 'So $A - B = (-∞, -3) ∪ [5, ∞)$, and the first statement is wrong at 5. The other three are true.'],
+    tip: 'In such questions the end points decide. Test each end on its own.' },
+  { id: 'jm20-0904s2', ex: 'JEE Main', y: 2020, d: '4 September, shift 2', les: 7,
+    q: 'The 50 sets $X_1, …, X_{50}$ have 10 elements each, and the $n$ sets $Y_1, …, Y_n$ have 5 elements each. The union of all $X_i$ and the union of all $Y_i$ are the same set $T$. Each element of $T$ lies in exactly 20 of the sets $X_i$ and in exactly 6 of the sets $Y_i$. What is $n$?',
+    o: ['45', '15', '50', '30'], a: 3,
+    s: ['Count the elements of all $X_i$ one after another: $50 × 10 = 500$.', 'This counts each element of $T$ exactly 20 times, so $T$ has $500 ÷ 20 = 25$ elements.', 'For the $Y_i$ the count is $5n$, and each element of $T$ is counted 6 times: $5n = 6 × 25 = 150$.', 'So $n = 30$.'],
+    tip: 'When sets overlap in a regular way, count everything twice: by sets and by elements.' }
+];
+
+/* ===== ex02.js ===== */
+/* JEE questions for chapter 2: see ex01.js for the format */
+BOOK.find(c => c.id === '2').exam = [
+  { id: 'jm26-0402s1-q21', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 21', les: 7,
+    q: 'The domain of $f(x) = √{log_{0.6} (∣[2x - 5|x^2 - 4]∣)}$ is $(-∞, a] ∪ {b} ∪ [c, d) ∪ (e, ∞)$. What is $a + b + c + d + e$?',
+    n: 4, tol: .01, ans: '4',
+    s: ['The base 0.6 is less than 1, so the logarithm is 0 or more exactly when $0 < ∣[2x - 5|x^2 - 4]∣ ≤ 1$. So $x ≠ [5|2]$, $x ≠ ±2$ and $∣2x - 5∣ ≤ ∣x^2 - 4∣$.', 'For $x > [5|2]$: $2x - 5 ≤ x^2 - 4$ means $(x - 1)^2 ≥ 0$, which is always true.', 'For $x < [5|2]$ with $x^2 > 4$: $5 - 2x ≤ x^2 - 4$ means $x^2 + 2x - 9 ≥ 0$, so $x ≤ -1 - √{10}$ or $x ≥ -1 + √{10}$.', 'For $-2 < x < 2$: $5 - 2x ≤ 4 - x^2$ means $(x - 1)^2 ≤ 0$, so only $x = 1$.', '$a = -1 - √{10}$, $b = 1$, $c = -1 + √{10}$, $d = e = [5|2]$. The sum is $-2 + 1 + 5 = 4$.'],
+    tip: 'With a base between 0 and 1 the logarithm turns the order round: it is positive for numbers below 1.' },
+  { id: 'jm26-0405s2-q21', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 21', les: 2,
+    q: 'Let $A = {1, 4, 7}$ and $B = {2, 3, 8}$. The relation $R$ holds all pairs $((a_1, b_1), (a_2, b_2))$ from $(A × B) × (A × B)$ for which $a_1 + b_2$ divides $a_2 + b_1$. How many elements does $R$ have?',
+    n: 18, tol: .1, ans: '18',
+    s: ['$a_1 + b_2$ and $a_2 + b_1$ use different letters, so each can be any sum of one number from $A$ and one from $B$, on its own.', 'The nine sums are 3, 4, 9, 6, 7, 12, 9, 10, 15. The 9 comes twice.', 'Count for each first sum how many of the nine it divides. 3 divides 3, 6, 9, 9, 12, 15: six. 4 divides 4 and 12: two. 6 divides 6 and 12: two.', '7, 10, 12 and 15 divide only themselves: four in all. Each of the two 9s divides both 9s: four.', '$6 + 2 + 2 + 4 + 4 = 18$.'],
+    tip: 'Write out the small list of values first. Then a hard-looking relation is only a count.' },
+  { id: 'jm26-0402s2-q21', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 21', les: 2,
+    q: 'Let $A = {2, 3, 4, 5, 6}$. A relation $R$ on $A × A$ has $(x, y) R (z, w)$ exactly when $x$ divides $z$ and $y ≤ w$. How many elements does $R$ have?',
+    n: 120, tol: .1, ans: '120',
+    s: ['The two conditions use different letters, so count each and multiply.', '$x$ divides $z$: 2 divides 2, 4, 6. 3 divides 3, 6. 4, 5 and 6 divide only themselves. That is $3 + 2 + 1 + 1 + 1 = 8$ pairs.', '$y ≤ w$: $5 + 4 + 3 + 2 + 1 = 15$ pairs.', '$8 × 15 = 120$.'],
+    tip: 'An element of $R$ here is a pair of pairs. Independent conditions multiply.' },
+  { id: 'jm26-0404s2-q16', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 16', les: 4,
+    q: 'A function $f: ~R → ~R$ has $f(x + y) = f(x) + 2y^2 + y + αxy$ for all real $x$ and $y$, with $f(0) = -1$ and $f(1) = 2$. What is $∑_{n = 1}^{5} (α + f(n))$?',
+    o: ['110', '140', '150', '170'], a: 1,
+    s: ['Put $x = 0$: $f(y) = -1 + 2y^2 + y$. So $f(x) = 2x^2 + x - 1$, and $f(1) = 2$ fits.', 'Then $f(x + y) = 2x^2 + 4xy + 2y^2 + x + y - 1 = f(x) + 2y^2 + y + 4xy$. So $α = 4$.', 'Each term is $4 + 2n^2 + n - 1 = 2n^2 + n + 3$.', 'Add for $n = 1$ to 5: $2 × 55 + 15 + 15 = 140$.'],
+    tip: 'In an equation that holds for all $x$ and $y$, first put one of them equal to 0.' },
+  { id: 'jm26-0404s1-q2', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 2', les: 6,
+    q: 'The set of all solutions of $∣x^2 + x - 9∣ = ∣x∣ + ∣x^2 - 9∣$ is $[α, β] ∪ [γ, ∞)$. What is $α^2 + β^2 + γ^2$?',
+    o: ['9', '18', '36', '72'], a: 1,
+    s: ['The left side is $∣a + b∣$ with $a = x$ and $b = x^2 - 9$.', '$∣a + b∣ = ∣a∣ + ∣b∣$ holds exactly when $a$ and $b$ do not have opposite signs: $ab ≥ 0$.', '$x(x^2 - 9) = x(x - 3)(x + 3) ≥ 0$ holds for $-3 ≤ x ≤ 0$ and for $x ≥ 3$.', '$α = -3$, $β = 0$, $γ = 3$. The sum of squares is $9 + 0 + 9 = 18$.'],
+    sv: EX.S(nline(-5, 6, [[-3, 0, 1, 1, 'green', 1], [3, 6, 1, null, 'green', 1]], { y: 60 }).v, 'A number line with the part from −3 to 0 and the part from 3 onwards marked', 100),
+    tip: 'Look for the pattern $∣a + b∣ = ∣a∣ + ∣b∣$ before you open the bars case by case.' }
+];
+
+/* ===== ex03.js ===== */
+/* JEE questions for chapter 3: see ex01.js for the format */
+BOOK.find(c => c.id === '3').exam = [
+  { id: 'jm26-0405s1-q6', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 6', les: 8,
+    q: '$tan A$ and $tan B$ are the roots of $x^2 - 2x - 5 = 0$, with $A$ and $B$ between $-[π|2]$ and $[π|2]$. What is $20 sin^2([A + B|2])$?',
+    o: ['$10 + √{10}$', '$10 - 2√{10}$', '$10 - 3√{10}$', '$10 - √{10}$'], a: 2,
+    s: ['The sum of the roots is 2 and the product is −5.', '$tan(A + B) = [2|1 - (-5)] = [1|3]$.', 'The product is negative, so one angle is positive and the other negative. So $A + B$ lies between $-[π|2]$ and $[π|2]$, where cos is positive: $cos(A + B) = [3|√{10}]$.', '$20 sin^2([A + B|2]) = 10(1 - cos(A + B)) = 10 - [30|√{10}] = 10 - 3√{10}$.'],
+    tip: 'Before you take the sign of cos from tan, find out in which quarter the angle lies.' },
+  { id: 'jm26-0405s1-q12', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 12', les: 5,
+    q: 'What is the sum of all whole numbers $p$, positive or negative, for which $3 sin^2 x + 12 cos x - 3 = p$ has at least one real solution $x$?',
+    o: ['−54', '−60', '−75', '−84'], a: 2,
+    s: ['Write everything with cos: $3(1 - cos^2 x) + 12 cos x - 3 = 12 cos x - 3 cos^2 x$.', 'With $c = cos x$ from −1 to 1 this is $3c(4 - c)$, which rises all the way, because its turning point is at $c = 2$.', 'At $c = -1$ it is −15 and at $c = 1$ it is 9. So $p$ can be every whole number from −15 to 9.', 'The numbers from −9 to 9 cancel out. What is left is $-(10 + 11 + 12 + 13 + 14 + 15) = -75$.'],
+    tip: 'Turn the expression into one function of $c = cos x$, and remember that $c$ only runs from −1 to 1.' },
+  { id: 'jm26-0402s1-q11', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 11', les: 9,
+    q: 'If $sin([π|18]) sin([5π|18]) sin([7π|18]) = K$, what is $sin([10Kπ|3])$?',
+    o: ['$[√3 + 1|2√2]$', '$[√3 - 1|√2]$', '$[√3|2]$', '$[1|2]$'], a: 0,
+    s: ['The angles are 10°, 50° and 70°.', '$2 sin 50° sin 70° = cos 20° - cos 120° = cos 20° + [1|2]$.', 'Multiply by $sin 10°$: $2K = sin 10° cos 20° + [1|2] sin 10° = [1|2](sin 30° - sin 10°) + [1|2] sin 10° = [1|4]$. So $K = [1|8]$.', '$[10Kπ|3] = [10π|24] = 75°$, and $sin 75° = sin(45° + 30°) = [√3 + 1|2√2]$.'],
+    tip: '$sin θ sin(60° - θ) sin(60° + θ) = [1|4] sin 3θ$. With θ = 10° it gives $[1|8]$ at once.' },
+  { id: 'jm26-0404s1-q23', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 23', les: 7,
+    q: 'Let $A = [sin 3°|cos 9°] + [sin 9°|cos 27°] + [sin 27°|cos 81°]$ and $B = tan 81° - tan 3°$. What is $[B|A]$?',
+    n: 2, tol: .01, ans: '2',
+    s: ['Every term has the form $[sin θ|cos 3θ]$.', '$tan 3θ - tan θ = [sin(3θ - θ)|cos 3θ cos θ] = [2 sin θ cos θ|cos 3θ cos θ] = [2 sin θ|cos 3θ]$.', 'So each term is half of $tan 3θ - tan θ$: $2A = (tan 9° - tan 3°) + (tan 27° - tan 9°) + (tan 81° - tan 27°)$.', 'All but the ends cancel: $2A = tan 81° - tan 3° = B$. So $[B|A] = 2$.'],
+    tip: 'When every angle is three times the one before, try to write each term as a difference. Then the sum falls together.' },
+  { id: 'jm26-0406s1-q14', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 14', les: 8,
+    q: 'What is the sum of all θ in $(-2π, 2π)$ for which $cos θ + 1 = √3 sin θ$?',
+    o: ['$-[2π|3]$', '$-[4π|3]$', '$[2π|3]$', '$[4π|3]$'], a: 1,
+    s: ['Use half angles: $2 cos^2 [θ|2] = 2√3 sin [θ|2] cos [θ|2]$.', 'Either $cos [θ|2] = 0$, so $θ = π$ or $θ = -π$.', 'Or $tan [θ|2] = [1|√3]$. Then $[θ|2] = [π|6]$ or $[π|6] - π$, so $θ = [π|3]$ or $-[5π|3]$.', 'The sum is $π - π + [π|3] - [5π|3] = -[4π|3]$.'],
+    tip: 'Do not cancel $cos [θ|2]$. The case where it is 0 gives two of the four solutions.' }
+];
+
+/* ===== ex04.js ===== */
+/* JEE questions for chapter 4: see ex01.js for the format */
+{
+const p = EX.P(-13, 13, -13, 13, 1), ci = (x, y, r, c, w) => G.ci(p.X(x), p.Y(y), r * 320 / 26, 'none', c, w);
+BOOK.find(c => c.id === '4').exam = [
+  { id: 'jm26-0402s1-q2', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 2', les: 6,
+    q: 'For real numbers $x$ and $y$, $50([2x|1 + 3i] - [y|1 - 2i]) = 31 + 17i$. What is $10(x - 3y)$?',
+    o: ['20', '31', '35', '75'], a: 3,
+    s: ['$[1|1 + 3i] = [1 - 3i|10]$ and $[1|1 - 2i] = [1 + 2i|5]$.', 'The left side is $10x(1 - 3i) - 10y(1 + 2i)$.', 'Real parts: $10x - 10y = 31$. Imaginary parts: $-30x - 20y = 17$.', 'Three times the first plus the second: $-50y = 110$, so $y = -2.2$ and $x = 0.9$.', '$10(x - 3y) = 10(0.9 + 6.6) = 75$.'],
+    tip: 'One equation between complex numbers is two equations between real numbers.' },
+  { id: 'jm26-0405s2-q2', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 2', les: 5,
+    q: '$z_1$ and $z_2$ are the two solutions of $z^2 + 4z - (1 + 12i) = 0$. What is $∣z_1∣^2 + ∣z_2∣^2$?',
+    o: ['18', '22', '29', '34'], a: 3,
+    s: ['Complete the square: $(z + 2)^2 = 5 + 12i$.', 'Look for $(a + bi)^2 = 5 + 12i$: $a^2 - b^2 = 5$ and $ab = 6$ give $3 + 2i$, or its opposite.', '$z_1 = -2 + 3 + 2i = 1 + 2i$ and $z_2 = -2 - 3 - 2i = -5 - 2i$.', '$∣z_1∣^2 + ∣z_2∣^2 = (1 + 4) + (25 + 4) = 34$.'],
+    tip: 'When a number in the equation is not real, the two solutions are not conjugates of each other.' },
+  { id: 'jm26-0402s2-q2', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 2', les: 8,
+    q: 'The circle $C_2$: $∣z - 3 - 4i∣ = 5$ lies inside the circle $C_1$: $∣z∣ = r$. The point $z_1$ moves on $C_1$ and $z_2$ on $C_2$. The least value of $∣z_1 - z_2∣$ is 2. What is the greatest value?',
+    o: ['12', '17', '22', '24'], a: 2,
+    s: ['The centre of $C_2$ is $3 + 4i$, at the distance 5 from the origin. The radius is 5 too.', 'So the points of $C_2$ have distances from 0 to 10 from the origin.', 'The least gap is $r - 10 = 2$, so $r = 12$.', 'The greatest distance is from the far point of $C_2$ straight across to the other side of $C_1$: $12 + 10 = 22$.'],
+    sv: p.svg(p.ax + ci(0, 0, 12, 'blue', 2.5) + ci(3, 4, 5, 'red', 2.5) + p.s(-7.2, -9.6, 7.2, 9.6, 'green', 2, EX.D) + p.o(3, 4) + p.o(6, 8, 'green') + p.o(-7.2, -9.6, 'green') + p.t(0, 0, '0', 12, 16) + p.t(3, 4, '3 + 4i', 34, 14, 'red') + p.t(-12, 11, 'C_1', 4, 0, 'blue') + p.t(-2, 7, 'C_2', -8, -8, 'red'), 'A large circle about the origin with a smaller circle inside it that passes through the origin. A dashed line through both centres joins the farthest points.'),
+    tip: 'The nearest and the farthest points of two circles lie on the line through their centres.' },
+  { id: 'jm26-0404s2-q2', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 2', les: 4,
+    q: '$S$ is the set of all complex $z$ with $z^2 + 4z + 16 = 0$. What is the sum of $∣z + √3 i∣^2$ over all $z$ in $S$?',
+    o: ['42', '23', '27', '38'], a: 3,
+    s: ['$z = [-4 ± √{16 - 64}|2] = -2 ± 2√3 i$.', 'For $z = -2 + 2√3 i$: $∣-2 + 3√3 i∣^2 = 4 + 27 = 31$.', 'For $z = -2 - 2√3 i$: $∣-2 - √3 i∣^2 = 4 + 3 = 7$.', '$31 + 7 = 38$.'],
+    tip: '$∣x + iy∣^2 = x^2 + y^2$. Add the $√3 i$ to the imaginary part before you square.' },
+  { id: 'jm26-0406s2-q3', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 3', les: 3,
+    q: '$S$ is the set of all complex $z$ with $z^2 + √6 iz - 3 = 0$. What is the sum of $z^8$ over all $z$ in $S$?',
+    o: ['162', '184', '262', '324'], a: 0,
+    s: ['$z = [-√6 i ± √{-6 + 12}|2] = [√6|2](±1 - i)$.', '$(1 - i)^2 = -2i$ and $(-1 - i)^2 = 2i$. With $([√6|2])^2 = [3|2]$ this gives $z^2 = -3i$ or $z^2 = 3i$.', '$z^8 = (z^2)^4 = 3^4 × i^4 = 81$ for both.', 'The sum is $81 + 81 = 162$.'],
+    tip: 'Go to a high power in steps of squares. Powers of $i$ repeat after every four.' }
+];
+}
+
+/* ===== ex05.js ===== */
+/* JEE questions for chapter 5. This chapter is not a topic of its own in JEE Main, so these are written for the app at that level and carry no year: see ex01.js for the format */
+BOOK.find(c => c.id === '5').exam = [
+  { id: 'own11-5-1', ex: 'JEE Main', les: 6,
+    q: 'How many integers $x$ satisfy $∣x - 3∣ + ∣x + 2∣ ≤ 9$?',
+    n: 10, tol: .1, ans: '10',
+    s: ['The bars change at $x = −2$ and $x = 3$, so look at three parts of the number line.', 'For $x ≥ 3$: $(x - 3) + (x + 2) ≤ 9$, so $2x ≤ 10$ and $3 ≤ x ≤ 5$.', 'For $−2 ≤ x < 3$: $(3 - x) + (x + 2) = 5 ≤ 9$, which is always true.', 'For $x < −2$: $(3 - x) + (−x - 2) ≤ 9$, so $−2x ≤ 8$ and $−4 ≤ x < −2$.', 'Together: $−4 ≤ x ≤ 5$. That is 10 integers.'],
+    tip: '$∣x - 3∣ + ∣x + 2∣$ is the sum of the distances from $x$ to 3 and to −2. Between the two points it stays 5.' },
+  { id: 'own11-5-2', ex: 'JEE Main', les: 5,
+    q: 'What is the solution set of $[x + 3|x - 2] ≤ 2$?',
+    o: ['$(−∞, 2) ∪ [7, ∞)$', '$(2, 7]$', '$(−∞, 7]$', '$[7, ∞)$'], a: 0,
+    s: ['Bring everything to one side: $[x + 3|x - 2] - 2 ≤ 0$.', 'One fraction: $[x + 3 - 2x + 4|x - 2] = [7 - x|x - 2] ≤ 0$.', 'The sign can only change at 2 and at 7. For $x < 2$ the fraction is negative, between 2 and 7 positive, after 7 negative.', 'At 7 it is 0, which is allowed. At 2 it does not exist. So $x < 2$ or $x ≥ 7$.'],
+    tip: 'Do not multiply by $x - 2$. Its sign is not known, and a negative factor turns the inequality round.' },
+  { id: 'own11-5-3', ex: 'JEE Main', les: 7,
+    q: 'Which real numbers satisfy both $1 ≤ ∣x - 2∣ ≤ 3$ and $[x - 1|x - 4] < 0$?',
+    o: ['$[3, 4)$', '$(1, 4)$', '$[−1, 1] ∪ [3, 5]$', '$(1, 3]$'], a: 0,
+    s: ['The distance from $x$ to 2 is between 1 and 3: $−1 ≤ x ≤ 1$ or $3 ≤ x ≤ 5$.', 'The fraction is negative only between its two special points: $1 < x < 4$.', 'Common part: the first piece ends at 1, which the second set leaves out. The other piece gives $3 ≤ x < 4$.'],
+    sv: EX.S(nline(-2, 6, [[-1, 1, 1, 1, 'blue', 2], [3, 5, 1, 1, 'blue', 2], [1, 4, 0, 0, 'red', 1], [3, 4, 1, 0, 'green', 0]], { y: 80 }).v, 'Three rows on a number line: the first set, the second set, and the part from 3 to 4 that they share', 120),
+    tip: 'Draw one row for each condition above the number line. The answer is where the rows overlap.' },
+  { id: 'own11-5-4', ex: 'JEE Main', les: 9,
+    q: 'You have 640 litres of an 8% solution of boric acid. A 2% solution is added, so that the mixture has more than 4% but less than 6% of the acid. How many whole numbers of litres are possible for the 2% solution?',
+    n: 959, tol: .1, ans: '959',
+    s: ['With $x$ litres added, the acid is $0.08 × 640 + 0.02x = 51.2 + 0.02x$.', 'More than 4%: $51.2 + 0.02x > 0.04(640 + x)$, so $25.6 > 0.02x$ and $x < 1280$.', 'Less than 6%: $51.2 + 0.02x < 0.06(640 + x)$, so $12.8 < 0.04x$ and $x > 320$.', '$320 < x < 1280$: the whole numbers from 321 to 1279, which are $1279 - 321 + 1 = 959$.'],
+    tip: 'Between two numbers that are both left out there are (difference − 1) whole numbers.' },
+  { id: 'own11-5-5', ex: 'JEE Main', les: 7,
+    q: 'The system $3x - 5 < x + 7$ and $2x + k ≥ 9$ has exactly four integer solutions. Which values can $k$ take?',
+    o: ['$5 ≤ k < 7$', '$5 < k ≤ 7$', '$3 ≤ k < 5$', '$7 ≤ k < 9$'], a: 0,
+    s: ['First: $2x < 12$, so $x < 6$. The largest integer is 5.', 'Four integers must be 5, 4, 3 and 2.', 'Second: $x ≥ [9 - k|2]$. This has to let in 2 but not 1: $1 < [9 - k|2] ≤ 2$.', '$2 < 9 - k ≤ 4$, so $5 ≤ k < 7$.'],
+    tip: 'Test the ends of such an interval: $k = 5$ gives $x ≥ 2$, which works. $k = 7$ gives $x ≥ 1$, one integer too many.' }
+];
+
+/* ===== ex06.js ===== */
+/* JEE questions for chapter 6: see ex01.js for the format */
+BOOK.find(c => c.id === '6').exam = [
+  { id: 'jm26-0405s1-q22', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 22', les: 6,
+    q: 'Two players $A$ and $B$ play a series of badminton games. The player who first wins 5 games wins the series, and no game ends in a draw. In how many ways can $A$ win the series?',
+    n: 126, tol: .1, ans: '126',
+    s: ['$A$ must win the last game. Before it, $A$ has won 4 games and $B$ has won $k$ games, with $k$ from 0 to 4.', 'The first $4 + k$ games can come in any order: $^{4 + k}C_{4}$ ways.', '$^4C_{4} + ^5C_{4} + ^6C_{4} + ^7C_{4} + ^8C_{4} = 1 + 5 + 15 + 35 + 70 = 126$.'],
+    tip: 'Quick check: fill the series up to 9 games. $A$ wins exactly 5 of them in $^9C_{5} = 126$ ways.' },
+  { id: 'jm26-0402s1-q6', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 6', les: 4,
+    q: 'How many seven-digit numbers can be made from the digits 1, 2, 3, 5 and 7 if each of these digits is used at least once?',
+    o: ['15400', '17800', '16800', '29400'], a: 2,
+    s: ['Five digits fill five places, so two places are left for repeats.', 'One digit three times: 5 choices, and $[7!|3!] = 840$ orders. That is $5 × 840 = 4200$.', 'Two digits twice each: $^5C_{2} = 10$ choices, and $[7!|2! 2!] = 1260$ orders. That is $10 × 1260 = 12600$.', 'Together $4200 + 12600 = 16800$.'],
+    tip: 'First list how the extra places can be shared out. Then arrange each case with the rule for equal objects.' },
+  { id: 'jm26-0404s1-q8', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 8', les: 5,
+    q: 'In how many ways can 4 boys and 3 girls form a queue so that the girls are not all together?',
+    o: ['5040', '3050', '3410', '4320'], a: 3,
+    s: ['Without any condition there are $7! = 5040$ queues.', 'All three girls together: treat them as one block. The block and 4 boys give $5!$ orders, and inside the block there are $3!$.', '$5! × 3! = 120 × 6 = 720$ queues have the girls together.', '$5040 - 720 = 4320$.'],
+    tip: '“Not all together” still allows two of the girls to stand side by side. It is not the same as “no two together”.' },
+  { id: 'jm26-0406s1-q7', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 7', les: 8,
+    q: 'How many words of 4 letters, with or without meaning, can be formed from the letters of INCONSEQUENTIAL, with two vowels and two consonants and no letter repeated?',
+    o: ['2670', '2840', '2920', '3600'], a: 3,
+    s: ['No letter may repeat, so only the different letters count.', 'Vowels: I, O, E, U, A, which are 5. Consonants: N, C, S, Q, T, L, which are 6.', 'Choose: $^5C_{2} × ^6C_{2} = 10 × 15 = 150$.', 'Arrange the four letters: $150 × 4! = 3600$.'],
+    tip: 'Choose first, then arrange. Forgetting the $4!$ is the usual slip.' },
+  { id: 'jm26-0405s2-q9', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 9', les: 8,
+    q: 'A box holds 5 blue, 6 yellow and 4 red balls, all different. In how many ways can 8 balls be drawn with at least two of each colour?',
+    o: ['4100', '4140', '4230', '4290'], a: 0,
+    s: ['Go by the number of red balls: 2, 3 or 4.', '2 red: the blue and yellow are 2 and 4, 3 and 3 or 4 and 2. $^4C_{2}(10 × 15 + 10 × 20 + 5 × 15) = 6 × 425 = 2550$.', '3 red: blue and yellow 2 and 3 or 3 and 2. $^4C_{3}(10 × 20 + 10 × 15) = 4 × 350 = 1400$.', '4 red: blue and yellow 2 and 2. $1 × 10 × 15 = 150$.', 'The sum is $2550 + 1400 + 150 = 4100$.'],
+    tip: 'Do not take two of each colour first and then two more from the rest. That counts many draws more than once.' }
+];
+
+/* ===== ex07.js ===== */
+/* JEE questions for chapter 7: see ex01.js for the format */
+BOOK.find(c => c.id === '7').exam = [
+  { id: 'jm26-0405s1-q23', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 23', les: 4,
+    q: 'In the expansion of $([1|x^3] - x^4)^n$ the coefficients of $x^7$ and $x^{14}$ add up to 0. What is $n$?',
+    n: 21, tol: .1, ans: '21',
+    s: ['The term with $r$ factors $-x^4$ is $^nC_{r} (-1)^r x^{4r - 3(n - r)} = ^nC_{r} (-1)^r x^{7r - 3n}$.', 'For $x^7$: $7r = 3n + 7$. For $x^{14}$: $7r = 3n + 14$. So the second $r$ is one more than the first, and the signs are opposite.', 'The sum is 0 when $^nC_{r} = ^nC_{r + 1}$, so $r + (r + 1) = n$.', 'Put $n = 2r + 1$ into $7r = 3n + 7$: $7r = 6r + 10$, so $r = 10$ and $n = 21$.'],
+    tip: '$^nC_{a} = ^nC_{b}$ with different $a$ and $b$ means $a + b = n$.' },
+  { id: 'jm26-0405s2-q7', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 7', les: 4,
+    q: 'What is the coefficient of $x^2$ in the expansion of $(2x^2 + [1|x])^{10}$?',
+    o: ['3240', '3360', '3480', '3600'], a: 1,
+    s: ['The term with $r$ factors $[1|x]$ is $^{10}C_{r} (2x^2)^{10 - r} x^{-r} = ^{10}C_{r} 2^{10 - r} x^{20 - 3r}$.', '$20 - 3r = 2$ gives $r = 6$.', 'The coefficient is $^{10}C_{6} × 2^4 = 210 × 16 = 3360$.'],
+    tip: 'Collect all powers of $x$ in the general term first. Then one small equation gives $r$.' },
+  { id: 'jm26-0404s2-q9', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 9', les: 4,
+    q: 'In the expansion of $(9x - [1|3√x])^{18}$, with $x > 0$, the term without $x$ is $221k$. What is $k$?',
+    o: ['84', '78', '168', '198'], a: 0,
+    s: ['The term with $r$ factors $-[1|3√x]$ has the power $x^{18 - r - [r|2]}$.', '$18 - [3r|2] = 0$ gives $r = 12$.', 'The term is $^{18}C_{12} × 9^6 × [1|3^{12}] = ^{18}C_{12}$, because $9^6 = 3^{12}$ and $(-1)^{12} = 1$.', '$^{18}C_{12} = ^{18}C_{6} = 18564 = 221 × 84$, so $k = 84$.'],
+    tip: 'Write $√x$ as $x^{[1|2]}$, so that the powers can be added.' },
+  { id: 'jm26-0406s1-q8', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 8', les: 4,
+    q: 'The middle terms of $(1 + αx)^{26}$ and $(1 - αx)^{28}$ have equal coefficients, and $α ≠ 0$. What is α?',
+    o: ['1', '$[14|13]$', '$[27|7]$', '$[7|27]$'], a: 3,
+    s: ['An even power $2m$ gives $2m + 1$ terms, and the middle one has $x^m$.', 'The coefficients are $^{26}C_{13} α^{13}$ and $^{28}C_{14} (-α)^{14} = ^{28}C_{14} α^{14}$.', 'Equal and not 0: $α = [^{26}C_{13}|^{28}C_{14}]$.', '$^{28}C_{14} = [28 × 27|14 × 14] × ^{26}C_{13}$, so $α = [196|756] = [7|27]$.'],
+    tip: 'Do not work out such large numbers. Write them with factorials and cancel.' },
+  { id: 'jm26-0404s1-q9', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 9', les: 7,
+    q: 'Let $p$ be the smallest natural number $k$ for which the coefficient of $x^3$ in $(1 + x)^3 + (1 + x)^4 + … + (1 + x)^{99} + (1 + kx)^{100}$ is $(43n + [101|4]) × ^{100}C_{3}$ for some natural number $n$. What is $p + n$?',
+    o: ['10', '11', '12', '13'], a: 1,
+    s: ['The coefficient is $^3C_{3} + ^4C_{3} + … + ^{99}C_{3} + k^3 × ^{100}C_{3}$.', 'Pascal’s rule adds the first part up to $^{100}C_{4} = [97|4] × ^{100}C_{3}$.', 'So $[97|4] + k^3 = 43n + [101|4]$, which means $k^3 = 43n + 1$.', '$k = 1$ gives $n = 0$, which is not a natural number. $k = 2, 3, 4, 5$ give no whole $n$. $k = 6$: $216 = 43 × 5 + 1$.', '$p = 6$ and $n = 5$, so $p + n = 11$.'],
+    tip: '$^rC_{r} + ^{r + 1}C_{r} + … + ^nC_{r} = ^{n + 1}C_{r + 1}$. In Pascal’s triangle this looks like a hockey stick.' }
+];
+
+/* ===== ex08.js ===== */
+/* JEE questions for chapter 8: see ex01.js for the format */
+BOOK.find(c => c.id === '8').exam = [
+  { id: 'jm26-0405s1-q5', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 5', les: 2,
+    q: 'What is $∑_{n = 1}^{10} [528|n(n + 1)(n + 2)]$?',
+    o: ['65', '130', '220', '440'], a: 1,
+    s: ['Split each term into a difference: $[1|n(n + 1)] - [1|(n + 1)(n + 2)] = [2|n(n + 1)(n + 2)]$.', 'So each term is $264([1|n(n + 1)] - [1|(n + 1)(n + 2)])$.', 'All middle parts cancel: the sum is $264([1|1 × 2] - [1|11 × 12])$.', '$264 × [1|2] - 264 × [1|132] = 132 - 2 = 130$.'],
+    tip: 'A product of neighbouring numbers in the bottom nearly always splits into a difference of two neighbours.' },
+  { id: 'jm26-0405s2-q1', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 1', les: 4,
+    q: 'α and β are the roots of $x^2 - x + p = 0$, γ and δ are the roots of $x^2 - 4x + q = 0$, with whole numbers $p$ and $q$. If α, β, γ, δ are in G.P., what is $∣p + q∣$?',
+    o: ['16', '32', '34', '38'], a: 2,
+    s: ['Let the ratio be $r$. The sums of the roots give $α(1 + r) = 1$ and $αr^2(1 + r) = 4$.', 'Divide: $r^2 = 4$, so $r = 2$ or $r = -2$.', '$r = 2$ gives $α = [1|3]$ and $p = α^2r = [2|9]$, which is not whole.', '$r = -2$ gives $α = -1$: the numbers are −1, 2, −4, 8. So $p = -2$ and $q = -32$.', '$∣p + q∣ = 34$.'],
+    tip: 'Do not forget the negative ratio when $r^2$ is known.' },
+  { id: 'jm26-0402s2-q4', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 4', les: 4,
+    q: '$a_1, a_2, a_3, …$ goes up by the same difference each time (an A.P.), and $g_1 = a_1, g_2, g_3, …$ is an increasing G.P. If $a_1 = a_2 + g_2 = 1$ and $a_3 + g_3 = 4$, what is $a_{10} + g_5$?',
+    o: ['81', '76', '62', '55'], a: 3,
+    s: ['With difference $d$ and ratio $r$: $a_2 = 1 + d$, $g_2 = r$, so $1 + d + r = 1$ and $d = -r$.', '$a_3 + g_3 = 1 + 2d + r^2 = 4$, so $r^2 - 2r - 3 = 0$ and $r = 3$ or $r = -1$.', 'The G.P. increases, so $r = 3$ and $d = -3$.', '$a_{10} = 1 + 9 × (-3) = -26$ and $g_5 = 3^4 = 81$. The sum is 55.'],
+    tip: 'The $n$th term of an A.P. is $a + (n - 1)d$, of a G.P. $ar^{n - 1}$. Both count from $n = 1$.' },
+  { id: 'jm26-0404s2-q7', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 7', les: 8,
+    q: 'Let $α = [1|4] + [1|8] + [1|16] + …$ and $β = [1|3] + [1|9] + [1|27] + …$, both without end. What is $(0.2)^p + (0.04)^q$, where $p$ is the logarithm of α to the base $√5$ and $q$ is the logarithm of β to the base 5?',
+    o: ['4', '5', '8', '25'], a: 2,
+    s: ['$α = [[1|4]|1 - [1|2]] = [1|2]$ and $β = [[1|3]|1 - [1|3]] = [1|2]$.', '$p$ means $(√5)^p = [1|2]$, so $5^p = ([1|2])^2 = [1|4]$. Then $(0.2)^p = [1|5^p] = 4$.', '$q$ means $5^q = [1|2]$. Then $(0.04)^q = [1|25^q] = [1|(5^q)^2] = 4$.', 'The sum is 8.'],
+    tip: 'Turn a logarithm in an exponent back into the power it stands for. Here you never need its value.' },
+  { id: 'jm26-0406s2-q6', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 6', les: 2,
+    q: 'What is $1 + [1|2](1^2 + 2^2) + [1|3](1^2 + 2^2 + 3^2) + …$ up to 10 terms?',
+    o: ['130', '155', '$[315|2]$', '$[325|2]$'], a: 2,
+    s: ['The $k$th term is $[1|k] × [k(k + 1)(2k + 1)|6] = [(k + 1)(2k + 1)|6] = [2k^2 + 3k + 1|6]$.', 'Add for $k = 1$ to 10: $∑ k^2 = 385$ and $∑ k = 55$.', '$[2 × 385 + 3 × 55 + 10|6] = [945|6] = [315|2]$.'],
+    tip: 'Find the $k$th term as a formula in $k$. Then the known sums of $k$ and $k^2$ do the rest.' }
+];
+
+/* ===== ex09.js ===== */
+/* JEE questions for chapter 9: see ex01.js for the format */
+{
+const p = EX.P(-6, 6, -4, 10, .7), z = EX.P(-1, 12, -4, 4, 1), k = 5.196;
+BOOK.find(c => c.id === '9').exam = [
+  { id: 'jm26-0405s1-q11', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 11', les: 8,
+    q: 'The triangle $PQR$ is equilateral. $P$ is $(3, 5)$ and the side $QR$ lies on the line $x + y = 4$. The orthocentre of the triangle is $(α, β)$. What is $9(α + β)$?',
+    o: ['16', '27', '36', '48'], a: 3,
+    s: ['In an equilateral triangle the orthocentre is also the centroid. It lies on the height from $P$, two thirds of the way down.', 'The height is perpendicular to $x + y = 4$: go from $(3, 5)$ along $(1, 1)$. The foot is $(3 - 2, 5 - 2) = (1, 3)$, because $1 + 3 = 4$.', 'Two thirds of the way from $(3, 5)$ to $(1, 3)$ is $(3 - [4|3], 5 - [4|3]) = ([5|3], [11|3])$.', '$9([5|3] + [11|3]) = 9 × [16|3] = 48$.'],
+    tip: 'In an equilateral triangle all centres are the same point, 2 : 1 along every height.' },
+  { id: 'jm26-0404s1-q11', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 11', les: 3,
+    q: 'The line $x + 3 = 0$ meets $x - y = 0$ at $A$ and $3x + y = 0$ at $B$. The bisector of the obtuse angle between the last two lines meets $x + 3 = 0$ at $C$. What is $BC^2 : AC^2$?',
+    o: ['5 : 1', '1 : 5', '2 : 3', '3 : 2'], a: 0,
+    s: ['$A = (-3, -3)$ and $B = (-3, 9)$. The two lines meet at the origin $O$.', 'The angle $AOB$ is obtuse, because $OA^2 + OB^2 = 18 + 90 = 108$ is less than $AB^2 = 144$.', 'So the bisector is the one inside the triangle $OAB$. It divides $AB$ in the ratio of the sides: $BC : AC = OB : OA$.', '$BC^2 : AC^2 = 90 : 18 = 5 : 1$.'],
+    sv: p.svg(p.ax + p.s(-3, -4, -3, 10, 'ink', 2.5) + p.s(-4, -4, 6, 6, 'blue', 2.5) + p.s(-3.33, 10, 1.33, -4, 'red', 2.5) + p.s(0, 0, -3, .708, 'green', 2.5, EX.D) + p.o(-3, -3) + p.o(-3, 9) + p.o(-3, .708, 'green') + p.t(-3, -3, 'A', -14, 4) + p.t(-3, 9, 'B', -14, 4) + p.t(-3, .708, 'C', -14, 4, 'green') + p.t(0, 0, 'O', 14, 16), 'The three lines, with A and B on the vertical line and the bisector from the origin meeting it at C'),
+    tip: 'The bisector of an angle of a triangle divides the opposite side in the ratio of the two sides next to it.' },
+  { id: 'jm26-0404s1-q12', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 12', les: 2,
+    q: 'In the triangle $ABC$, $A$ is $(1, 2)$, the midpoint of $AB$ is $(5, -1)$ and the centroid is $(3, 4)$. The circumcentre is $(α, β)$. What is $21(α + β)$?',
+    o: ['309', '403', '497', '524'], a: 2,
+    s: ['$B = (2 × 5 - 1, 2 × (-1) - 2) = (9, -4)$. The centroid gives $C = (9 - 1 - 9, 12 - 2 + 4) = (-1, 14)$.', '$AB$ has slope $-[3|4]$, so its perpendicular through $(5, -1)$ has slope $[4|3]$: $4α - 3β = 23$.', '$AC$ has slope −6 and midpoint $(0, 8)$, so its perpendicular is $β - 8 = [α|6]$: $α = 6β - 48$.', '$24β - 192 - 3β = 23$ gives $β = [215|21]$, and $α = [1290|21] - [1008|21] = [282|21]$.', '$21(α + β) = 282 + 215 = 497$.'],
+    tip: 'The circumcentre is where the perpendicular bisectors of the sides meet. Two of them are enough.' },
+  { id: 'jm26-0408s2-q10', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 10', les: 7,
+    q: 'A line through the common point of $4x + 3y - 1 = 0$ and $3x + 4y - 1 = 0$ meets the axes at $P$ and $Q$. On which curve does the midpoint of $PQ$ always lie?',
+    o: ['$x + y - 7 = 0$', '$x + y - 14xy = 0$', '$2x + y + 14xy = 0$', '$x + 2y - 14xy = 0$'], a: 1,
+    s: ['Subtract the equations: $x = y$. So the common point is $([1|7], [1|7])$.', 'Write the line with its intercepts: $[x|a] + [y|b] = 1$. Through the point: $[1|a] + [1|b] = 7$.', 'The midpoint is $(h, k) = ([a|2], [b|2])$, so $a = 2h$ and $b = 2k$.', '$[1|2h] + [1|2k] = 7$ means $h + k = 14hk$. So the curve is $x + y - 14xy = 0$.'],
+    tip: 'When the points on the axes matter, start with the intercept form.' },
+  { id: 'jm26-0404s2-q23', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 23', les: 1,
+    q: '$A$ and $B$ lie on the two half-lines $x - √3 ∣y∣ = α$, $α > 0$, each at the distance α from the point $P$ where the half-lines meet. $AB$ meets the bisector of the angle at $Q$, and $PQ = [9|2]$. $R$ is the radius of the circle through $P$, $A$ and $B$. What is $[α^2|R]$?',
+    n: 9, tol: .01, ans: '9',
+    s: ['The half-lines start at $P(α, 0)$ and have slopes $[1|√3]$ and $-[1|√3]$, so they make 30° with the $x$-axis on both sides.', 'The angle at $P$ is 60° and $PA = PB = α$: the triangle is equilateral.', '$PQ$ is its height: $[√3|2]α = [9|2]$, so $α = 3√3$.', 'The circle has the radius $R = [α|√3] = 3$.', '$[α^2|R] = [27|3] = 9$.'],
+    sv: z.svg(z.ax + z.s(k, 0, 12, (12 - k) / 1.7321, 'blue', 2.5) + z.s(k, 0, 12, -(12 - k) / 1.7321, 'blue', 2.5) + z.s(k + 4.5, 2.598, k + 4.5, -2.598, 'red', 2.5) + z.o(k, 0) + z.o(k + 4.5, 2.598) + z.o(k + 4.5, -2.598) + z.o(k + 4.5, 0, 'green') + z.t(k, 0, 'P', -10, -10) + z.t(k + 4.5, 2.598, 'A', -4, -12) + z.t(k + 4.5, -2.598, 'B', -4, 22) + z.t(k + 4.5, 0, 'Q', 13, -8, 'green') + z.t(k, 0, '60°', 42, -5, 'ink', 'middle', 13), 'Two half-lines from P on the x-axis with 60 degrees between them. A and B make an equilateral triangle with P, and Q is the middle of AB.'),
+    tip: 'Read the slope first: $[1|√3]$ is 30°. With 60° at $P$ and equal sides the triangle is known at once.' }
+];
+}
+
+/* ===== ex10.js ===== */
+/* JEE questions for chapter 10: see ex01.js for the format */
+{
+const p = EX.P(-7, 7, -8, 7, 1), c = EX.P(-5, 12, -4, 13, 1), e = EX.P(-6, 6, -4, 4, 1);
+BOOK.find(c => c.id === '10').exam = [
+  { id: 'jm26-0405s1-q9', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 9', les: 7,
+    q: 'The ellipse $[x^2|a^2] + [y^2|b^2] = 1$ has a focus at $S(4, 0)$ and the eccentricity $[4|5]$. The point $P(3, α)$ lies on it, and $O$ is the origin. What is the area of the triangle $POS$?',
+    o: ['$[12|5]$', '$[14|5]$', '$[24|5]$', '$[48|5]$'], a: 2,
+    s: ['$ae = 4$ and $e = [4|5]$, so $a = 5$. Then $b^2 = a^2 - (ae)^2 = 25 - 16 = 9$.', '$P$ is on the ellipse: $[9|25] + [α^2|9] = 1$, so $α^2 = [144|25]$ and $∣α∣ = [12|5]$.', 'The base $OS$ is 4 and the height is $∣α∣$: the area is $[1|2] × 4 × [12|5] = [24|5]$.'],
+    sv: e.svg(e.ax + e.g([[0, 0], [3, 2.4], [4, 0]], 'green2', 'green', 2) + e.r(t => [5 * Math.cos(t), 3 * Math.sin(t)], 0, 2 * Math.PI) + e.o(4, 0) + e.o(3, 2.4) + e.t(4, 0, 'S', 4, 20) + e.t(3, 2.4, 'P', 10, -10) + e.t(0, 0, 'O', -12, 18), 'The ellipse with the triangle from the origin to the point P above x = 3 and to the focus S'),
+    tip: 'For an ellipse $b^2 = a^2 - (ae)^2$, for a hyperbola $b^2 = (ae)^2 - a^2$.' },
+  { id: 'jm26-0405s1-q10', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 10', les: 2,
+    q: '$P$ moves on the circle $x^2 + y^2 - 6x - 8y + 21 = 0$. What is the greatest distance of $P$ from the vertex of the parabola $x^2 + 6x + y + 13 = 0$?',
+    o: ['8', '10', '12', '9'], a: 2,
+    s: ['The circle is $(x - 3)^2 + (y - 4)^2 = 4$: centre $(3, 4)$, radius 2.', 'The parabola is $(x + 3)^2 = -(y + 4)$: vertex $(-3, -4)$.', 'From the vertex to the centre it is $√{6^2 + 8^2} = 10$.', 'The farthest point of the circle is one radius further: $10 + 2 = 12$.'],
+    sv: p.svg(p.ax + p.f(x => -4 - (x + 3) ** 2, -5, -1) + G.ci(p.X(3), p.Y(4), 2 * 320 / 14, 'none', 'red', 2.5) + p.s(-3, -4, 4.2, 5.6, 'green', 2, EX.D) + p.o(-3, -4) + p.o(3, 4) + p.o(4.2, 5.6, 'green') + p.t(-3, -4, '(−3, −4)', -36, -8) + p.t(3, 4, '(3, 4)', -8, -10) + p.t(4.2, 5.6, 'P', 12, -6, 'green'), 'A parabola that opens downwards from (−3, −4) and a circle about (3, 4), with a dashed line through the vertex and the centre to the far point P'),
+    tip: 'Greatest distance to a circle: distance to the centre plus the radius. Least distance: minus the radius.' },
+  { id: 'jm26-0405s2-q13', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 13', les: 9,
+    q: 'The eccentricity $e$ of a hyperbola satisfies $6e^2 - 11e + 3 = 0$. Its foci are $(3, 5)$ and $(3, -4)$. How long is its latus rectum?',
+    o: ['$[11|3]$', '$[17|3]$', '$[15|2]$', '$[17|2]$'], a: 2,
+    s: ['$(3e - 1)(2e - 3) = 0$. A hyperbola has $e > 1$, so $e = [3|2]$.', 'The foci are 9 apart: $c = [9|2]$ and $a = [c|e] = 3$.', '$b^2 = c^2 - a^2 = [81|4] - 9 = [45|4]$.', 'The latus rectum is $[2b^2|a] = [45|2] ÷ 3 = [15|2]$.'],
+    tip: 'The latus rectum depends only on $a$ and $b$. It does not matter where the centre is or which way the hyperbola opens.' },
+  { id: 'jm26-0402s1-q10', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 10', les: 7,
+    q: 'The ellipse $[x^2|a^2] + [y^2|b^2] = 1$ with $a < b$ passes through $(4, 3)$ and has the eccentricity $[√5|3]$. How long is its latus rectum?',
+    o: ['$[4√5|3]$', '$2√5$', '$[7√5|3]$', '$[8√5|3]$'], a: 3,
+    s: ['With $a < b$ the major axis is along $y$: $e^2 = 1 - [a^2|b^2] = [5|9]$, so $a^2 = [4|9]b^2$.', 'Through $(4, 3)$: $[16 × 9|4b^2] + [9|b^2] = [36 + 9|b^2] = 1$, so $b^2 = 45$ and $a^2 = 20$.', 'The latus rectum is $[2a^2|b] = [40|3√5] = [8√5|3]$.'],
+    tip: 'The latus rectum is 2 × (short half axis)² ÷ (long half axis), whichever letter is the longer one.' },
+  { id: 'jm26-0406s2-q10', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 10', les: 3,
+    q: 'A circle has its centre in the first quadrant, touches the $x$-axis at a distance of 3 units from the origin and cuts off a length of $6√3$ on the $y$-axis. How long is its chord on the line $x - y = 3$?',
+    o: ['8', '6', '$6√2$', '$8√2$'], a: 2,
+    s: ['It touches the $x$-axis at $(3, 0)$, so the centre is $(3, r)$ with the radius $r$.', 'On the $y$-axis: half of the chord is $√{r^2 - 9} = 3√3$, so $r^2 = 36$ and $r = 6$.', 'The distance of $(3, 6)$ from $x - y - 3 = 0$ is $[∣3 - 6 - 3∣|√2] = 3√2$.', 'The chord is $2√{36 - 18} = 6√2$.'],
+    sv: c.svg(c.ax + G.ci(c.X(3), c.Y(6), 6 * 320 / 17, 'none', 'blue', 2.5) + c.s(-1, -4, 12, 9, 'red', 2.5) + c.s(3, 6, 6, 3, 'green', 2, EX.D) + c.o(3, 6) + c.o(3, 0, 'ink') + c.o(9, 6, 'red') + c.t(3, 6, '(3, 6)', 2, -12) + c.t(3, 0, '3', 12, 18) + c.t(6, 3, '3√2', -26, 0, 'green'), 'A circle about (3, 6) that touches the x-axis at 3. The line x − y = 3 cuts it, and a dashed line shows the distance from the centre.'),
+    tip: 'Chord = $2√{r^2 - d^2}$, with $d$ the distance of the centre from the line. Both chords here use it.' }
+];
+}
+
+/* ===== ex11.js ===== */
+/* JEE questions for chapter 11. The papers read for this app ask about lines in space, which belong to Class 12, so these are written for the app at JEE Main level and carry no year: see ex01.js for the format */
+BOOK.find(c => c.id === '11').exam = [
+  { id: 'own11-11-1', ex: 'JEE Main', les: 7,
+    q: '$O$ is the origin and $A$ is $(3, 0, 0)$. A point $P$ in space moves so that $PA = 2 PO$. What is the greatest possible value of $PO$?',
+    n: 3, tol: .01, ans: '3',
+    s: ['Let $P = (x, y, z)$. $PA^2 = 4 PO^2$ gives $(x - 3)^2 + y^2 + z^2 = 4(x^2 + y^2 + z^2)$.', 'So $x^2 + y^2 + z^2 = 3 - 2x$, which means $PO^2 = 3 - 2x$.', '$PO$ is greatest when $x$ is smallest. As $x^2 ≤ PO^2 = 3 - 2x$, we get $(x + 3)(x - 1) ≤ 0$, so $x ≥ -3$.', 'At $x = -3$: $PO^2 = 9$ and $PO = 3$, reached at $(-3, 0, 0)$.'],
+    tip: 'Quick check with the triangle rule: $PA ≤ PO + OA$ gives $2 PO ≤ PO + 3$.' },
+  { id: 'own11-11-2', ex: 'JEE Main', les: 6,
+    q: 'What is the area of the triangle with the corners $(1, 2, 3)$, $(2, 3, 1)$ and $(3, 1, 2)$?',
+    o: ['$[3√3|2]$', '$3√3$', '$[√6|2]$', '$[3√2|2]$'], a: 0,
+    s: ['First side: the differences are 1, 1 and −2, so the length is $√{1 + 1 + 4} = √6$.', 'Second side: 1, −2 and 1, so again $√6$. Third side: 2, −1 and −1, so $√6$ too.', 'The triangle is equilateral with the side $√6$.', 'Area: $[√3|4] × 6 = [3√3|2]$.'],
+    tip: 'Work out all three sides before you look for an area formula. The kind of triangle often makes it short.' },
+  { id: 'own11-11-3', ex: 'JEE Main', les: 5,
+    q: 'The points $A(-2, 3, 5)$, $B(1, 2, 3)$ and $C(7, p, q)$ lie on one line. What is $p + q$?',
+    o: ['−1', '1', '−3', '3'], a: 0,
+    s: ['From $A$ to $B$ the coordinates change by 3, −1 and −2.', 'From $A$ to $C$ the first coordinate changes by 9, which is three times as much.', 'On one line all three change in the same ratio: $p = 3 - 3 = 0$ and $q = 5 - 6 = -1$.', 'Check: $AB = √{14}$, $BC = √{36 + 4 + 16} = 2√{14}$ and $AC = 3√{14}$, so $AB + BC = AC$. The sum is $p + q = -1$.'],
+    tip: 'Three points are in line when the two shorter distances add up to the longest one.' },
+  { id: 'own11-11-4', ex: 'JEE Main', les: 2,
+    q: 'The distances of a point $P$ from the $x$-, $y$- and $z$-axis are $√{13}$, $√{10}$ and $√5$. How far is $P$ from the origin?',
+    o: ['$√{14}$', '$√{28}$', '$√{13} + √5$', '$14$'], a: 0,
+    s: ['For $P(x, y, z)$ the nearest point of the $x$-axis is $(x, 0, 0)$, so the first distance squared is $y^2 + z^2 = 13$.', 'In the same way $x^2 + z^2 = 10$ and $x^2 + y^2 = 5$.', 'Add all three: $2(x^2 + y^2 + z^2) = 28$.', 'So $OP = √{14}$. One such point is $(1, 2, 3)$.'],
+    tip: 'The distance from an axis uses the two other coordinates, never the one along the axis.' },
+  { id: 'own11-11-5', ex: 'JEE Main', les: 4,
+    q: 'The point $P$ on the $z$-axis is equally far from $A(1, 5, 7)$ and $B(5, 1, -4)$. What is the distance $PA$?',
+    n: 7.5, tol: .01, ans: '7.5',
+    s: ['Let $P = (0, 0, t)$. $PA^2 = 1 + 25 + (7 - t)^2$ and $PB^2 = 25 + 1 + (t + 4)^2$.', 'Equal: $49 - 14t + t^2 = t^2 + 8t + 16$, so $22t = 33$ and $t = 1.5$.', '$PA^2 = 26 + 5.5^2 = 26 + 30.25 = 56.25$.', '$PA = 7.5$.'],
+    tip: 'A point on the $z$-axis has only one unknown. Set the squares of the distances equal, and $t^2$ drops out.' }
+];
+
+/* ===== ex12.js ===== */
+/* JEE questions for chapter 12: see ex01.js for the format */
+{
+const p = EX.P(-2, 2, -1.6, 1.6, 1);
+BOOK.find(c => c.id === '12').exam = [
+  { id: 'jm26-0405s1-q17', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 17', les: 5,
+    q: 'What is the product of all values of α for which $lim_{x → 0} [1 - cos(αx) cos((α + 1)x) cos((α + 2)x)|sin^2((α + 1)x)] = 2$?',
+    o: ['−2', '1', '−1', '$[5|4]$'], a: 2,
+    s: ['Near 0, $cos(kx)$ is $1 - [k^2x^2|2]$ up to smaller terms. In the product the parts with $x^2$ add up.', 'The top is about $[x^2|2](α^2 + (α + 1)^2 + (α + 2)^2) = [x^2|2](3α^2 + 6α + 5)$, the bottom about $(α + 1)^2x^2$.', '$3α^2 + 6α + 5 = 4(α + 1)^2$ gives $α^2 + 2α - 1 = 0$.', 'α = −1, where the bottom would be 0, is not a root. The product of the two roots is −1.'],
+    tip: '$lim_{x → 0} [1 - cos kx|x^2] = [k^2|2]$. With several cosines multiplied, these parts add.' },
+  { id: 'jm26-0405s2-q17', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 17', les: 5,
+    q: 'Let $f(x) = lim_{y → 0} [(1 - cos(xy)) tan(xy)|y^3]$. How many real solutions does $f(x) = sin x$ have?',
+    o: ['0', '2', '3', '1'], a: 2,
+    s: ['$[1 - cos(xy)|y^2]$ goes to $[x^2|2]$ and $[tan(xy)|y]$ goes to $x$. So $f(x) = [x^3|2]$.', 'Solve $[x^3|2] = sin x$. One solution is $x = 0$.', 'For small $x > 0$ the sine is larger. When $[x^3|2]$ passes 1, near $x = 1.26$, the sine is left behind, so the curves cross once in between.', 'Both sides are odd, so there is a crossing at $-x$ too. That makes 3 solutions.'],
+    sv: p.svg(p.ax + p.f(x => x ** 3 / 2, -2, 2, 'red') + p.f(Math.sin) + p.o(0, 0, 'green') + p.o(1.2388, .9454, 'green') + p.o(-1.2388, -.9454, 'green') + p.t(1.7, 1, 'y = sin x', 0, 26, 'blue') + p.t(1.44, 1.45, 'y = x³/2', -46, 2, 'red'), 'The curves y = sin x and y = half of x cubed, which meet at three points'),
+    tip: 'When an equation cannot be solved by hand, count the crossings of the two curves.' },
+  { id: 'jm26-0402s1-q16', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 16', les: 6,
+    q: '$lim_{x → 2} [sin(x^3 - 5x^2 + ax + b)|(√{x - 1} - 1) log(x - 1)] = m$, a real number. The logarithm is the natural one. What is $a + b + m$?',
+    o: ['5', '6', '8', '10'], a: 1,
+    s: ['Put $t = x - 2$. The bottom is $(√{1 + t} - 1) log(1 + t)$, which behaves like $[t|2] × t = [t^2|2]$.', 'For a real limit the cubic must have the factor $(x - 2)^2$: its value and its derivative are 0 at $x = 2$.', 'Derivative: $12 - 20 + a = 0$, so $a = 8$. Value: $8 - 20 + 16 + b = 0$, so $b = -4$.', 'The cubic is $(x - 2)^2(x - 1)$, so the top behaves like $t^2$. $m = [t^2|t^2/2] = 2$.', '$a + b + m = 8 - 4 + 2 = 6$.'],
+    tip: 'If the bottom goes to 0 like $t^2$, the top must do so too. That gives two conditions.' },
+  { id: 'jm26-0406s1-q17', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 17', les: 5,
+    q: 'What is $lim_{x → 0} [x^2 sin^2 x|x^2 - sin^2 x]$?',
+    o: ['2', '3', '4', '6'], a: 1,
+    s: ['Factor the bottom: $(x - sin x)(x + sin x)$.', 'Near 0, $sin x$ is $x - [x^3|6]$ up to smaller terms. So $x - sin x$ is about $[x^3|6]$ and $x + sin x$ about $2x$.', 'The bottom is about $[x^3|6] × 2x = [x^4|3]$, and the top about $x^4$.', 'The limit is 3.'],
+    tip: '$lim_{x → 0} [x - sin x|x^3] = [1|6]$ is worth knowing by heart for JEE.' },
+  { id: 'jm26-0406s2-q16', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 16', les: 5,
+    q: '$lim_{x → 2} [tan(x - 2) (rx^2 + (p - 2)x - 2p)|(x - 2)^2] = 5$ for some real $r$ and $p$. All $q$ for which the roots of $rx^2 - px + q = 0$ lie in $(0, 2)$ form the interval $(α, β]$. What is $4(α + β)$?',
+    o: ['11', '13', '17', '21'], a: 2,
+    s: ['$[tan(x - 2)|x - 2]$ goes to 1, so $[rx^2 + (p - 2)x - 2p|x - 2]$ must go to 5.', 'The top must be 0 at 2: $4r + 2p - 4 - 2p = 0$, so $r = 1$. Then it is $(x - 2)(x + p)$, and $2 + p = 5$ gives $p = 3$.', 'Now $x^2 - 3x + q = 0$ with real roots: $9 - 4q ≥ 0$, so $q ≤ [9|4]$.', 'The roots lie on both sides of 1.5. Both are in $(0, 2)$ when the value is positive at 0 and at 2: $q > 0$ and $4 - 6 + q > 0$, so $q > 2$.', '$α = 2$, $β = [9|4]$ and $4(α + β) = 8 + 9 = 17$.'],
+    tip: 'For both roots to lie in an interval, look at three things: the discriminant, the vertex and the sign at both ends.' }
+];
+}
+
+/* ===== ex13.js ===== */
+/* JEE questions for chapter 13: see ex01.js for the format */
+BOOK.find(c => c.id === '13').exam = [
+  { id: 'jm26-0405s1-q8', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 8', les: 4,
+    q: 'The values 5, 7, 9, 10, 12 and 15 have the frequencies 8, 6, 2, 2, 2 and 6. What is the mean deviation about the mean?',
+    o: ['$[40|13]$', '$[42|13]$', '$[44|13]$', '$[46|13]$'], a: 2,
+    s: ['There are $8 + 6 + 2 + 2 + 2 + 6 = 26$ values. Their sum is $40 + 42 + 18 + 20 + 24 + 90 = 234$, so the mean is 9.', 'The distances from 9 are 4, 2, 0, 1, 3 and 6.', 'Times the frequencies: $32 + 12 + 0 + 2 + 6 + 36 = 88$.', 'The mean deviation is $[88|26] = [44|13]$.'],
+    tip: 'Weigh every distance with its frequency, and divide by the number of values, not by the number of columns.' },
+  { id: 'jm26-0402s2-q9', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 9', les: 6,
+    q: '$n$ observations have the mean 8 and the variance 16. The first $n - 1$ of them have the sum 48, and their squares have the sum 496. What is $n$?',
+    o: ['21', '16', '13', '7'], a: 3,
+    s: ['All observations: the sum is $8n$, and the sum of squares is $n(16 + 8^2) = 80n$.', 'The last one is $8n - 48$, and its square is $80n - 496$.', '$(8n - 48)^2 = 80n - 496$. Divide by 16: $4(n - 6)^2 = 5n - 31$, so $4n^2 - 53n + 175 = 0$.', '$n = [53 ± 3|8]$, so $n = 7$ or $n = 6.25$. Only 7 is a whole number.'],
+    tip: 'Variance = mean of the squares − square of the mean. So the sum of squares is $n(σ^2 + ‾{x}^2)$.' },
+  { id: 'jm26-0404s2-q8', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 8', les: 7,
+    q: 'For 10 observations, $∑ (x_i + 2)^2 = 180$ and $∑ (x_i - 1)^2 = 90$. What is their standard deviation?',
+    o: ['2', '$√3$', '$2√2$', '3'], a: 3,
+    s: ['Open the squares: $∑ x_i^2 + 4 ∑ x_i + 40 = 180$ and $∑ x_i^2 - 2 ∑ x_i + 10 = 90$.', 'Subtract: $6 ∑ x_i + 30 = 90$, so $∑ x_i = 10$ and the mean is 1.', '$∑ x_i^2 = 180 - 40 - 40 = 100$.', 'The variance is $[100|10] - 1^2 = 9$, so the standard deviation is 3.'],
+    tip: 'The mean is 1, so $∑ (x_i - 1)^2 = 90$ already is 10 times the variance.' },
+  { id: 'jm26-0406s2-q8', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 8', les: 6,
+    q: 'The seven observations 2, 4, α, 8, β, 12, 14 with $α < β$ have the mean 8 and the variance 16. Which equation has the roots $3α + 2$ and $2β + 1$?',
+    o: ['$x^2 - 35x + 306 = 0$', '$x^2 - 41x + 420 = 0$', '$x^2 - 45x + 506 = 0$', '$x^2 - 37x + 342 = 0$'], a: 1,
+    s: ['The sum is $7 × 8 = 56$, so $α + β = 56 - 40 = 16$.', 'The squares add up to $7(16 + 64) = 560$, so $α^2 + β^2 = 560 - 424 = 136$.', '$2αβ = 16^2 - 136 = 120$, so $αβ = 60$. The numbers are 6 and 10.', 'The roots are $3 × 6 + 2 = 20$ and $2 × 10 + 1 = 21$: $x^2 - 41x + 420 = 0$.'],
+    tip: 'Mean and variance give two equations: one for the sum and one for the sum of squares.' },
+  { id: 'jm26-0408s2-q7', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 7', les: 10,
+    q: 'Four observations have the mean 1 and the variance 13. Six other observations have the mean 2 and the variance 1. What is the variance of all 10 together?',
+    o: ['5.96', '6.14', '6.04', '6.24'], a: 2,
+    s: ['The sum is $4 × 1 + 6 × 2 = 16$, so the new mean is 1.6.', 'Sum of squares: $4(13 + 1^2) + 6(1 + 2^2) = 56 + 30 = 86$.', 'The variance is $[86|10] - 1.6^2 = 8.6 - 2.56 = 6.04$.'],
+    tip: 'Variances cannot simply be averaged. Go back to the sums and the sums of squares, and add those.' }
+];
+
+/* ===== ex14.js ===== */
+/* JEE questions for chapter 14: see ex01.js for the format */
+BOOK.find(c => c.id === '14').exam = [
+  { id: 'jm26-0402s1-q23', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 23', les: 5,
+    q: '$a$, $b$ and $c$ are chosen from ${1, 2, 3, 4}$. The probability that $ax^2 + 2√2 bx + c > 0$ for all real $x$ is $[m|n]$ in lowest terms. What is $m + n$?',
+    n: 81, tol: .1, ans: '81',
+    s: ['There are $4^3 = 64$ equally likely choices.', '$a$ is positive, so the condition is a negative discriminant: $8b^2 - 4ac < 0$, which means $ac > 2b^2$.', '$b = 1$: $ac > 2$. Of the 16 pairs only $(1, 1)$, $(1, 2)$ and $(2, 1)$ fail, so 13 work.', '$b = 2$: $ac > 8$ holds for $(3, 3)$, $(3, 4)$, $(4, 3)$ and $(4, 4)$, so 4 work. $b = 3$ and $b = 4$ need $ac > 18$ or more, which is impossible.', 'The probability is $[17|64]$, and $17 + 64 = 81$.'],
+    tip: 'When all numbers come from a small set, sort the cases by the letter that decides most, here $b$.' },
+  { id: 'jm26-0404s2-q21', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 21', les: 8,
+    q: 'From a month of 31 days 3 different dates are picked at random. The probability that they form an increasing A.P. is $[a|b]$ in lowest terms. What is $a + b$?',
+    n: 944, tol: .1, ans: '944',
+    s: ['There are $^{31}C_{3} = 4495$ ways to pick the dates.', 'Three dates are in A.P. when the middle one is the mean of the outer two. So the outer two must be both odd or both even, and they fix the middle one.', 'There are 16 odd and 15 even dates: $^{16}C_{2} + ^{15}C_{2} = 120 + 105 = 225$ ways.', '$[225|4495] = [45|899]$, and $45 + 899 = 944$.'],
+    tip: 'To count A.P.s of three numbers, choose the first and the last. The middle one follows.' },
+  { id: 'jm26-0404s1-q21', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 21', les: 8,
+    q: 'A coin is tossed 8 times. The probability that exactly 4 heads appear in the first six tosses and exactly 3 heads in the last five tosses is $p$. What is $96p$?',
+    n: 9, tol: .01, ans: '9',
+    s: ['The first six and the last five share the tosses 4, 5 and 6. Let $k$ of these three be heads.', 'Then tosses 1 to 3 have $4 - k$ heads and tosses 7 and 8 have $3 - k$ heads.', '$k = 1$: $3 × 1 × 1 = 3$ ways. $k = 2$: $3 × 3 × 2 = 18$ ways. $k = 3$: $1 × 3 × 1 = 3$ ways.', '$p = [24|2^8] = [3|32]$, so $96p = 9$.'],
+    tip: 'When two groups overlap, sort by what happens in the common part.' },
+  { id: 'jm26-0406s2-q9', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 9', les: 8,
+    q: 'A bag holds 6 blue and 6 green balls. Pairs of balls are drawn without putting them back until the bag is empty. What is the probability that every pair has one blue and one green ball?',
+    o: ['$[63|925]$', '$[17|231]$', '$[16|231]$', '$[64|925]$'], a: 2,
+    s: ['Think of the 12 balls laid out in the order they are drawn. The places of the 6 blue balls can be chosen in $^{12}C_{6} = 924$ ways, all equally likely.', 'Cut the row into 6 pairs. Each pair must hold one blue ball, on the left or on the right: 2 ways.', 'That gives $2^6 = 64$ good ways.', 'The probability is $[64|924] = [16|231]$.'],
+    tip: 'Drawing in steps can be turned into one long row. Often only the places of one colour matter.' },
+  { id: 'jm26-0402s2-q8', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 8', les: 5,
+    q: 'A fair coin is thrown again and again. Each head gives 10 points and each tail 5 points. The probability of getting exactly 30 points at some moment is $[m|n]$ in lowest terms. What is $m + n$?',
+    o: ['53', '55', '107', '105'], a: 2,
+    s: ['With $h$ heads and $t$ tails: $10h + 5t = 30$, so $2h + t = 6$.', 'The possible pairs $(h, t)$ are $(3, 0)$, $(2, 2)$, $(1, 4)$ and $(0, 6)$. They need 3, 4, 5 and 6 throws.', 'Their probabilities are $[1|8]$, $[6|16]$, $[5|32]$ and $[1|64]$.', 'Written over 64: $[8 + 24 + 10 + 1|64] = [43|64]$. So $m + n = 107$.'],
+    tip: 'The cases cannot happen together, because the points pass 30 only once. So the probabilities add.' }
+];
+
 /* ===== app ===== */
 /* ---------- self check: plays the whole app by touch, in a phone-sized copy with its own store ----------
    work(win, o) drives a copy of the app the way a finger does and returns { log, bad }. o.wait(seconds) lets time pass; o.real is false in the stand-in used by the tests. */
 async function work(win, o) {
-  const d = win.document, log = [], bad = [], did = new Set(), n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, frames: 0, modes: 0, controls: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|null|Infinity|\[object/;
+  const d = win.document, log = [], bad = [], did = new Set(), n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, frames: 0, modes: 0, controls: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0, exam: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|null|Infinity|\[object/;
   let at = '', errs = 0; const no = (...a) => { const t = at + ': ' + a.join(' '); if (bad.includes(t)) return; bad.push(t); o.note && o.note(t, true); }, ok = (c, ...a) => { if (!c) no(...a); return c; }, say1 = t => { log.push(t); o.note && o.note(t); };
   const X = () => win.trial(), $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
   win.onerror = m => { errs++; no('error', m); };
@@ -2495,12 +2965,15 @@ async function work(win, o) {
     if (real) { const r = h.getBoundingClientRect(); ok(r.width >= 38, 'small handle', id, Math.round(r.width)); el = d.elementFromPoint(a, b); if (!ok(el && el.closest('.hd'), 'handle covered', id)) return; }
     ev(el, 'pointerdown', a, b); for (let i = 1; i <= 8; i++) { ev($('#wid .pic'), 'pointermove', a + (p - a) * i / 8, b + (q - b) * i / 8); if (real) await wait(.016); } ev($('#wid .pic'), 'pointerup', p, q);
   };
-  const go = async h => { if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
+  /* a browser drops page changes after about 200 in ten seconds, so the check stays well under that */
+  const nav = []; if (real) win.addEventListener('hashchange', () => nav.push(Date.now()));
+  const calm = async () => { while (real && nav.filter(t => t > Date.now() - 1e4).length > 110) await wait(.25); };
+  const go = async h => { await calm(); if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
   const clean = what => {
     const t = $('#app').textContent; ok(!JUNK.test(t), 'junk text', what, (t.match(/.{0,30}([^A-Za-z]NaN(?![a-zO])|undefined|null|Infinity|\[object).{0,20}/) || [''])[0]); if (!real) return;
     const W = win.innerWidth; ok(d.documentElement.scrollWidth <= W, 'page wider than the screen', what, d.documentElement.scrollWidth, W);
     for (const s of $$('#app .pic svg, #app .fig svg')) { const r = s.getBoundingClientRect(); for (const e of s.querySelectorAll('text')) { const q = e.getBoundingClientRect(); if (q.width && (q.left < r.left - 3 || q.right > r.right + 3 || q.top < r.top - 4 || q.bottom > r.bottom + 4)) no('label outside its picture', what, e.textContent); } }
-    for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .out dd, #app .out dt')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
+    for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .tabs a, #app .kinds a, #app .nums a, #app .out dd, #app .out dt')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
   };
   const pic = () => ($('#wid .pic')?.innerHTML || '') + ($('#wid .out')?.innerHTML || '');
   const ctl = () => X().cur.controls(), ctlEl = (i, k) => $(k == null ? `#wid .ctl [data-i="${i}"]` : `#wid .ctl button[data-i="${i}"][data-k="${k}"]`);
@@ -2534,7 +3007,7 @@ async function work(win, o) {
     const root = $(box), norm = s => { const e = d.createElement('div'); e.innerHTML = T(s); return e.innerHTML; }; n.answers++; ok(!q.v || root.querySelector('.fig svg'), 'picture missing');
     const bs = [...root.querySelectorAll('.ops button')], a = norm(q.o[0]); ok(bs.length === 4, 'four options'); return tap(bs.find(b => (b.firstElementChild.innerHTML === a) === right), 'option');
   };
-  const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
+  const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'exam', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
   const PART = {
     async lessons() { for (const c of book) for (let i = 0; i < c.lessons.length; i++) {
       const l = c.lessons[i], was = bad.length; await go(`ch${c.id}-study-${i + 1}`); clean('at start'); await widget(); ok($('#wid .pic svg'), 'widget has no picture');
@@ -2552,6 +3025,19 @@ async function work(win, o) {
       const was = bad.length; await go(`ch${c.id}-game`); at = `game ${c.id} ${mode}`; await tap($('#go') || $('#again'), 'start'); let left = 0;
       for (let k = 0; k < 13 && $('#ask'); k++) { const r = X().run, st = r.st; ok(st === Math.floor(k / 2), 'stage order'); if (k === 1) await tap($('#ask [data-hint]'), 'hint'); clean('stage ' + (st + 1)); await answer(r.q, mode === 'win'); await wait(.02); ok($('#ask .sol li'), 'no solution'); left = X().run.hearts; await tap($('#ask .fb button'), 'next'); await wait(.02); }
       const t = $('#app').textContent; ok(mode === 'win' ? /You reached the flag/.test(t) && X().P.stars[c.id] === 3 && left === 3 : /Out of hearts/.test(t) && left === 0, 'end of game'); ok($$('.res > div').length, 'accuracy list'); clean('result'); n.games++; say1(`Game ${c.id}, ${mode === 'win' ? 'all right, 3 stars' : 'all wrong, out of hearts'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
+    /* every JEE or NEET question: wrong, tried again, right, then only shown; the marks, the links and the switch between the exams */
+    async exam() { for (const c of book) { const L = c.exam; await go(`ch${c.id}-exam`); ok($$('.tabs a').length === (L ? 4 : 3), 'tabs'); if (!L) { ok($('.les'), 'no questions, so the lessons should show'); continue; }
+      const mark = i => (X().P.exam || {})[L[i].id], K = [...new Set(L.map(q => q.ex.split(' ')[0]))], of = q => q.ex.split(' ')[0]; if (X().P.exam) for (const q of L) delete X().P.exam[q.id];
+      for (let i = 0; i < L.length; i++) { const q = L[i], was = bad.length, set = L.filter(x => of(x) === of(q)); await go(`ch${c.id}-exam-${i + 1}`);
+        const give = async right => { if (q.o) return tap($$('.ops button')[right ? q.a : (q.a + 1 + i % (q.o.length - 1)) % q.o.length], 'option'); const f = $('#num'), type = async v => { f.value = v; await tap($('.typed button'), 'check'); await wait(.02); }; if (!right) { await type(''); ok(/Type a number/.test($('.typed .say').textContent) && !$('.sol'), 'an empty answer is taken'); } await type(right ? String(q.n).replace('.', i % 2 ? '.' : ',') : String(q.n * 2 + 1)); };
+        const sol = (re, what) => { ok(re.test($('.fb h3')?.textContent), what); ok($$('.fb li').length === q.s.length && q.s.length > 1, 'steps', what); ok($('.fb .tip'), 'reminder', what); ok(!$$('.ops button, .typed button, .typed input').some(b => !b.disabled), 'can still be answered', what); ok(!q.o || $$('.ops .yes').length === 1 && $$('.ops button')[q.a].classList.contains('yes'), 'right option not shown', what); clean(what); };
+        ok($('.ques h2').textContent === `${q.ex} ${q.y || 'level'}`, 'heading'); ok($('.kinds [aria-current]')?.textContent === of(q) || K.length === 1, 'exam not marked'); ok($$('.nums a').length === set.length && +$('.nums [aria-current]').textContent === set.indexOf(q) + 1, 'number strip'); ok(!q.v || $('.ques .fig svg'), 'picture missing'); clean('question');
+        await give(false); await wait(.02); sol(/^Not this time$/, 'wrong answer'); ok(mark(i) === 0 && $('.nums [aria-current]').classList.contains('no'), 'wrong answer not kept'); await tap($('[data-again]'), 'try again');
+        const xp = X().P.xp; await give(true); await wait(.02); sol(/^Correct$/, 'right answer'); ok(mark(i) === 1 && $('.nums [aria-current]').classList.contains('ok') && X().P.xp === xp + 15, 'right answer not kept'); await tap($('[data-again]'), 'try again');
+        await tap($('[data-show]'), 'show the answer'); await wait(.02); sol(/^The answer$/, 'answer shown'); ok(mark(i) === 1 && X().P.xp === xp + 15, 'looking at the answer changed the mark'); const les = $('.fb a').getAttribute('href'), to = $('#end a').getAttribute('href'); await tap($('.fb a'), 'lesson link'); await wait(.05); ok(win.location.hash === les && (x => x($('.les h2').textContent) === x((e => { e.innerHTML = T(c.lessons[q.les].t); return e.textContent; })(d.createElement('div'))))(t => t.replace(/\u00a0/g, ' ')), 'lesson link', les);
+        await go(`ch${c.id}-exam-${i + 1}`); await tap($('#end a'), 'next question'); await wait(.05); ok(win.location.hash === to && ($('.ques') || to === '#home'), 'next', to); n.exam++; say1(`Exam question ${c.id}.${i + 1}, ${q.ex} ${q.y || 'level'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); }
+      const was = bad.length; at = `exam ${c.id} links`; for (const k of K.length > 1 ? K.concat(K) : []) { await go(`ch${c.id}-exam`); await tap($$('.kinds a').find(a => a.textContent === k), 'exam ' + k); await wait(.05); ok($('.kinds [aria-current]').textContent === k && $('.ques h2').textContent.startsWith(k), 'exam ' + k); await go('home'); await go(`ch${c.id}-exam`); ok($('.ques h2').textContent.startsWith(k), 'last exam not remembered', k); for (let j = 0; j < $$('.nums a').length; j++) { await tap($$('.nums a')[j], 'number ' + (j + 1)); await wait(.05); ok(+$('.nums [aria-current]').textContent === j + 1, 'number ' + (j + 1)); } }
+      await go('home'); const b = $(`a[href="#ch${c.id}-exam"]`); ok(b && b.textContent.includes(`${L.length}/${L.length}`), 'card count', b && b.textContent); clean('home'); await tap(b, 'card button'); await wait(.05); ok($('.ques'), 'card button'); say1(`Exam questions of ${c.id}: ${L.length}, links ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
     async vault() { const was = bad.length; await go('vault'); clean('vault'); const all = $$('.vault article').length, q = $('#vq'), type = async t => { q.value = t; q.dispatchEvent(o.event ? o.event('input') : new win.Event('input', { bubbles: true })); await wait(.02); }; for (const t of ['slope', 'subset', 'limit']) { await type(t); const k = $$('.vault article').length; ok(k > 0 && k < all, 'search', t, k); } await type('zzz'); ok(/Nothing/.test($('#vn').textContent), 'empty search'); await type('');
       const hrefs = $$('.vault a').map(a => a.getAttribute('href')); for (let i = 0; i < hrefs.length; i += o.every || 1) { await go('vault'); await tap($$('.vault a')[i], 'jump to lesson'); await wait(.04); ok(win.location.hash === hrefs[i] && $('.les h2'), 'vault link', hrefs[i]); n.links++; } say1(`Vault: ${all} cards, ${n.links} links ${bad.length > was ? 'PROBLEM' : 'fine'}`); },
     async arena() { for (const mode of ['all right', 'half right', 'stopped early']) { const was = bad.length; await go('arena'); at = 'arena ' + mode; if ($('#again')) { await tap($('#again'), 'again'); await wait(.03); } await tap($('#go'), 'start'); await wait(.03); const b = X().boss, N = b.qs.length; let r = 0;
@@ -2563,12 +3049,12 @@ async function work(win, o) {
   return { log, bad, n, did };
 }
 function selfCheck() {
-  app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Chapter"><span>Chapter</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row" style="margin-top:16px"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
+  app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, exam question, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'exam', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Chapter"><span>Chapter</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row" style="margin-top:16px"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
   const pick1 = { w: '375', p: 'everything', u: 'all' }; app.querySelector('.ctl').onclick = e => { const b = e.target.closest('button'); if (!b) return; for (const k of ['w', 'p', 'u']) if (b.dataset[k]) { pick1[k] = b.dataset[k]; app.querySelectorAll(`[data-${k}]`).forEach(x => x.setAttribute('aria-pressed', x === b)); } };
   $('#go').onclick = async () => {
     $('#go').disabled = true; $('#rep').textContent = 'Nothing found so far.'; const st = $('#st'), rep = $('#rep'), box = $('#fr'), t0 = Date.now(); try { localStorage.removeItem(KEY + '-trial'); } catch { }
     const f = document.createElement('iframe'); f.title = 'The app at phone size'; f.style.cssText = `width:${pick1.w}px;height:680px`; const load = () => new Promise((yes, stop) => { let k = 0; const t = setInterval(() => { let w = null; try { w = f.contentWindow.trial && f.contentWindow; } catch { } if (w) { clearInterval(t); yes(w); } else if (++k > 100) { clearInterval(t); stop(Error('This copy of the app cannot open a second copy of itself. Use the page on the Study site.')); } }, 100); });
-    f.src = location.pathname + '?trial=' + Date.now(); box.innerHTML = ''; box.append(f); let lines = 0;
+    f.src = location.pathname + '?trial=' + Date.now() + '&w=' + pick1.w; box.innerHTML = ''; box.append(f); let lines = 0;
     try {
       const w = await load(), r = await work(w, { wait: s => new Promise(r => setTimeout(r, s * 1000)), parts: pick1.p === 'everything' ? null : [pick1.p, 'saving'], only: pick1.u === 'all' ? null : [pick1.u], every: pick1.p === 'vault' ? 1 : 9, note: (t, b) => { st.textContent = `${++lines}. ${t.slice(0, 90)}`; if (b) rep.textContent = (rep.textContent.startsWith('Nothing') ? '' : rep.textContent + '\n') + t; }, reload: async () => { f.contentWindow.trial = null; f.contentWindow.location.reload(); await new Promise(r => setTimeout(r, 300)); return load(); } });
       rep.textContent = `${r.bad.length ? r.bad.length + ' PROBLEMS' : 'NO PROBLEMS'} at ${pick1.w} px, ${pick1.p}, chapter ${pick1.u}, ${Math.round((Date.now() - t0) / 1000)} s\n${Object.entries(r.n).map(e => e.join(' ')).join(', ')}\n${r.bad.join('\n')}\n\n${r.log.join('\n')}`; st.textContent = 'Finished'; window.checkDone = r;
@@ -2577,7 +3063,7 @@ function selfCheck() {
   };
 }
 /* ---------- saved progress ---------- */
-const TITLE = 'NCERT Class 11 Mathematics', TRIAL = /[?&]trial\b/.test(location.search || ''), KEY = 'ncert-maths-11-studio' + (TRIAL ? '-trial' : ''); // the self check plays in its own store
+const TITLE = 'NCERT Class 11 Mathematics', TRIAL = /[?&]trial\b/.test(location.search || ''), KEY = 'ncert-maths-11-studio' + (TRIAL ? '-trial' + ((location.search || '').match(/&w=(\d+)/) || ['', ''])[1] : ''); // the self check plays in its own store
 const FRESH = () => ({ xp: 0, lessons: {}, missions: {}, stars: {}, high: {}, streak: 0, best: 0, boss: null, sound: true, last: '' });
 let P = FRESH();
 try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { }
@@ -2612,6 +3098,8 @@ const doneLessons = c => c.lessons.filter((_, i) => P.lessons[c.id + '-' + i]).l
 const doneMissions = c => c.lab.mis.filter((_, i) => P.missions[c.id + '-' + i]).length;
 const labDone = c => doneMissions(c) === c.lab.mis.length;
 const progress = c => (doneLessons(c) + (labDone(c) ? 1 : 0) + (P.stars[c.id] || 0)) / (c.lessons.length + 4) * 100;
+const EXAMS = ['JEE']; // the exams this app's subject is part of: ['JEE'] in the Maths apps, ['NEET'] in the Biology apps
+const kindOf = q => q.ex.split(' ')[0], markOf = q => (P.exam || {})[q.id], solved = c => c.exam.filter(q => markOf(q) === 1).length; // a mark is 1 once solved, 0 after a wrong answer
 const name = c => c.id[0] === 'a' ? `Appendix ${c.id[1]}` : `Chapter ${c.id}`;
 const app = document.getElementById('app'), $ = s => app.querySelector(s);
 
@@ -2681,7 +3169,7 @@ function home() {
   const go = P.last && ch(P.last.split('-')[0].slice(2)) ? P.last : `ch${BOOK[0].id}-study-1`;
   app.innerHTML = `<div class="bug roll">${['><a', ...Array(8).fill(' aria-hidden="true"><a tabindex="-1"')].map(k => `<p class="wrap"${k.replace('><a', '>For bug report and feedback please write to <a')} href="mailto:ssubash130@gmail.com?subject=Bug%20report%20or%20feedback%20on%20the%20Class%2011%20Maths%20app">ssubash130@gmail.com</a></p>`).join('')}</div><section class="hero"><div class="wrap"><div><h1>${TITLE}: Interactive Study &amp; Game Studio</h1><p>Sets, functions, conics, limits and chance in three steps: study each idea by moving things, test it in the lab, then win its game.</p><a class="go" href="#${go}">${P.last ? 'Carry on' : 'Start chapter 1'}</a></div>${heroPic}</div></section>
 <section class="stats" aria-label="Your progress"><div class="wrap"><div><b>${P.xp}</b><span>Total XP</span></div><div><b>${Math.round(D / L * 100)}%</b><span>Study done, ${D} of ${L} lessons</span></div><div><b>${S}/${BOOK.length * 3}</b><span>Stars earned</span></div><div><b>${rank()}</b><span>Rank, best streak ${P.best}</span></div></div></section>
-<div class="wrap"><section class="sec"><h2>Chapters</h2><p>Each card shows your lessons, lab missions and game stars.</p><div class="cards">${BOOK.map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}</div></article>`).join('')}</div>
+<div class="wrap"><section class="sec"><h2>Chapters</h2><p>Each card shows your lessons, lab missions and game stars.</p><div class="cards">${BOOK.map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}${c.exam ? `<a class="btn quiet exb" href="#ch${c.id}-exam">${EXAMS.join('/')} questions <small>${solved(c)}/${c.exam.length}</small></a>` : ''}</div></article>`).join('')}</div>
 <div class="duo"><div class="slab"><h2>Reference vault</h2><p>${sum(BOOK.map(c => c.vault.length))} formulas, rules and definitions, each linked to its lesson.</p><a class="btn" href="#vault">Search the vault</a></div><div class="slab r"><h2>Final arena</h2><p>${BOOK.length * 2} questions against the clock, two from every chapter.${P.boss ? ` Your best grade is <b>${P.boss.g}</b> (${P.boss.p}%).` : ''}</p><a class="btn" href="#arena">Enter the arena</a></div></div></section></div>
 <footer><div class="wrap row"><span>Follows NCERT Mathematics, Textbook for Class XI (2026-27). An independent study aid, not an NCERT product. Progress is saved in this browser only.</span><a class="btn quiet" href="#check">Check it on this device</a><button type="button" class="btn quiet" id="reset">Reset progress</button></div></footer>`;
   runLine($('.bug'));
@@ -2694,7 +3182,7 @@ function confirmBox(t, p, yes, then) {
 }
 
 /* ---------- chapter ---------- */
-const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Chapter steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game']].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
+const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Chapter steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game'], ...(c.exam ? [['exam', EXAMS.join('/')]] : [])].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
 function study(c, n) {
   if (n == null) { n = c.lessons.findIndex((_, i) => !P.lessons[c.id + '-' + i]); if (n < 0) n = 0; }
   n = cl(n, 0, c.lessons.length - 1); const l = c.lessons[n], key = c.id + '-' + n;
@@ -2774,10 +3262,44 @@ function result(c, won) {
   const r = run, s = won ? r.hearts : 0, best = r.score > (P.high[c.id] || 0);
   if (s > (P.stars[c.id] || 0)) P.stars[c.id] = s; if (best) P.high[c.id] = r.score;
   const xp = Math.round(r.score / 20); save(); if (won) { Sound.play('level'); party(); } if (xp) addXP(xp, 'game score');
-  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'hop' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button><a class="btn quiet" href="#home">All chapters</a></div></div>`);
+  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'hop' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button>${c.exam ? `<a class="btn quiet" href="#ch${c.id}-exam">${EXAMS.join('/')} questions</a>` : ''}<a class="btn quiet" href="#home">All chapters</a></div></div>`);
   $('#again').onclick = () => { start(c); game(c); scrollTo(0, 0); }; scrollTo(0, 0);
 }
 const rows = a => a.map(([t, x, n, href, l]) => `<div><span>${esc(t)}</span><span>${x} of ${n}${x < n ? `, <a href="${href}">${l}</a>` : ''}</span>${track(x / n * 100)}</div>`).join('');
+
+/* ---------- exam questions ----------
+   c.exam lists a chapter's questions (src/ex*.js). A question has four options in o, with the right one at place a, or a number n to type in, right to within tol. */
+function exam(c, n) {
+  const L = c.exam, kinds = EXAMS.filter(k => L.some(q => kindOf(q) === k)), of = k => L.map((_, i) => i).filter(i => kindOf(L[i]) === k), next = k => { const s = of(k), i = s.find(i => markOf(L[i]) !== 1); return i ?? s[0]; };
+  if (n == null || !L[n]) n = next(kinds.includes(P.examOf) ? P.examOf : kinds[0]);
+  const q = L[n], kind = kindOf(q), set = of(kind), at = set.indexOf(n), href = i => `#ch${c.id}-exam-${i + 1}`, para = t => [].concat(t).map(x => `<p>${T(x)}</p>`).join('');
+  P.last = `ch${c.id}-exam-${n + 1}`; P.examOf = kind; save();
+  const chip = i => { const m = markOf(L[i]); return `<a href="${href(i)}" class="${m === 1 ? 'ok' : m === 0 ? 'no' : ''}" ${i === n ? 'aria-current="page"' : ''} aria-label="Question ${set.indexOf(i) + 1}${m === 1 ? ', solved' : m === 0 ? ', not right yet' : ''}">${set.indexOf(i) + 1}${m === 1 ? I.tick : ''}</a>`; };
+  app.innerHTML = frame(c, 'exam', `<div class="exam">${kinds.length > 1 ? `<nav class="kinds" aria-label="Exam">${kinds.map(k => `<a href="${href(k === kind ? n : next(k))}" ${k === kind ? 'aria-current="page"' : ''}>${k}</a>`).join('')}</nav>` : ''}<nav class="nums" aria-label="${kind} questions"></nav><article class="ques"><header><h2>${esc(q.ex)} ${q.y || 'level'}</h2><p>${q.y ? esc(q.d) : 'Practice question, not from a past paper'}</p></header><div id="ask"></div></article><div class="row" id="end"></div>
+<p class="note">${L.some(q => q.y) ? 'A year means that the question was asked in that exam. The numbers and options are the paper’s own; the wording is shortened a little and the pictures are redrawn. ' : ''}${L.some(q => !q.y) ? 'A question marked “level” was written for this app. ' : ''}The step by step answers are ours.</p></div>`);
+  const marks = () => { $('.nums').innerHTML = set.map(chip).join(''); }; marks();
+  const go = set[at + 1] ?? (kinds.length > 1 ? next(kinds[(kinds.indexOf(kind) + 1) % kinds.length]) : null);
+  $('#end').innerHTML = at + 1 < set.length ? `<a class="btn quiet" href="${href(go)}">Next question</a>` : go != null ? `<a class="btn quiet" href="${href(go)}">Go to ${kindOf(L[go])} questions</a>` : '<a class="btn quiet" href="#home">All chapters</a>';
+  const put = () => {
+    $('#ask').innerHTML = `<div class="q">${para(q.q)}${q.v ? `<div class="fig">${q.v}</div>` : ''}${q.o ? `<div class="ops">${q.o.map((t, i) => `<button type="button" data-i="${i}"><span>${T(t)}</span></button>`).join('')}</div>` : `<form class="typed"><label for="num">Type your answer as a number</label><div class="row"><input id="num" inputmode="decimal" autocomplete="off" enterkeyhint="go"><button type="button" class="btn">Check</button></div><p class="say no" role="alert"></p></form>`}<div class="row" id="peek"><button type="button" class="btn quiet" data-show>Show the answer</button></div><div class="fb" aria-live="polite"></div></div>`;
+    const fb = $('#ask .fb');
+    /* got: true, false, or null when only the answer was asked for */
+    const end = (got, picked) => {
+      $('#peek').remove(); app.querySelectorAll('.ops button').forEach((b, i) => { b.disabled = true; if (i === q.a) { b.classList.add('yes'); b.insertAdjacentHTML('beforeend', '<em>Correct</em>'); } else if (i === picked) { b.classList.add('nope'); b.insertAdjacentHTML('beforeend', '<em>Your pick</em>'); } });
+      app.querySelectorAll('.typed input, .typed button').forEach(b => { b.disabled = true; });
+      fb.innerHTML = `<div class="sol pop"><h3 class="${got === false ? 'b' : 'g'}">${got ? 'Correct' : got === false ? 'Not this time' : 'The answer'}</h3><p>Answer: <b>${T(q.o ? q.o[q.a] : q.ans)}</b></p>${q.sv ? `<div class="fig">${q.sv}</div>` : ''}<h4>Step by step</h4><ol>${q.s.map(x => `<li><span>${T(x)}</span></li>`).join('')}</ol><p class="tip"><b>Remember:</b> ${T(q.tip)}</p></div><div class="row"><button type="button" class="btn quiet" data-again>Try it again</button><a class="btn quiet" href="#ch${c.id}-study-${q.les + 1}">Go over the lesson</a></div>`;
+      fb.querySelector('[data-again]').onclick = () => { Sound.play('tap'); put(); $('.ques').scrollIntoView?.({ block: 'start' }); };
+      $('#end a').classList.remove('quiet');
+      Sound.play(got ? 'good' : got === false ? 'bad' : 'tap');
+      if (got != null && markOf(q) !== 1) { P.exam = P.exam || {}; P.exam[q.id] = got ? 1 : 0; save(); if (got) addXP(15, 'exam question solved'); marks(); }
+      fb.scrollIntoView?.({ block: 'nearest' });
+    };
+    $('[data-show]').onclick = () => end(null);
+    if (q.o) $('.ops').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) end(+b.dataset.i === q.a, +b.dataset.i); };
+    else { const check = () => { const t = $('#num').value.trim().replace(',', '.').replace('−', '-'), v = t === '' ? NaN : Number(t), odd = Number.isNaN(v); $('.typed .say').textContent = odd ? 'Type a number, such as 2.5' : ''; if (!odd) end(Math.abs(v - q.n) <= q.tol + 1e-9); }; $('.typed button').onclick = check; $('.typed').onsubmit = e => { e.preventDefault(); check(); }; }
+  };
+  put(); const cur = $('.nums [aria-current]'), box = $('.nums'); if (box.scrollWidth > box.clientWidth) box.scrollLeft = cur.offsetLeft - 16;
+}
 
 /* ---------- vault ---------- */
 const VF = { q: '', c: '' };
@@ -2829,8 +3351,8 @@ function refreshBar() {
   bar.querySelector('#snd').onclick = () => { Sound.on = P.sound = !Sound.on; save(); refreshBar(); Sound.play('good'); };
 }
 function route(e) {
-  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game)(?:-(\d+))?$/), c = m && ch(m[1]);
-  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else if (h === 'check' && !TRIAL) selfCheck(); else home();
+  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game|exam)(?:-(\d+))?$/), c = m && ch(m[1]);
+  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c), exam: () => c.exam ? exam(c, m[3] ? m[3] - 1 : null) : study(c, null) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else if (h === 'check' && !TRIAL) selfCheck(); else home();
   refreshBar(); if (e) { scrollTo(0, 0); const t = app.querySelector('h1'); if (t) { t.tabIndex = -1; t.style.outline = 'none'; t.focus({ preventScroll: true }); } }
 }
 if (TRIAL) window.trial = () => ({ P, run, boss, BOOK, cur: mount.cur, one: (c, i, j) => { const q = ask1(ch(c).game[i][j]); app.innerHTML = '<div class="wrap game"><div id="ask"></div></div>'; ask($('#ask'), q, { hint: true, done(ok, h, fb) { fb.innerHTML = solution(ok, q); } }); return q; } });
