@@ -114,7 +114,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .q .fig svg{max-width:400px;width:100%;margin:auto;background:var(--panel);border-radius:14px}
 .ops{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 .ops button{min-height:54px;text-align:left;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ops button>span{flex:1}.ops button:disabled{cursor:default}.ops .yes{border-color:var(--green);background:var(--green2)}.ops .nope{border-color:var(--red);background:var(--red2)}
+.ops button>span{flex:1;min-width:0;overflow-wrap:anywhere}.ops button:disabled{cursor:default}.ops .yes{border-color:var(--green);background:var(--green2)}.ops .nope{border-color:var(--red);background:var(--red2)}
 .ops em{font-size:14px;font-style:normal;flex:none}
 .ord{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.ord button{min-height:54px;text-align:left;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:17px;display:flex;align-items:center;gap:12px}.ord b{flex:none;width:32px;height:32px;border-radius:50%;border:2px dashed var(--soft);text-align:center;font:800 17px/28px var(--round)}.ord span{flex:1}.ord [aria-pressed=true]{border-color:var(--blue)}.ord [aria-pressed=true] b{background:var(--blue);color:var(--bg);border:2px solid var(--blue)}.ord .yes{border-color:var(--green);background:var(--green2)}.ord .nope{border-color:var(--red);background:var(--red2)}
 .sol{background:var(--panel);border-radius:14px;padding:14px 16px;display:grid;gap:8px}.sol h3.g{color:var(--green)}.sol h3.b{color:var(--red)}
@@ -325,6 +325,11 @@ function plot(x0, x1, y0, y1, W = 360, H = 260, st = 1, p = 14) {
    straight to its resting place, so a paused picture is never out of date.
    controls: ['r', key, label, min, max, step, format?], ['o', key, label, [[value, name]...]], ['b', label, s => change] */
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* the page of a widget as one string; and is the picture lively, that is, does it go on changing by itself? A copy of the state settles first and is then watched for up to ten seconds. Only a lively picture has something to pause */
+const face = (w, s) => { const r = w.d(s) || {}; return (r.v || '') + (r.m || '') + (r.top || '') + (r.o || ''); }, twin = s => JSON.parse(JSON.stringify(s));
+const lively = (w, s) => { const u = twin(s); for (let i = 0; i < 16; i++) w.tick(u, .1); const a = face(w, u); for (const n of [1, 2, 4, 8, 12, 18, 25, 30]) { for (let i = 0; i < n; i++) w.tick(u, .1); if (face(w, u) !== a) return true; } return false; };
+/* a button was pressed while the picture was paused: did it start something that a standing picture cannot show? a and b are copies of the state before and after */
+const starts = (w, a, b) => { for (let i = 1; i < 60; i++) { w.tick(a, .06); w.tick(b, .06); if (i % 6 === 1 && face(w, a) !== face(w, b)) return true; } return false; };
 function mount(host, w, changed) {
   const s = JSON.parse(JSON.stringify(typeof w.s === 'function' ? w.s() : w.s));
   const id = 'w' + (mount.n = (mount.n || 0) + 1);
@@ -362,11 +367,12 @@ function mount(host, w, changed) {
   }
   /* where it leaves room for the controls, the picture stays in sight while they are used */
   const fit = mount.fit = () => { const h = pic.offsetHeight; pic.parentNode.classList.toggle('stick', h > 0 && h < innerHeight * .5); };
-  const act = () => { if (w.tick && !on) w.tick(s, 0); draw(); };
+  let wake = () => { }, look = () => { };
+  const act = () => { if (w.tick && !on) w.tick(s, 0); draw(); look(); };
   ctl.oninput = e => { const c = controls()[e.target.dataset.i]; if (c && c[0] === 'r') { s[c[1]] = +e.target.value; w.fix && w.fix(s, c[1]); act(); } };
   ctl.onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const c = controls()[b.dataset.i]; Sound.play('tap');
-    if (c[0] === 'o') { s[c[1]] = c[3][b.dataset.k][0]; w.fix && w.fix(s, c[1]); } else c[2](s);
+    if (c[0] === 'o') { s[c[1]] = c[3][b.dataset.k][0]; w.fix && w.fix(s, c[1]); } else { const a = w.tick && !on && twin(s); c[2](s); if (a) { const b = twin(s), q = twin(s); w.tick(q, 0); if (face(w, a) === face(w, q) && starts(w, a, b)) wake(); } }
     act();
   };
   const at = e => { const b = pic.querySelector('svg').getBoundingClientRect(); return [(e.clientX - b.left) / b.width * size[0], (e.clientY - b.top) / b.height * size[1]]; };
@@ -385,11 +391,13 @@ function mount(host, w, changed) {
     if (!k || !h) return; e.preventDefault(); const z = w.step || 12; w.g(s, h[0], cl(h[1] + k[0] * z, 0, size[0]), cl(h[2] + k[1] * z, 0, size[1])); act();
   };
   if (w.tick) { // moves as often as the device draws, or half as often where one picture takes long; starts paused for people who ask their device for less motion
-    const rb = host.querySelector('.run'); let seen = true, past = 0, cost = 0; on = !calm();
+    const rb = host.querySelector('.run'); let seen = true, past = 0, cost = 0, due = 0, rest = 0; on = !calm();
     const show = () => { rb.textContent = on ? 'Pause' : 'Play'; out.setAttribute('aria-live', on ? 'off' : 'polite'); };
+    /* the button is there only while it has something to do: a widget marked quiet never needs one, the others keep its place free. */
+    const rouse = () => { if (!w.tick || w.quiet) return; const l = lively(w, s); rb.style.visibility = l ? '' : 'hidden'; };
     if (typeof IntersectionObserver === 'function') new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (!seen) past = 0; }).observe(pic);
-    const step = t => { if (!host.isConnected) return; if (on && seen && t - past >= (cost > 5 ? 30 : 14)) { const dt = past ? Math.min(.1, (t - past) / 1000) : .016; past = t; const a = performance.now(); w.tick(s, dt); draw(); cost += (performance.now() - a - cost) * .1; mount.frames = (mount.frames || 0) + 1; mount.cost = cost; } requestAnimationFrame(step); };
-    rb.onclick = () => { on = !on; past = 0; Sound.play('tap'); show(); act(); }; show(); if (!on) w.tick(s, 0); requestAnimationFrame(step);
+    const step = t => { if (!host.isConnected) return; if (due && !--due) rouse(); if (on && seen && t - past >= (cost > 5 ? 30 : 14)) { const dt = past ? Math.min(.1, (t - past) / 1000) : .016; past = t; const a = performance.now(), v0 = shown, o0 = out.was; w.tick(s, dt); draw(); rest = v0 === shown && o0 === out.was ? rest + dt : 0; if (rest > 1) { rest = -2; rouse(); } cost += (performance.now() - a - cost) * .1; mount.frames = (mount.frames || 0) + 1; mount.cost = cost; } requestAnimationFrame(step); };
+    rb.onclick = () => { on = !on; past = rest = 0; Sound.play('tap'); show(); act(); }; show(); rb.hidden = !!w.quiet; if (!on) w.tick(s, 0); rouse(); wake = () => { on = true; past = 0; show(); }; look = () => { due = 6; rest = 0; }; requestAnimationFrame(step);
   }
   draw();
   mount.cur = { s, w, controls, spots: () => Z, handles: () => H, size: () => size };
@@ -1483,7 +1491,7 @@ G.cr = (k, x, y, z = 1, c = 0) => G.at(x, y, CR[k](c), 0, z);
         chk: [{ q: 'What does a bracket in a floral formula mean?', o: ['the members are fused', 'the members are missing', 'the ovary is inferior', 'the flower is unisexual'], why: 'Cohesion is shown by brackets, adhesion by a line above.' }] }
     ],
     lab: { t: 'The botanist’s table', p: 'Order the flowers by age, identify leaves with a key, and design a flower from its formula.',
-      w: multi([['i', 'Which flower opened first?', { s: { k: 'r', n: 0, miss: 0, no: 0, dr: 0, dc: 0, c: 0 }, c: [['o', 'k', 'Inflorescence', [['r', 'racemose'], ['c', 'cymose']]], ['b', 'Start again', s => { s.n = 0; s.no = 0; }]], fix(s) { s.n = 0; s.no = 0; }, tick(s, dt) { s.c += dt; }, tap(s, id) { const i = +id; if (s.n >= 7) return; if (i === s.n) { s.n++; s.no = 0; Sound.play('drop'); if (s.n === 7) s[s.k === 'r' ? 'dr' : 'dc'] = 1; } else if (i > s.n) { s.no = 1; s.miss++; Sound.play('bad'); } }, d(s) { const P = inflPos(s.k); return { h: 220, l: 'Seven flowers on one axis', v: infl(s.k, s.n, s.c, 0) + P.slice(0, s.n).map((p, i) => G.tx(p[0] + (p[0] < 180 ? -22 : 22), p[1] + 5, String(i + 1), 'green', 14)).join(''), ts: P.map((p, i) => [String(i), p[0], p[1], 'flower ' + (i + 1), 15]), o: say(s.no ? 'An older one is still closed. Think of the axis: does it go on growing?' : s.n === 7 ? (s.k === 'r' ? 'Acropetal: from the base to the tip.' : 'Basipetal: from the tip downwards.') : 'Tap the flowers in the order in which they open, the oldest first.', s.no ? 'no' : s.n === 7 ? 'ok' : '') }; } }],
+      w: multi([['i', 'Which flower opened first?', { s: { k: 'r', n: 0, miss: 0, no: 0, dr: 0, dc: 0, c: 0 }, c: [['o', 'k', 'Inflorescence', [['r', 'racemose'], ['c', 'cymose']]], ['b', 'Start again', s => { s.n = 0; s.no = 0; }]], fix(s) { s.n = 0; s.no = 0; }, tick(s, dt) { s.c += dt; }, tap(s, id) { const i = +id; if (s.n >= 7) return; if (i === s.n) { s.n++; s.no = 0; Sound.play('drop'); if (s.n === 7) s[s.k === 'r' ? 'dr' : 'dc'] = 1; } else if (i > s.n) { s.no = 1; s.miss++; Sound.play('bad'); } }, d(s) { const P = inflPos(s.k); return { h: 220, l: 'Seven flowers on one axis', v: infl(s.k, s.n, s.c, 0) + P.slice(0, s.n).map((p, i) => G.tx(p[0] + (p[0] < 180 ? -28 : p[0] > 180 ? 28 : 0), p[1] + (p[0] === 180 ? -22 : 5), String(i + 1), 'green', 14)).join(''), ts: P.map((p, i) => [String(i), p[0], p[1], 'flower ' + (i + 1), 15]), o: say(s.no ? 'An older one is still closed. Think of the axis: does it go on growing?' : s.n === 7 ? (s.k === 'r' ? 'Acropetal: from the base to the tip.' : 'Basipetal: from the tip downwards.') : 'Tap the flowers in the order in which they open, the oldest first.', s.no ? 'no' : s.n === 7 ? 'ok' : '') }; } }],
         ['k', 'Leaf key', leafkey], ['f', 'Flower designer', { s: { K: 3, C: 3, A: 3, G: 3, Ku: 0, Cu: 0, ep: 0 }, c: [['r', 'K', 'Sepals', 3, 5, 1], ['r', 'C', 'Petals', 3, 5, 1], ['r', 'A', 'Stamens', 3, 10, 1], ['r', 'G', 'Carpels', 1, 5, 1], ['o', 'Ku', 'Sepals', [[0, 'free'], [1, 'united']]], ['o', 'Cu', 'Petals', [[0, 'free'], [1, 'united']]], ['o', 'ep', 'Stamens', [[0, 'free'], [1, 'on the petals']]]], d(s) { const m = s.K === 4 && s.C === 4 && s.A === 6 && s.G === 2 && !s.Ku && !s.Cu && !s.ep; return { h: 214, l: 'A floral diagram', v: diag(s) + formula(s, 203, 116, 16), o: say(m ? 'Mustard, family Brassicaceae: ' + MUST + '.' : 'Order from the client: a mustard flower. 2+2 free sepals, 4 free petals, 2+4 free stamens, 2 carpels.', m ? 'ok' : '') }; } }]]),
       mis: [['Tap the seven flowers of the cymose inflorescence in the right order.', s => stat(s, 'i').dc === 1, [['o', 'lab', 'i'], ['o', 'k', 'c'], ['t', '0'], ['t', '1'], ['t', '2'], ['t', '3'], ['t', '4'], ['t', '5'], ['t', '6']]],
         ['Use the key to identify a palmately compound leaf.', s => stat(s, 'k').at === '=palmately compound', [['o', 'lab', 'k'], ['o', 'i', 2], ['b', 'Yes'], ['b', 'No']]],
@@ -3598,7 +3606,7 @@ G.cr = (k, x, y, z = 1, c = 0) => G.at(x, y, CR[k](c), 0, z);
       w: multi([['m', 'Membrane', pump], ['a', 'Axon', axon], ['r', 'Reaction', react]]),
       mis: [['Bring the membrane into the state in which the inside is positive.', s => stat(s, 'm').m === 'd', [['o', 'lab', 'm'], ['o', 'm', 'd']]],
         ['Send an impulse along the faster kind of fibre.', s => stat(s, 'a').k === 'm' && stat(s, 'a').on === 1 && stat(s, 'a').x > .4, [['o', 'lab', 'a'], ['o', 'k', 'm'], ['b', 'Stimulate at A'], ['w', 1]]],
-        ['Start the reaction test and answer after the light has turned green.', s => stat(s, 'r').r === 3, [['o', 'lab', 'r'], ['b', 'Start'], ['w', 4], ['b', 'Tap!']]]] },
+        ['Start the reaction test and answer after the light has turned green.', s => stat(s, 'r').r === 3, [['o', 'lab', 'r'], ['b', 'Start'], ['u', 'Now!'], ['b', 'Tap!']]]] },
     game: [
       [fq(3, look({ H: 190, fig: c => neuron(c), P: NP }), 'The axon leads to the right.'),
         mq(2, a => `Which kind of fibre or system is it: ${a}?`, [['carries impulses from the skin to the CNS', 'afferent fibre'], ['relays impulses from the CNS to skeletal muscles', 'somatic neural system'], ['sends impulses to smooth muscles and involuntary organs', 'autonomic neural system'], ['consists of brain and spinal cord', 'central neural system']], 'Towards the centre or away from it?'),
@@ -3782,11 +3790,13 @@ G.cr = (k, x, y, z = 1, c = 0) => G.at(x, y, CR[k](c), 0, z);
 }
 
 /* ===== app ===== */
+/* pictures that move only for a moment after something is changed: no Pause button there. Made by test/quiet.js */
+for (const q of '1.4 1.6 1.8 2.10 3.1 3.4 3.8 3.10 4.3 4.8 4.9 6.3 7.7 8.1 8.14 8.17 9.4 9.5 9.7 10.2 10.12 10.13 11.5 11.14 12.9 13.3 14.3 16.2 16.12 17.1 17.10 17.13'.split(' ')) { const [c, l] = q.split('.'), C = BOOK.find(b => b.id === c); if (C) (l === 'lab' ? C.lab : C.lessons[l - 1]).w.quiet = 1; }
 /* ---------- self check: plays the whole app by touch, in a phone-sized copy with its own store ----------
    work(win, o) drives a copy of the app the way a finger does and returns { log, bad }. o.wait(seconds) lets time pass; o.real is false in the stand-in used by the tests. */
 async function work(win, o) {
   const d = win.document, log = [], bad = [], n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|null|Infinity|\[object/;
-  let at = '', errs = 0; const no = (...a) => { const t = at + ': ' + a.join(' '); if (bad.includes(t)) return; bad.push(t); o.note && o.note(t, true); }, ok = (c, ...a) => { if (!c) no(...a); return c; }, say1 = t => { log.push(t); o.note && o.note(t); };
+  let at = '', here = '', errs = 0; const did = new Set(), no = (...a) => { const t = at + (here && ` [${here}]`) + ': ' + a.join(' '); if (bad.includes(t)) return; bad.push(t); o.note && o.note(t, true); }, ok = (c, ...a) => { if (!c) no(...a); return c; }, say1 = t => { log.push(t); o.note && o.note(t); };
   const X = () => win.trial(), $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
   win.onerror = m => { errs++; no('error', m); };
   const ev = (el, type, x, y) => el.dispatchEvent(o.event ? o.event(type, x, y) : type === 'click' ? new win.MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, view: win }) : new win.PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, pointerType: 'touch', isPrimary: true }));
@@ -3804,7 +3814,7 @@ async function work(win, o) {
     if (real) { const r = h.getBoundingClientRect(); ok(r.width >= 38, 'small handle', id, Math.round(r.width)); el = d.elementFromPoint(a, b); if (!ok(el && el.closest('.hd'), 'handle covered', id)) return; }
     ev(el, 'pointerdown', a, b); for (let i = 1; i <= 8; i++) { ev($('#wid .pic'), 'pointermove', a + (p - a) * i / 8, b + (q - b) * i / 8); if (real) await wait(.016); } ev($('#wid .pic'), 'pointerup', p, q);
   };
-  const go = async h => { if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
+  const go = async h => { if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 30 && real && win.location.hash !== '#' + h; i++) { n.slow = (n.slow || 0) + 1; await wait(.5); win.location.hash = h; } /* a browser ignores new addresses for some seconds when they come too fast, faster than any person taps */ for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
   const clean = what => {
     const t = $('#app').textContent; ok(!JUNK.test(t), 'junk text', what, (t.match(/.{0,30}([^A-Za-z]NaN(?![a-zO])|undefined|null|Infinity|\[object).{0,20}/) || [''])[0]); if (!real) return;
     const W = win.innerWidth; ok(d.documentElement.scrollWidth <= W, 'page wider than the screen', what, d.documentElement.scrollWidth, W);
@@ -3813,23 +3823,39 @@ async function work(win, o) {
   };
   const pic = () => ($('#wid .pic')?.innerHTML || '') + ($('#wid .out')?.innerHTML || '');
   const ctl = () => X().cur.controls(), ctlEl = (i, k) => $(k == null ? `#wid .ctl [data-i="${i}"]` : `#wid .ctl button[data-i="${i}"][data-k="${k}"]`);
-  /* works every control, spot and handle of the widget on the page, and the pause button */
+  /* works every control, spot and handle of the widget on the page in every combination of its choices, and the pause button in each of them */
   const widget = async () => {
-    n.widgets++; const seen = new Set([pic()]), step = async what => { await wait(.03); for (let i = 0, p = pic(); real && seen.size === 1 && seen.has(p) && pic() === p && i < 12; i++) await wait(.05); clean(what); seen.add(pic()); }; let k = 0;
-    const each = async deep => {
-      for (let i = 0; i < ctl().length; i++) { const c = ctl()[i]; if (!c) break;
-        if (c[0] === 'o') for (let j = 0; j < c[3].length; j++) { const b = ctlEl(i, j); if (!ctl()[i] || ctl()[i][1] !== c[1]) break; await tap(b, 'choice ' + c[3][j][1]); await step('choice ' + c[3][j][1]); ok(ctlEl(i, j)?.getAttribute('aria-pressed') === 'true', 'choice does not stay pressed', c[3][j][1]); if (deep && i === 0) await each(false); }
-        else if (c[0] === 'r') for (const v of [c[3], c[4], c[3] + Math.round((c[4] - c[3]) / 2 / c[5]) * c[5]]) { const e = ctlEl(i); if (!e || e.type !== 'range') break; if (real) ok(e.getBoundingClientRect().width > 120 && e.getBoundingClientRect().height >= 28, 'small slider', c[1]); await slide(e, v); await step('slider ' + c[1]); }
-        else { for (let z = 0; z < 2; z++) { const q = ctl()[i]; if (!q || q[0] !== 'b') break; await tap(ctlEl(i), 'button ' + q[1]); await step('button ' + q[1]); } } }
-      for (const z of X().cur.spots().map(z => z[0])) if ($(`#wid [data-t="${z}"]`)) { await tap($(`#wid [data-t="${z}"]`), 'spot ' + z); await step('spot ' + z); }
-      for (const h of X().cur.handles().map(h => h[0])) { const S = X().cur.size(); for (const [x, y] of [[.3, .35], [.75, .6]]) if ($(`#wid [data-h="${h}"]`)) { await drag(h, S[0] * x, S[1] * y); await step('handle ' + h); } }
-    };
-    await each(ctl()[0]?.[0] === 'o'); ok(seen.size > 1, 'widget does not react');
-    const rb = $('#wid .run'); if (rb && real) { // it must stand still when paused, and again out of sight
-      near($('#wid .pic')); if (rb.textContent === 'Play') await tap(rb, 'play'); let p = pic(); for (let i = 0; i < 8 && pic() === p; i++) await wait(.06); if (pic() !== p) n.moving++; await tap(rb, 'pause'); ok(rb.textContent === 'Play', 'pause button'); p = pic(); await wait(.12); ok(pic() === p, 'moves while paused'); await tap(rb, 'play'); ok(rb.textContent === 'Pause', 'play button');
-    }
-    return k;
+    n.widgets++; const seen = new Set([pic()]), step = async what => { await wait(.03); for (let i = 0; real && seen.size === 1 && seen.has(pic()) && i < 12; i++) await wait(.05); clean(what); seen.add(pic()); }, want = [], W = X().cur.w, home = at; let lost = 0;
+    const mode = () => ctl().filter(c => c[0] === 'o').map(c => c[1] + '=' + X().cur.s[c[1]]).join(), tick = c => did.add([home, mode(), c].join('|')), row = k => ctl().findIndex(c => c[0] === 'o' && c[1] === k), label = () => (rb() && !rb().hidden && rb().style.visibility !== 'hidden' && rb().textContent.trim()) || '', rb = () => $('#wid .run');
+    /* what was pressed may have changed a choice: put the choices of this round back. fresh() opens the page anew first */
+    const back = async () => { for (const [k, v] of want) { const i = row(k); if (i < 0 && !lost) { lost = 1; await fresh(); lost = 0; return; } if (i < 0 || X().cur.s[k] === v) continue; await tap(ctlEl(i, ctl()[i][3].findIndex(q => q[0] === v)), 'choice again'); await wait(.03); } }, fresh = async () => { const h = here; here = ''; await go(home); here = h; await back(); };
+    /* it must move after Play, stand still when paused, hear the buttons while it is paused, and move on */
+    const runs = async () => {
+      if (!label()) return; const see = () => { if (!real) return; const p = $('#wid .pic'); if (!p || p.hidden) return; const r = p.getBoundingClientRect(); if (r.top < 40 || r.bottom > win.innerHeight) p.scrollIntoView({ block: 'center', behavior: 'instant' }); }; see(); if (/^Play/.test(label())) await tap(rb(), 'play'); see(); let p = pic(); for (let i = 0; i < 90 && pic() === p; i++) await wait(.06); if (pic() !== p) n.moving++; else if (/^Pause/.test(label())) no('does not move after Play');
+      if (!/^Pause/.test(label())) return; await tap(rb(), 'pause'); if (!label()) return; ok(/^Play/.test(label()), 'pause button'); p = pic(); await wait(.12); ok(pic() === p, 'moves while paused');
+      for (const c of ctl().filter(c => c[0] === 'b').slice(0, 6)) { if (!/^Play/.test(label()) && label()) { await tap(rb(), 'pause'); await wait(.03); } const i = ctl().findIndex(q => q[0] === 'b' && q[1] === c[1]); if (i < 0) continue; const a = twin(X().cur.s), q = pic() + $('#wid .ctl').innerHTML + label(); await tap(ctlEl(i), 'button ' + c[1]); await wait(.03); n.heard = (n.heard || 0) + 1; if (pic() + $('#wid .ctl').innerHTML + label() === q && starts(W, a, twin(X().cur.s))) no('does nothing while paused', c[1]); }
+      await back(); if (/^Play/.test(label())) { await tap(rb(), 'play'); ok(!/^Play$/.test(label()), 'play button'); } };
+    const press = { async r(i, c) { for (const v of [c[3], c[4], c[3] + Math.round((c[4] - c[3]) / 2 / c[5]) * c[5]]) { const j = ctl().findIndex(q => q[0] === 'r' && q[1] === c[1]), e = ctlEl(j); if (j < 0 || !e || e.type !== 'range') break; if (real) ok(e.getBoundingClientRect().width > 120 && e.getBoundingClientRect().height >= 28, 'small slider', c[1]); await slide(e, v); await step('slider ' + c[1]); } },
+      async b(i, c) { for (let z = 0; z < 2; z++) { const j = ctl().findIndex(q => q[0] === 'b' && q[1] === c[1]); if (j < 0) break; await tap(ctlEl(j), 'button ' + c[1]); await step('button ' + c[1]); } } };
+    /* every slider, button, spot and handle that this combination shows, also those that appear on the way */
+    const list = () => [...ctl().filter(c => c[0] !== 'o').map(c => [c[0], c[1]]), ...X().cur.spots().map(z => ['spot', z[0]]), ...X().cur.handles().map(h => ['handle', h[0]])], name = q => q[0] === 'spot' || q[0] === 'handle' ? q[0] + ' ' + q[1] : q[1];
+    const all = async () => { here = mode(); n.modes = (n.modes || 0) + 1; tick(''); covers(); const got = new Set(), first = list(); let again = 0;
+      for (let g = 0; g < 90; g++) { await back(); let q = list().find(q => !got.has(name(q))); if (!q && again < 12 && (q = first.find(q => !got.has(name(q))))) { again++; await fresh(); if (!list().some(z => name(z) === name(q))) { got.add(name(q)); continue; } } if (!q) break;
+        got.add(name(q)); tick(name(q)); n.parts = (n.parts || 0) + 1; const S = X().cur.size();
+        if (q[0] === 'spot') { await tap($(`#wid [data-t="${q[1]}"]`), 'spot ' + q[1]); await step('spot ' + q[1]); } else if (q[0] === 'handle') { for (const [x, y] of [[.3, .35], [.75, .6]]) if ($(`#wid [data-h="${q[1]}"]`)) { await drag(q[1], S[0] * x, S[1] * y); await step('handle ' + q[1]); } }
+        else { const i = ctl().findIndex(c => c[0] === q[0] && c[1] === q[1]); await press[q[0]](i, ctl()[i]); } }
+      await back(); await runs(); here = ''; };
+    /* every choice of every row, each with every choice of the other rows */
+    const each = async () => { const c = ctl().find(c => c[0] === 'o' && !want.some(q => q[0] === c[1])); if (!c) return all();
+      for (const [v, t] of c[3]) { await back(); const i = row(c[1]); if (!ok(i >= 0, 'row of choices gone', c[1])) break; const j = ctl()[i][3].findIndex(q => q[0] === v); if (j < 0) continue; await tap(ctlEl(i, j), 'choice ' + t); await step('choice ' + t); ok(ctlEl(row(c[1]), j)?.getAttribute('aria-pressed') === 'true', 'choice does not stay pressed', t); want.push([c[1], v]); await each(); want.pop(); } };
+    await each(); ok(seen.size > 1, 'widget does not react'); if (!label()) n.still = (n.still || 0) + 1;
   };
+  /* names in the picture must not lie under a point to drag when the picture opens */
+  const covers = () => { if (!real) return; const K = $$('#wid .pic .kn:not(.ring):not(.bare)').map(e => e.getBoundingClientRect()); for (const e of $$('#wid .pic svg text')) { const q = e.getBoundingClientRect(); for (const k of K) { const a = Math.min(q.right, k.right) - Math.max(q.left, k.left), b = Math.min(q.bottom, k.bottom) - Math.max(q.top, k.top); if (a > 0 && b > 0 && a * b > .4 * q.width * q.height) no('name under a drag point', e.textContent); } } };
+  /* finds every combination of choices by itself, straight from the widgets, and wants every control, spot and handle of each to have been worked */
+  const missed = (h, W) => { const C = s => (typeof W.c === 'function' ? W.c(s) : W.c) || [], q = [twin(typeof W.s === 'function' ? W.s() : W.s)], met = new Set(); while (q.length) { const s = q.pop(), L = C(s), m = L.filter(k => k[0] === 'o').map(k => k[1] + '=' + s[k[1]]).join(); if (met.has(m)) continue; met.add(m); n.allModes = (n.allModes || 0) + 1; W.tick && W.tick(s, 0); const r = W.d(s) || {};
+      for (const k of ['', ...L.filter(k => k[0] !== 'o').map(k => k[1]), ...(r.ts || []).map(z => 'spot ' + z[0]), ...(r.hs || []).map(z => 'handle ' + z[0])]) { n.allParts = (n.allParts || 0) + 1; if (!did.has([h, m, k].join('|'))) { at = h; here = m; no('never tried:', k || 'the combination itself'); here = ''; } }
+      for (const k of L) if (k[0] === 'o') for (const v of k[3]) { const u = twin(s); u[k[1]] = v[0]; W.fix && W.fix(u, k[1]); q.push(u); } } };
   const answer = async (q, right, box = '#ask') => { // through the page, whatever kind of question it is
     const root = $(box), norm = s => { const e = d.createElement('div'); e.innerHTML = T(s); return e.textContent; }; n.answers++; ok(!q.v || root.querySelector('.fig svg'), 'picture missing');
     if (q.kind === 'tap') return tap(root.querySelector(`[data-t="${right ? q.r : q.spots.find(p => p[0] !== q.r)[0]}"]`), 'spot in picture');
@@ -3839,13 +3865,13 @@ async function work(win, o) {
   const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
   const PART = {
     async lessons() { for (const c of book) for (let i = 0; i < c.lessons.length; i++) {
-      const l = c.lessons[i], was = bad.length; await go(`ch${c.id}-study-${i + 1}`); clean('at start'); await widget(); ok($('#wid .pic svg') || $('#wid .out')?.textContent, 'widget is empty');
+      const l = c.lessons[i], was = bad.length; await go(`ch${c.id}-study-${i + 1}`); clean('at start'); await widget(); missed(at, l.w); ok($('#wid .pic svg') || $('#wid .out')?.textContent, 'widget is empty');
       await tap($('#nx'), 'next step'); if ($('#al') && !$('#al').hidden) await tap($('#al'), 'all steps'); ok($$('#exs li').length === l.ex.s.length, 'worked example steps');
       for (let k = 0; k < l.chk.length; k++) { await answer(l.chk[k], false, '#chk'); await wait(.02); ok(/Not this time/.test($('#chk .fb').textContent), 'wrong answer not marked'); await tap($('#chk .fb button'), 'try again'); await answer(l.chk[k], true, '#chk'); await wait(.02); ok(/Correct/.test($('#chk .fb').textContent), 'right answer not marked'); if (k + 1 < l.chk.length) await tap($('#chk .fb button'), 'next question'); }
       ok(X().P.lessons[c.id + '-' + i], 'lesson not completed'); clean('at end'); n.lessons++; say1(`Lesson ${c.id}.${i + 1} ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
     async labs() { for (const c of book) {
-      let was = bad.length; await go(`ch${c.id}-lab`); await widget(); say1(`Lab ${c.id}, all controls ${bad.length > was ? 'PROBLEM' : 'fine'}`);
-      for (let m = 0; m < 3; m++) { was = bad.length; const id = c.id + '-' + m; delete X().P.missions[id]; await go(`ch${c.id}-lab`); at = `lab ${c.id} mission ${m + 1}`; ok(!X().P.missions[id], 'done at the start');
+      let was = bad.length; await go(`ch${c.id}-lab`); await widget(); missed(at, c.lab.w); say1(`Lab ${c.id}, all controls ${bad.length > was ? 'PROBLEM' : 'fine'}`);
+      for (let m = 0; m < 3; m++) { was = bad.length; const id = c.id + '-' + m; await go('vault'); delete X().P.missions[id]; await go(`ch${c.id}-lab`); at = `lab ${c.id} mission ${m + 1}`; ok(!X().P.missions[id], 'done at the start');
         for (const a of c.lab.mis[m][2]) { const L = ctl(), i = L.findIndex(q => a[0] === 'b' ? q[0] === 'b' && q[1] === a[1] : q[0] === a[0] && q[1] === a[1]); if (a[0] === 'w') { for (let t = 0; t < a[1] && !(real && X().P.missions[id]); t += .2) await wait(.2); continue; } if (a[0] === 'u') { for (let t = 0; t < 200 && !X().cur.w.d(X().cur.s).o.includes(a[1]); t++) await wait(.05); continue; } if (a[0] === 'h') { await drag(a[1], a[2], a[3]); await wait(.05); continue; } if (a[0] === 't') { await tap($(`#wid [data-t="${a[1]}"]`), 'spot'); continue; } if (!ok(i >= 0, 'control missing', a[1])) break; if (a[0] === 'r') await slide(ctlEl(i), a[2]); if (a[0] === 'o') await tap(ctlEl(i, L[i][3].findIndex(q => q[0] === a[2])), 'choice'); if (a[0] === 'b') await tap(ctlEl(i), a[1]); await wait(.03); clean('mission'); }
         for (let t = 0; t < 30 && real && !X().P.missions[id]; t++) await wait(.1); ok(X().P.missions[id], 'not reached') && n.missions++; say1(`Lab ${c.id}, mission ${m + 1} ${bad.length > was ? 'PROBLEM' : 'done'}`); }
       ok($('#end a'), 'no way on to the game'); } },
@@ -3862,7 +3888,7 @@ async function work(win, o) {
     async saving() { if (!o.reload) return; const was = JSON.stringify(X().P); win = await o.reload(); const now = JSON.stringify(win.trial().P); at = 'saving'; ok(was === now && (was.length > 200 || !n.lessons && !n.missions && !n.games), 'progress lost on reload'); say1(`Reload: ${was === now ? 'progress kept' : 'PROBLEM'}`); }
   };
   for (const p of parts) { try { await PART[p](); } catch (e) { no('stopped', e.stack || e); } }
-  return { log, bad, n };
+  return { log, bad, n, did };
 }
 function selfCheck() {
   app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Chapter"><span>Chapter</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
