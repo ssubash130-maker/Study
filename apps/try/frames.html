@@ -1,4 +1,13 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Trial</title><style>body{margin:4px;background:#888}iframe{border:0;margin:2px;background:#fff}</style></head><body><script>
-const q=new URLSearchParams(location.search),h=+q.get('h')||900,add=(w,s,t)=>{const f=document.createElement('iframe');f.title=t;f.width=w;f.height=h;f.style.colorScheme=s;f.src='./?t='+t;document.body.append(f)};
-if(q.get('w'))for(let i=1;i<=10;i++)add(+q.get('w'),'light','tab'+i);else for(const s of['light','dark'])for(const w of[375,320])add(w,s,s+w);
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Trial</title><style>body{margin:4px;background:#888}iframe{border:0;margin:2px;background:#fff}pre{background:#fff;margin:2px;padding:6px;font-size:13px;white-space:pre-wrap}</style></head><body><pre id="o">running</pre><script>
+const q=new URLSearchParams(location.search),h=+q.get('h')||560,o=document.getElementById('o'),W=ms=>new Promise(r=>setTimeout(r,ms)),fr=[];
+const add=(w,s,t)=>{const f=document.createElement('iframe');f.title=t;f.width=w;f.height=h;f.style.colorScheme=s;f.src='./?t='+t;document.body.append(f);fr.push(f);return f};
+if(q.get('w')){o.remove();for(let i=1;i<=10;i++)add(+q.get('w'),'light','tab'+i)}else{for(const s of['light','dark'])for(const w of[375,320])add(w,s,s+w);
+onload=async()=>{await W(700);const L=[];if(q.has('reduce'))for(const f of fr)for(const s of f.contentDocument.querySelectorAll('style'))s.textContent=s.textContent.replace('reduced-motion:no-preference','reduced-motion:reduce');
+for(const f of fr){const d=f.contentDocument,w=f.contentWindow,b=d.querySelector('.bug'),p=b.firstElementChild,x=()=>p.getBoundingClientRect().x,fire=(t,e)=>e.dispatchEvent(new w.PointerEvent(t,{bubbles:true}));
+await d.fonts.ready;const r=[],y=[];for(let i=0;i<4;i++){y.push(x());await W(500)}const W1=p.getBoundingClientRect().width;let v=(y[1]-y[0]+(y[1]<y[0]?W1:0))/.5;
+r.push(q.has('reduce')?'moves '+(y[0]!==y[3])+' copies shown '+[...b.children].filter(e=>e.offsetWidth).length:'px each second '+v.toFixed(0)+' line '+W1.toFixed(0));
+fire('pointerdown',b.children[2].querySelector('a'));await W(60);let a=x();await W(700);const still=a===x();fire('pointerup',b);await W(1200);const s2=a===x();await W(1300);const again=a!==x();r.push('touch holds '+still+', 1.2 s after '+s2+', runs again '+again);
+r.push('page width '+d.documentElement.scrollWidth+' of '+d.documentElement.clientWidth);r.push('height '+b.offsetHeight);let gap=0;for(let i=0;i<10;i++){const R=[...b.children].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());gap=Math.max(gap,R[0].left,f.clientWidth-R[R.length-1].right);await W(60)}r.push('uncovered '+gap.toFixed(0));
+r.push('for readers '+[...b.querySelectorAll('p:not([aria-hidden])')].length+', tab stops '+[...b.querySelectorAll('a')].filter(e=>e.tabIndex>=0).length+', mail '+new Set([...b.querySelectorAll('a')].map(e=>e.href)).size+' kind, tap height '+p.querySelector('a').getClientRects()[0].height.toFixed(0));
+L.push(f.title+': '+r.join('; '))}o.textContent=L.join('\n')}}
 </script></body></html>
