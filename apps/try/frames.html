@@ -1,0 +1,4 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Trial</title><style>body{margin:4px;background:#888}iframe{border:0;margin:2px;background:#fff}</style></head><body><script>
+const q=new URLSearchParams(location.search),h=+q.get('h')||900,add=(w,s,t)=>{const f=document.createElement('iframe');f.title=t;f.width=w;f.height=h;f.style.colorScheme=s;f.src='./?t='+t;document.body.append(f)};
+if(q.get('w'))for(let i=1;i<=10;i++)add(+q.get('w'),'light','tab'+i);else for(const s of['light','dark'])for(const w of[375,320])add(w,s,s+w);
+</script></body></html>
