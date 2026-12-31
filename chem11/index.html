@@ -58,7 +58,7 @@ b.v{font-family:"Times New Roman",Cambria,Georgia,serif;font-size:1.08em}.run{ju
 .hero .go{margin:18px 0 22px}.hero svg{width:calc(100% + 32px);max-width:none;margin-inline:-16px}
 .stats{background:var(--on);color:#fff}
 .stats .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding-block:18px}
-.stats b{display:block;font:800 26px/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
+.stats b{display:block;font:800 clamp(18px,6.2vw,26px)/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
 .sec{padding-block:30px}.sec>h2+p{color:var(--soft);margin:6px 0 18px;max-width:60ch}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--panel);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:space-between}
@@ -84,7 +84,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .head{background:var(--hero);color:var(--on)}.head .wrap{display:flex;gap:14px;align-items:center;padding-block:16px}
 .head svg{width:60px;height:60px;flex:none}.head .wrap>div{flex:1}.head h1{font-size:clamp(22px,6.7vw,38px)}.head p{font-size:15px}
 .tabs{background:var(--hero);color:var(--on)}.tabs .wrap{display:flex;gap:4px}
-.tabs a{flex:1;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
+.tabs a{flex:1 1 auto;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
 .tabs a[aria-current]{background:var(--bg);color:var(--ink)}
 .study{display:grid;gap:22px;padding-block:18px 40px}
 .steps{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px;margin:-3px}
@@ -157,6 +157,11 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .nm{font:700 21px/1.3 var(--round);text-align:center;margin:2px 0;overflow-wrap:break-word}
+.exam{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-block:18px 40px;max-width:820px}.kinds{display:flex;gap:6px;padding:4px;border-radius:15px;background:var(--panel)}.kinds a{flex:1;display:grid;place-items:center;min-height:46px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:750}.kinds a[aria-current]{background:var(--blue);color:var(--bg)}
+.nums{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px}.nums a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:46px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:750}.nums a[aria-current]{border-color:var(--ink)}.nums .ok{background:var(--green2);border-color:var(--green)}.nums .no{background:var(--red2);border-color:var(--red)}.nums .ok[aria-current],.nums .no[aria-current]{border-color:var(--ink)}.nums svg{width:16px;height:16px;fill:none;stroke:var(--green);stroke-width:3.5}
+.ques{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.ques h2{font-size:23px}.ques header p,.exam .note{color:var(--soft);font-size:15px}.ques .q>p{font-weight:500}.ques .sol{gap:12px}.ques .sol .fig svg{background:var(--bg)}.ques .sol h4{margin:0;font:800 17px/1.2 var(--round)}.ques .sol .tip{background:var(--sun2);border-radius:12px;padding:10px 14px}.ques .fb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.typed{display:grid;gap:8px}.typed label{font-weight:600;font-size:15px}.typed .row{flex-wrap:nowrap}.typed .btn{flex:none}.typed input{flex:1;width:120px;max-width:220px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 16px;font-size:18px}.typed .say:empty{display:none}
+.exb{grid-column:1/-1}.exb small{color:var(--soft);font-weight:650}
 </style>
 </head>
 <body>
@@ -575,7 +580,7 @@ function layout(g) {
   const R = g.a.map((_, i) => ringOf(i));
   const put = (i, x, y, dir, s) => { // dir: direction in which we arrived
     if (seen.has(i)) return; 
-    if (R[i]) { const r = R[i], m = r.length, rad0 = .5 / Math.sin(Math.PI / m), cx = x + rad0 * Math.cos(dir), cy = y + rad0 * Math.sin(dir), a0 = dir + Math.PI; r.forEach((j, k) => { const t = a0 + 2 * Math.PI * k / m; p[j] = [cx + rad0 * Math.cos(t), cy + rad0 * Math.sin(t)]; seen.add(j); }); r.forEach((j, k) => { const t = a0 + 2 * Math.PI * k / m; const out = nb(j).map(q => q[0]).filter(q => !seen.has(q)); out.forEach((q, u) => { const d = t + (out.length > 1 ? (u ? .6 : -.6) : 0); put(q, p[j][0] + Math.cos(d), p[j][1] + Math.sin(d), d, 1); }); }); return; }
+    if (R[i]) { const r = R[i], m = r.length, rad0 = .5 / Math.sin(Math.PI / m), cx = x + rad0 * Math.cos(dir), cy = y + rad0 * Math.sin(dir), a0 = dir + Math.PI; r.forEach((j, k) => { const t = a0 + 2 * Math.PI * k / m; p[j] = [cx + rad0 * Math.cos(t), cy + rad0 * Math.sin(t)]; seen.add(j); }); r.forEach((j, k) => { const t = a0 + 2 * Math.PI * k / m; const out = nb(j).map(q => q[0]).filter(q => !seen.has(q)); out.forEach((q, u) => { const d = t + (out.length > 1 ? (u ? .6 : -.6) : nb(j).length > 3 ? 1.1 : 0); put(q, p[j][0] + Math.cos(d), p[j][1] + Math.sin(d), d, 1); }); }); return; }
     p[i] = [x, y]; seen.add(i); const all = nb(i), out = all.map(q => q[0]).filter(q => !seen.has(q)); const line = all.some(q => q[1] === 3) || all.filter(q => q[1] === 2).length > 1;
     /* the longest branch goes on along the zigzag */
     const len = (k, from) => { let b = 0; for (const [j] of nb(k)) if (j !== from && !seen.has(j)) b = Math.max(b, R[j] ? 3 : 1 + len(j, k)); return b; }; out.sort((u, v) => len(v, i) - len(u, i));
@@ -594,7 +599,7 @@ function drawMol(code, o = {}) {
   const xs = p.map(q => q[0]), ys = p.map(q => q[1]), wx = Math.max(...xs) - Math.min(...xs), wy = Math.max(...ys) - Math.min(...ys), pad = full ? 30 : 26, k = Math.min(o.k || (full ? 46 : 38), (w - 2 * pad) / (wx || 1), (h - 2 * (o.pad ?? 20)) / (wy || 1)), mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2;
   const Q = p.map(q => [bx + w / 2 + (q[0] - mx) * k, by + h / 2 + (q[1] - my) * k]); let v = '';
   const lab = g.a.map((x, i) => { const bare = x.el === 'C' && !full && !x.q && !x.rad && g.a.length > 2 && !(x.lab); if (bare) return ''; const left = adj(g, i).length === 1 && Q[adj(g, i)[0][0]][0] > Q[i][0] + 4, H = x.h ? 'H' + (x.h > 1 ? x.h : '') : '', q = x.q ? '^' + (Math.abs(x.q) > 1 ? Math.abs(x.q) : '') + (x.q > 0 ? '+' : '-') : x.rad ? '^{•}' : ''; return (left && H && !q ? H + x.el : x.el + H) + q; });
-  const rAt = (i, u) => { const t = lab[i]; if (!t) return 0; if (adj(g, i).length < 2 || t.length < 2) return 9; const hw = /^[A-Z]H\d$/.test(t) ? 16 : /^[A-Z]H$/.test(t) ? 13 : 9; return Math.max(9, Math.min(hw / Math.max(.01, Math.abs(u[0])), 11 / Math.max(.01, Math.abs(u[1])))); }; // a bond stops before the letters and the small number
+  const rAt = (i, u) => { const t = lab[i]; if (!t) return 0; if (adj(g, i).length < 2 || t.length < 2) return 9; const hw = /^[A-Z]H\^/.test(t) ? 19 : /^[A-Z]\^/.test(t) ? 12 : /^[A-Z]H\d$/.test(t) ? 16 : /^[A-Z]H$/.test(t) ? 13 : 9; return Math.max(9, Math.min(hw / Math.max(.01, Math.abs(u[0])), 11 / Math.max(.01, Math.abs(u[1])))); }; // a bond stops before the letters and the small number
   g.b.forEach(([i, j, n]) => { const a = Q[i], b = Q[j], u = un(a, b), L = dist(a, b), A = [a[0] + u[0] * rAt(i, u), a[1] + u[1] * rAt(i, u)], B = [b[0] - u[0] * rAt(j, u), b[1] - u[1] * rAt(j, u)], m = [-u[1], u[0]]; if (L < 1) return; const hot = o.hotb && o.hotb.some(z => z[0] === i && z[1] === j || z[1] === i && z[0] === j) ? 'red' : 'ink', l = (f, c = 0) => G.ln(A[0] + m[0] * f + u[0] * c, A[1] + m[1] * f + u[1] * c, B[0] + m[0] * f - u[0] * c, B[1] + m[1] * f - u[1] * c, hot, 2.4);
     if (n === 1) v += l(0); else if (n === 3) v += l(0) + l(5) + l(-5); else { const nbx = [...adj(g, i), ...adj(g, j)].map(z => z[0]).filter(z => z !== i && z !== j); const side = Math.sign(sum(nbx.map(z => (Q[z][0] - a[0]) * m[0] + (Q[z][1] - a[1]) * m[1]))) ; v += nbx.length && Math.abs(side) && !lab[i] && !lab[j] ? l(0) + l(side * 5.5, 5) : l(3) + l(-3); } });
   g.a.forEach((x, i) => { if (!lab[i]) { if (o.hot && o.hot.includes(i)) v += G.dot(...Q[i], 'red', 5); return; } const left = /^H\d?[A-Z]/.test(lab[i]), single = adj(g, i).length <= 1, c = o.hot && o.hot.includes(i) ? 'red' : x.el === 'O' ? 'red' : x.el === 'N' ? 'blue' : /^(Cl|F)$/.test(x.el) ? 'green' : 'ink'; const more = lab[i].length > x.el.length; const ax = more && single ? (left ? Q[i][0] + 6 : Q[i][0] - 6) : Q[i][0]; v += G.cf(ax, Q[i][1] + 5, lab[i], c, 15, more && single ? (left ? 'end' : 'start') : 'middle'); });
@@ -2713,12 +2718,564 @@ const sorter = (bins, items, o = {}) => ({
   });
 }
 
+/* ===== ex00.js ===== */
+/* shared pieces for the JEE and NEET questions in ex*.js */
+const EX = {
+  S: (b, l, h = 180) => G.svg(b, 360, h, l),
+  t: (x, y, s, c = 'ink', a = 'middle', z = 14) => G.tx(x, y, s, c, z, a),
+  D: 'stroke-dasharray="6 5"',
+  /* the four options of a question with two statements: st(k) gives them with the right one at place k */
+  ST: ['Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false', 'Statement I is false but Statement II is true'],
+  AR: ['Both A and R are correct, and R explains A', 'Both A and R are correct, but R does not explain A', 'A is correct but R is not', 'A is not correct but R is'],
+  /* a structure in one part of a picture, with a line of text under it */
+  mol: (code, x, y, w, h, o = {}) => drawMol(code, { x, y, w, h, ...o }),
+  /* a Newman picture: front bonds and back bonds as [angle from the top, label] */
+  newman: (cx, cy, r, front, back) => back.map(([a, s]) => { const u = [Math.sin(a * Math.PI / 180), -Math.cos(a * Math.PI / 180)]; return G.ln(cx + u[0] * r, cy + u[1] * r, cx + u[0] * r * 1.45, cy + u[1] * r * 1.45, 'soft', 3) + G.cf(cx + u[0] * r * 1.8, cy + u[1] * r * 1.8 + 5, s, 'soft', 15); }).join('') + G.ci(cx, cy, r, 'bg', 'ink', 2.5) + front.map(([a, s]) => { const u = [Math.sin(a * Math.PI / 180), -Math.cos(a * Math.PI / 180)]; return G.ln(cx, cy, cx + u[0] * r * 1.45, cy + u[1] * r * 1.45, 'red', 3) + G.cf(cx + u[0] * r * 1.8, cy + u[1] * r * 1.8 + 5, s, 'red', 15); }).join('')
+};
+
+/* ===== ex01.js ===== */
+/* JEE and NEET questions for unit 1.
+   id: exam, paper, question; ex the exam; y the year; d where the question stands in the paper; les the lesson it belongs to, counted from 0;
+   q the question (a list gives several paragraphs); o four options in the order of the paper and a the place of the right one, counted from 0;
+   or n, tol and ans for a number to type; s the steps; v a picture with the question, sv one with the answer; tip follows the word "Remember:" */
+BOOK.find(c => c.id === '1').exam = [
+  { id: 'jm26-0402s1-q51', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 51', les: 17,
+    q: 'Steam is passed over an excess of hot iron and {Fe3O4} forms. How much iron is turned into {Fe3O4} by 18 g of steam? Molar masses: H 1, O 16, Fe 56 g mol⁻¹.',
+    o: ['2.1 g', '4.2 g', '21 g', '42 g'], a: 3,
+    s: ['Balanced equation: {3Fe + 4H2O -> Fe3O4 + 4H2}.', '18 g of steam is $[18|18] = 1$ mol.', '4 mol of steam use 3 mol of iron, so 1 mol uses $[3|4]$ mol.', 'Mass of iron: $0.75 × 56 = 42$ g.'],
+    tip: 'Balance the equation first. The ratio 3 : 4 decides the answer.' },
+  { id: 'jm26-0402s2-q51', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 51', les: 17,
+    q: 'In a hydrocarbon the masses of carbon and hydrogen are in the ratio 12 : 1. Each molecule has two carbon atoms. What mass of {CO2} forms when 3.38 g of it burns completely?',
+    o: ['5.68 g', '11.44 g', '22.74 g', '17.05 g'], a: 1,
+    s: ['The mass ratio 12 : 1 means one H atom for each C atom. With two carbon atoms the molecule is {C2H2}, of molar mass 26 g mol⁻¹.', 'Amount burnt: $[3.38|26] = 0.13$ mol.', 'Each molecule gives two {CO2}: $0.26$ mol.', 'Mass of {CO2}: $0.26 × 44 = 11.44$ g.'],
+    tip: 'All the carbon of the fuel ends up in the carbon dioxide. Count carbon atoms and the rest follows.' },
+  { id: 'jm26-0405s1-q51', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 51', les: 17,
+    q: '2.76 g of silver carbonate, {Ag2CO3}, is heated strongly. What is the mass of the residue? Molar masses: C 12, O 16, Ag 108 g mol⁻¹.',
+    o: ['1.08 g', '2.16 g', '3.24 g', '4.32 g'], a: 1,
+    s: ['On strong heating silver oxide breaks up too, so silver metal is left: {2Ag2CO3 -> 4Ag + 2CO2 + O2}.', 'Molar mass of {Ag2CO3}: $216 + 12 + 48 = 276$ g mol⁻¹, so 2.76 g is 0.01 mol.', 'Each formula unit leaves two silver atoms: 0.02 mol.', 'Residue: $0.02 × 108 = 2.16$ g.'],
+    tip: 'Most carbonates leave an oxide. Silver carbonate leaves the metal, because {Ag2O} also decomposes on heating.' },
+  { id: 'jm26-0405s2-q51', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 51', les: 18,
+    q: '50 mL of sulphuric acid of 50% purity and density 1.3 g mL⁻¹ acts on 20 g of zinc. What volume of hydrogen forms at STP? Molar masses: H 1, O 16, S 32, Zn 65 g mol⁻¹.',
+    o: ['5.824 L', '7.428 L', '6.892 L', '8.375 L'], a: 2,
+    s: ['{Zn + H2SO4 -> ZnSO4 + H2}: one mole of each reacts.', 'Acid: $50 × 1.3 = 65$ g of solution, half of it acid: 32.5 g, which is $[32.5|98] = 0.332$ mol.', 'Zinc: $[20|65] = 0.308$ mol. This is less, so zinc is the limiting reagent.', 'Hydrogen: $0.3077 × 22.4 = 6.892$ L.'],
+    tip: 'When two amounts are given, find the moles of both before anything else. The smaller share decides.' },
+  { id: 'jm26-0406s2-q51', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 51', les: 15,
+    q: ['Which of these contain the same number of atoms?', 'A. 2 g of {O2} gas', 'B. 4 g of {SO2} gas', 'C. 1400 mL of {O2} at STP', 'D. 0.05 L of He at STP', 'E. 0.0625 mol of {H2} gas'],
+    o: ['A and B only', 'B and C only', 'C and D only', 'A, C and E only'], a: 3,
+    s: ['A: $[2|32] = 0.0625$ mol of molecules, two atoms each: 0.125 mol of atoms.', 'B: $[4|64] = 0.0625$ mol, three atoms each: 0.1875 mol.', 'C: $[1.4|22.4] = 0.0625$ mol, two atoms each: 0.125 mol.', 'D: $[0.05|22.4] = 0.0022$ mol, single atoms: 0.0022 mol.', 'E: 0.0625 mol, two atoms each: 0.125 mol.', 'A, C and E are the same.'],
+    tip: 'Find moles of molecules first, then multiply by the atoms in one molecule.' },
+  { id: 'ne26-c50-q63', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 63', les: 17,
+    q: 'How much carbon dioxide forms when 116 g of n-butane burns completely? Atomic masses: H 1, C 12, O 16 u.',
+    o: ['352 g', '322 g', '176 g', '362 g'], a: 0,
+    s: ['n-Butane is {C4H10}, with a molar mass of $48 + 10 = 58$ g mol⁻¹. So 116 g is 2 mol.', '{2C4H10 + 13O2 -> 8CO2 + 10H2O}: each mole of butane gives 4 mol of {CO2}.', '2 mol give 8 mol of {CO2}.', 'Mass: $8 × 44 = 352$ g.'],
+    tip: 'You need no balanced equation here. Four carbon atoms in the fuel must give four {CO2} molecules.' },
+  { id: 'ne26-c50-q51', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 51', les: 7,
+    q: 'The numbers 17.0145 and 21.0235 are rounded to three figures after the decimal point. What do you get?',
+    o: ['17.014 and 21.023', '17.015 and 21.023', '17.014 and 21.024', '17.015 and 21.024'], a: 2,
+    s: ['The digit to be dropped is exactly 5 in both numbers.', 'Rule: if the digit before the 5 is even, leave it. If it is odd, raise it by one.', '17.0145: the 4 is even, so 17.014.', '21.0235: the 3 is odd, so 21.024.'],
+    tip: 'With a lone 5 at the end, always round so that the last digit you keep is even.' },
+  { id: 'ne24-q1-q85', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 85', les: 18,
+    q: '1 g of sodium hydroxide is treated with 25 mL of 0.75 M HCl. What mass of sodium hydroxide is left over?',
+    o: ['750 mg', '250 mg', 'Zero', '200 mg'], a: 1,
+    s: ['HCl: $0.025 × 0.75 = 0.01875$ mol.', '{NaOH + HCl -> NaCl + H2O}: it uses the same number of moles of NaOH.', 'Mass used: $0.01875 × 40 = 0.75$ g.', 'Left over: $1 - 0.75 = 0.25$ g = 250 mg.'],
+    tip: 'Read the end of the question again. 750 mg is what reacts, not what is left.' },
+  { id: 'ne24-q1-q100', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 100', les: 16,
+    q: 'A compound X contains 32% of A, 20% of B and the rest is C. What is its empirical formula? Atomic masses: A 64, B 40, C 32 u.',
+    o: ['{A2BC2}', '{ABC3}', '{AB2C2}', '{ABC4}'], a: 1,
+    s: ['C makes up $100 - 32 - 20 = 48$%.', 'Divide each share by the atomic mass: A $[32|64] = 0.5$, B $[20|40] = 0.5$, C $[48|32] = 1.5$.', 'Divide by the smallest, 0.5: 1 : 1 : 3.', 'Empirical formula: {ABC3}.'],
+    tip: 'Percent, divide by atomic mass, divide by the smallest. The three steps never change.' },
+  { id: 'ne22-r2-q67', ex: 'NEET', y: 2022, d: 'Booklet R2, question 67', les: 17,
+    q: 'What mass of 95% pure {CaCO3} is needed to neutralise 50 mL of 0.5 M HCl? The reaction is {CaCO3 + 2HCl -> CaCl2 + CO2 + H2O}.',
+    o: ['9.50 g', '1.25 g', '1.32 g', '3.65 g'], a: 2,
+    s: ['HCl: $0.050 × 0.5 = 0.025$ mol.', 'Two moles of HCl need one of {CaCO3}: 0.0125 mol.', 'Pure {CaCO3}: $0.0125 × 100 = 1.25$ g.', 'Only 95% of the sample is {CaCO3}, so take more: $[1.25|0.95] = 1.32$ g.'],
+    tip: 'An impure sample must weigh more than the pure amount, so divide by the purity.' }
+];
+
+/* ===== ex02.js ===== */
+/* JEE and NEET questions for unit 2: see ex01.js for the format */
+{
+  const { S, t, D } = EX;
+  /* four sketches of the radial wave function: f(x) for x from 0 to 1, drawn between -1 and 1 */
+  const plot = (ox, oy, n, f) => { const P = []; for (let i = 0; i <= 60; i++) { const x = i / 60; P.push([ox + x * 128, oy - Math.max(-1, Math.min(1, f(x))) * 46]); } return G.ln(ox, oy - 54, ox, oy + 30, 'ink', 2) + G.ln(ox, oy, ox + 134, oy, 'soft', 1.5, D) + G.pl(P, 'blue', 2.5) + t(ox - 12, oy - 34, 'ψ', 'ink') + t(ox - 12, oy + 5, '0', 'soft') + t(ox + 128, oy + 22, 'r', 'ink') + t(ox + 80, oy - 34, n, 'red', 'middle', 17); };
+  const e = Math.exp, four = m => S(
+    plot(34, 66, 'A', x => e(-6 * x)) + plot(212, 66, 'B', x => (1 - 7 * x) * e(-7 * x) * (x > .143 ? 3 : 1)) + plot(34, 190, 'C', x => (1 - 10 * x) * (1 - 2.6 * x) * e(-5.5 * x) * (x > .385 ? 3.4 : x > .1 ? 2.6 : 1)) + plot(212, 190, 'D', x => x * (1 - 2.8 * x) * 9 * e(-5 * x) * (x > .357 ? 2 : 1))
+    + (m ? G.ci(34 + 12.8, 190, 6, 'none', 'red', 2) + G.ci(34 + 49.2, 190, 6, 'none', 'red', 2) : ''), m ? 'Curve C crosses zero twice' : 'Four curves of the wave function against the distance from the nucleus. A never crosses zero. B crosses once. C crosses twice. D starts at zero and crosses once', 228);
+  BOOK.find(c => c.id === '2').exam = [
+    { id: 'jm26-0402s2-q71', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 71', les: 10,
+      q: 'Light falls on sodium and the fastest electrons come out with a kinetic energy of $2.8 × 10^{-20}$ J. The work function of sodium is 2.3 eV. The wavelength of the light is $x × 10^{2}$ nm. What is $x$? Take $h = 6.6 × 10^{-34}$ J s, $c = 3 × 10^{8}$ m s⁻¹ and 1 eV = $1.6 × 10^{-19}$ J.',
+      n: 5, tol: .05, ans: '5',
+      s: ['Work function: $2.3 × 1.6 × 10^{-19} = 3.68 × 10^{-19}$ J.', 'Energy of a photon: $3.68 × 10^{-19} + 0.28 × 10^{-19} = 3.96 × 10^{-19}$ J.', 'Wavelength: $λ = [hc|E] = [6.6 × 10^{-34} × 3 × 10^{8}|3.96 × 10^{-19}] = 5 × 10^{-7}$ m.', 'This is 500 nm = $5 × 10^{2}$ nm, so $x = 5$.'],
+      tip: 'Turn everything into joules before you add. Here the kinetic energy is less than a tenth of the work function.' },
+    { id: 'jm26-0404s1-q52', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 52', les: 11,
+      q: 'What is the ratio of the wave numbers of the first line of the Balmer series and the first line of the Brackett series of hydrogen?',
+      o: ['5 : 1', '5 : 0.81', '5 : 1.75', '5 : 27'], a: 1,
+      s: ['Wave number: $R([1|n_1^2] - [1|n_2^2])$.', 'First Balmer line, 3 to 2: $R([1|4] - [1|9]) = [5R|36]$.', 'First Brackett line, 5 to 4: $R([1|16] - [1|25]) = [9R|400]$.', 'Ratio: $[5|36] : [9|400]$. Multiply both by 36: $5 : [324|400] = 5 : 0.81$.'],
+      tip: 'The series are Lyman 1, Balmer 2, Paschen 3, Brackett 4, Pfund 5. The first line starts one level higher.' },
+    { id: 'jm26-0404s2-q52', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 52', les: 13,
+      q: ['In which of these are the radii of the Bohr orbits identical?', 'A. H, $n = 1$', 'B. {He+}, $n = 1$', 'C. {He+}, $n = 2$', 'D. {Li^2+}, $n = 1$', 'E. {Be^3+}, $n = 2$'],
+      o: ['A and C only', 'A and E only', 'B and E only', 'C and D only'], a: 1,
+      s: ['Radius: $r = 52.9 × [n^2|Z]$ pm, so compare $[n^2|Z]$.', 'A: $[1|1] = 1$. B: $[1|2]$. C: $[4|2] = 2$. D: $[1|3]$. E: $[4|4] = 1$.', 'A and E are equal.'],
+      tip: 'For one-electron species the radius goes with $n^2 / Z$ and the energy with $Z^2 / n^2$.' },
+    { id: 'jm26-0405s1-q52', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 52', les: 19,
+      q: ['Put electrons with these quantum numbers in order of increasing energy, for an atom with many electrons.', 'A. $n = 3$, $l = 2$, $m = 1$', 'B. $n = 4$, $l = 0$', 'C. $n = 6$, $l = 1$', 'D. $n = 5$, $l = 1$', 'E. $n = 2$, $l = 1$'],
+      o: ['C < D < B < A < E', 'B < A < E < C < D', 'E < C < D < B < A', 'E < B < A < D < C'], a: 3,
+      s: ['Add $n + l$. A: 3d, 5. B: 4s, 4. C: 6p, 7. D: 5p, 6. E: 2p, 3.', 'A lower sum means a lower energy: E (3), B (4), A (5), D (6), C (7).', 'E < B < A < D < C.'],
+      tip: 'Lower $n + l$ first. If two sums are equal, the orbital with the lower $n$ comes first. The value of $m$ plays no part.' },
+    { id: 'jm26-0406s1-q52', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 52', les: 13,
+      q: 'The shortest wavelength in the Lyman series of hydrogen is $x$. What is the longest wavelength in the Balmer series of {He+}?',
+      o: ['$[9x|5]$', '$[36x|5]$', '$[x|4]$', '$[5x|9]$'], a: 0,
+      s: ['Shortest Lyman line of H, from infinity to 1: $[1|x] = R$, so $x = [1|R]$.', 'Longest Balmer line, 3 to 2, for $Z = 2$: $[1|λ] = R × 4 × ([1|4] - [1|9])$.', '$[1|λ] = 4R × [5|36] = [5R|9]$.', '$λ = [9|5R] = [9x|5]$.'],
+      tip: 'The shortest line of a series comes from infinity. The longest comes from the next level up.' },
+    { id: 'ne26-c50-q88', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 88', les: 18,
+      q: 'The sketches show the wave function $ψ$ of four orbitals against the distance $r$ from the nucleus. Which one has two radial nodes?', v: four(),
+      o: ['A', 'B', 'C', 'D'], a: 2, sv: four(1),
+      s: ['At a radial node the wave function passes through zero and changes its sign.', 'A never crosses zero: no node. B crosses once. D starts at zero at the nucleus, which does not count, and then crosses once.', 'C crosses zero twice: two radial nodes. It is the 3s orbital.'],
+      tip: 'Number of radial nodes = $n - l - 1$. For 3s this is $3 - 0 - 1 = 2$.' },
+    { id: 'ne24-q1-q57', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 57', les: 13,
+      q: 'The energy of an electron in the ground state ($n = 1$) of {He+} is $-x$ J. What is the energy, in J, of an electron in the state $n = 2$ of {Be^3+}?',
+      o: ['$-x$', '$-[x|9]$', '$-4x$', '$-[4|9]x$'], a: 0,
+      s: ['The energy goes with $-[Z^2|n^2]$.', '{He+}, $n = 1$: $[2^2|1^2] = 4$.', '{Be^3+}, $n = 2$: $[4^2|2^2] = 4$.', 'Both are the same, so the energy is $-x$.'],
+      tip: 'When $Z$ and $n$ are both doubled, the energy does not change.' },
+    { id: 'ne24-q1-q83', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 83', les: 17,
+      q: ['Match each quantum number with what it tells.', 'A. $m_l$, B. $m_s$, C. $l$, D. $n$', 'I. Shape of the orbital, II. Size of the orbital, III. Orientation of the orbital, IV. Orientation of the spin of the electron'],
+      o: ['A-I, B-III, C-II, D-IV', 'A-III, B-IV, C-I, D-II', 'A-III, B-IV, C-II, D-I', 'A-II, B-I, C-IV, D-III'], a: 1,
+      s: ['$n$ gives the shell and with it the size: D-II.', '$l$ gives the subshell and with it the shape: C-I.', '$m_l$ tells how the orbital is turned in space: A-III.', '$m_s$ is the direction of the spin: B-IV.'],
+      tip: 'Size, shape, orientation, spin: this is the order of $n$, $l$, $m_l$, $m_s$.' },
+    { id: 'ne22-r2-q95', ex: 'NEET', y: 2022, d: 'Booklet R2, question 95', les: 13,
+      q: 'The radius of the second Bohr orbit of {He+} is 105.8 pm. What is the radius of the third Bohr orbit of {Li^2+}?',
+      o: ['158.7 Å', '158.7 pm', '15.87 pm', '1.587 pm'], a: 1,
+      s: ['The radius goes with $[n^2|Z]$.', '{He+}, $n = 2$: $[4|2] = 2$. {Li^2+}, $n = 3$: $[9|3] = 3$.', 'Radius: $105.8 × [3|2] = 158.7$ pm.'],
+      tip: 'Look at the units of the options as well. One of the wrong ones differs only in Å and pm.' },
+    { id: 'ne21-m1-q88', ex: 'NEET', y: 2021, d: 'Booklet M1, question 88', les: 6,
+      q: 'Which pair of ions is NOT isoelectronic?',
+      o: ['{O^2-}, {F-}', '{Na+}, {Mg^2+}', '{Mn^2+}, {Fe^3+}', '{Fe^2+}, {Mn^2+}'], a: 3,
+      s: ['Count electrons: atomic number minus the charge.', '{O^2-} and {F-}: 10 each. {Na+} and {Mg^2+}: 10 each.', '{Mn^2+}: $25 - 2 = 23$. {Fe^3+}: $26 - 3 = 23$.', '{Fe^2+}: $26 - 2 = 24$, but {Mn^2+} has 23. This pair is not isoelectronic.'],
+      tip: 'Two different elements with the same charge can never have the same number of electrons.' }
+  ];
+}
+
+/* ===== ex03.js ===== */
+/* JEE and NEET questions for unit 3: see ex01.js for the format */
+{
+  const { ST, AR } = EX;
+  BOOK.find(c => c.id === '3').exam = [
+    { id: 'jm26-0402s1-q59', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 59', les: 10,
+      q: ['**Statement I:** The first ionization enthalpies are in the order Na > Mg > Cl > Ar.', '**Statement II:** Among Ca, Al, Fe and B, the third ionization enthalpy is very high for Ca.', 'Which is right?'],
+      o: ST, a: 3,
+      s: ['Along a period the first ionization enthalpy rises, and a noble gas has the highest. So the order is Na < Mg < Cl < Ar, and Statement I is false.', 'Ca is [Ar]4s². After two electrons are gone, the third must come out of the full argon core.', 'Al, B and Fe still have an outer electron to give as the third one. So the third value is very high for Ca, and Statement II is true.'],
+      tip: 'A sudden jump in ionization enthalpy shows where the noble gas core begins.' },
+    { id: 'jm26-0404s2-q57', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 57', les: 10,
+      q: 'The first ionization enthalpy of magnesium is +737 kJ mol⁻¹. What is the most probable value, in kJ mol⁻¹, of its second ionization enthalpy?',
+      o: ['−906', '−856', '+1450', '+590'], a: 2,
+      s: ['It always takes energy to pull an electron off a positive ion, so the value is positive.', 'The second electron leaves {Mg+}, which holds it more tightly than Mg holds the first. So the value must be more than 737.', 'Only +1450 fits.'],
+      tip: 'For every element the ionization enthalpies go up one after another: first < second < third.' },
+    { id: 'jm26-0405s2-q58', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 58', les: 15,
+      q: ['**Statement I:** Among the pairs [{Al2O3}, {Cr2O3}], [{Cl2O7}, {Mn2O7}], [{Na2O}, {V2O3}] and [{CO}, {N2O}], there are four pairs in which both oxides have the same nature (acidic, basic, neutral or amphoteric).', '**Statement II:** Among {Na2O}, {Al2O3}, {CO} and {Cl2O7}, the most basic is {Na2O} and the most acidic is {Cl2O7}.', 'Which is right?'],
+      o: ST, a: 0,
+      s: ['{Al2O3} and {Cr2O3} are both amphoteric.', '{Cl2O7} and {Mn2O7} are both acidic.', '{Na2O} and {V2O3} are both basic.', '{CO} and {N2O} are both neutral. All four pairs match, so Statement I is true.', 'Sodium is on the far left, so its oxide is the most basic. Chlorine with +7 gives the most acidic oxide. Statement II is true.'],
+      tip: 'For a metal with several oxides, a higher oxidation number makes the oxide more acidic. That is why {Mn2O7} is an acidic oxide.' },
+    { id: 'jm26-0406s1-q71', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 71', les: 10,
+      q: 'The first and second ionization enthalpies of lithium are 520 and 7297 kJ mol⁻¹. How much energy, in kJ, turns 3.5 mg of Li(g) into {Li^2+}(g)? Give the nearest whole number. Molar mass of Li: 7 g mol⁻¹.',
+      n: 4, tol: .15, ans: '4',
+      s: ['Amount of lithium: $[3.5 × 10^{-3}|7] = 5 × 10^{-4}$ mol.', 'Both electrons have to go: $520 + 7297 = 7817$ kJ mol⁻¹.', 'Energy: $5 × 10^{-4} × 7817 = 3.9$ kJ.', 'The nearest whole number is 4.'],
+      tip: 'To reach the 2+ ion you pay for the first electron and for the second.' },
+    { id: 'jm26-0408s2-q58', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 58', les: 10,
+      q: ['Match the outer configuration ($n = 2$) with the first ionization enthalpy in kJ mol⁻¹.', 'A. $ns^2$, B. $ns^2np^1$, C. $ns^2np^3$, D. $ns^2np^6$', 'I. 2080, II. 899, III. 800, IV. 1402'],
+      o: ['A-II, B-III, C-IV, D-I', 'A-IV, B-III, C-II, D-I', 'A-III, B-II, C-IV, D-I', 'A-III, B-II, C-I, D-IV'], a: 0,
+      s: ['The elements are A: Be, B: B, C: N, D: Ne.', 'Neon, a noble gas, has the highest value: 2080, so D-I.', 'Nitrogen, with a half-filled 2p level, comes next: 1402, so C-IV.', 'Boron loses a 2p electron, which sits higher than the 2s pair of beryllium. So boron has the lower value: B-III (800) and A-II (899).'],
+      tip: 'Two dips break the rise along period 2: B lies below Be, and O lies below N.' },
+    { id: 'ne26-c50-q53', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 53', les: 11,
+      q: 'Which order shows how the halogens differ in the size of their negative electron gain enthalpy?',
+      o: ['F > Cl > Br > I', 'Br > Cl > F > I', 'Cl > F > Br > I', 'I > Br > Cl > F'], a: 2,
+      s: ['Down the group the added electron is farther from the nucleus, so less energy is released: Cl > Br > I.', 'Fluorine is very small. The electrons already there push the new one away, so F gives less than Cl.', 'Values in kJ mol⁻¹: Cl −349, F −328, Br −325, I −295.', 'Cl > F > Br > I.'],
+      tip: 'Chlorine, not fluorine, has the most negative electron gain enthalpy of all elements.' },
+    { id: 'ne26-c50-q70', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 70', les: 10,
+      q: ['**A:** The first ionization enthalpy of oxygen is lower than those of nitrogen and fluorine.', '**R:** Losing one electron leaves oxygen with a stable half-filled p subshell.'],
+      o: AR, a: 0,
+      s: ['Values in kJ mol⁻¹: N 1402, O 1314, F 1681. So A is correct.', 'O is $2s^22p^4$. Without one electron it is $2s^22p^3$, which is half-filled. So R is correct.', 'The paired 2p electron of oxygen feels a push from its partner, and what stays behind is stable. This is why it leaves more easily, so R explains A.'],
+      tip: 'Compare what is left after the electron has gone. A stable remainder means a low ionization enthalpy.' },
+    { id: 'ne24-q1-q81', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 81', les: 10,
+      q: 'Arrange Li, Be, B, C and N in order of increasing first ionization enthalpy.',
+      o: ['Li < Be < B < C < N', 'Li < B < Be < C < N', 'Li < Be < C < B < N', 'Li < Be < N < B < C'], a: 1,
+      s: ['In general the value rises along the period from Li to N.', 'The exception here is B. It loses a 2p electron, while Be must break up a full 2s pair.', 'So B lies below Be: Li < B < Be < C < N.'],
+      tip: 'A 2s electron comes closer to the nucleus than a 2p electron, so it is harder to remove.' },
+    { id: 'ne24-q1-q62', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 62', les: 13,
+      q: 'Which element of group 16 does not show the oxidation state −2?',
+      o: ['O', 'Se', 'Te', 'Po'], a: 3,
+      s: ['An element shows −2 when it pulls electrons strongly enough towards itself.', 'Down the group electronegativity falls and metallic character grows.', 'O, S, Se and Te show −2. Polonium, a metal at the bottom of the group, does not. It shows +2 and +4.'],
+      tip: 'The heaviest element of a p-block group behaves most like a metal.' },
+    { id: 'ne22-r2-q57', ex: 'NEET', y: 2022, d: 'Booklet R2, question 57', les: 3,
+      q: 'What is the IUPAC name of an element with atomic number 119?',
+      o: ['ununoctium', 'ununennium', 'unnilennium', 'unununnium'], a: 1,
+      s: ['Each digit has its own root: 1 is un, 9 is enn.', '119 gives un + un + enn, and the ending is ium.', 'The name is ununennium, with the symbol Uue.'],
+      tip: 'The roots are 0 nil, 1 un, 2 bi, 3 tri, 4 quad, 5 pent, 6 hex, 7 sept, 8 oct, 9 enn.' }
+  ];
+}
+
+/* ===== ex04.js ===== */
+/* JEE and NEET questions for unit 4: see ex01.js for the format */
+{
+  const { S, t, ST } = EX;
+  /* the molecular orbitals of Ne2, all full */
+  const ne2 = () => S([['σ2s', 176, 1], ['σ*2s', 152, 1], ['σ2p', 122, 1], ['π2p', 98, 2], ['π*2p', 62, 2], ['σ*2p', 32, 1]].map(([n, y, k], i) => t(110, y + 5, n, i === 5 ? 'red' : 'ink', 'end') + (k === 1 ? [200] : [172, 228]).map(x => G.ln(x - 22, y, x + 22, y, i === 5 ? 'red' : 'blue', 3) + G.ln(x - 6, y - 14, x - 6, y - 3, 'ink', 2) + G.ln(x + 6, y - 14, x + 6, y - 3, 'ink', 2)).join('')).join('') + t(316, 36, 'HOMO', 'red'), 'The molecular orbitals of a neon molecule from the 2s and 2p levels, all of them full. The highest one is σ*2p', 196);
+  BOOK.find(c => c.id === '4').exam = [
+    { id: 'jm26-0402s1-q53', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 53', les: 20,
+      q: ['**Statement I:** The bond lengths are in the order {O2+} < {O2} < {O2-} < {O2^2-}.', '**Statement II:** The numbers of unpaired electrons are in the order {O2} > {O2+} > {O2-} > {O2^2-}.', 'Which is right?'],
+      o: ST, a: 2,
+      s: ['Bond orders: {O2+} 2.5, {O2} 2, {O2-} 1.5, {O2^2-} 1. A higher bond order gives a shorter bond, so Statement I is true.', 'Electrons in the π* orbitals: {O2+} 1, {O2} 2, {O2-} 3, {O2^2-} 4.', 'Unpaired electrons: {O2+} 1, {O2} 2, {O2-} 1, {O2^2-} 0.', '{O2+} and {O2-} have the same number, so Statement II is false.'],
+      tip: 'From {O2+} to {O2^2-} only the two π* orbitals fill up. Count electrons there and you have it all.' },
+    { id: 'jm26-0402s2-q53', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 53', les: 12,
+      q: ['Which of these have the same structure as {SF4}?', 'A. {BrF4-}, B. {CH4}, C. {IF4+}, D. {XeF4}, E. {XeO2F2}'],
+      o: ['C only', 'C and E only', 'A and D only', 'B and E only'], a: 1,
+      s: ['{SF4} has four bonded atoms and one lone pair on S: a see-saw.', '{BrF4-} and {XeF4}: four bonded atoms and two lone pairs, square planar.', '{CH4}: four bonded atoms and no lone pair, tetrahedral.', '{IF4+}: $7 - 1 = 6$ outer electrons, four in bonds, so one lone pair. A see-saw.', '{XeO2F2}: 8 outer electrons, two in bonds to F and four in the bonds to O, so one lone pair. A see-saw.', 'C and E.'],
+      tip: 'Same number of bonded atoms and same number of lone pairs means the same shape.' },
+    { id: 'jm26-0405s1-q71', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 71', les: 17,
+      q: 'How many of these have a central atom with sp³d hybridization? {BrF5}, {XeF5-}, {BF4-}, {ICl4-}, {XeF4}, {SF4}, {NH4+}, {ClF3}, {XeF2}, {ICl2-}',
+      n: 4, tol: .01, ans: '4',
+      s: ['sp³d needs five electron pairs round the central atom: bonded atoms plus lone pairs.', '{SF4}: 4 + 1. {ClF3}: 3 + 2. {XeF2}: 2 + 3. {ICl2-}: 2 + 3. All have five.', '{BrF5} 5 + 1, {ICl4-} 4 + 2 and {XeF4} 4 + 2 have six. {XeF5-}, 5 + 2, has seven. {BF4-} and {NH4+} have four.', 'So the number is 4.'],
+      tip: 'Count pairs: 4 is sp³, 5 is sp³d, 6 is sp³d², 7 is sp³d³.' },
+    { id: 'jm26-0406s2-q59', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 59', les: 12,
+      q: ['**Statement I:** The bond angles are in the order {F2O} < {H2O} < {Cl2O}.', '**Statement II:** {SiF4}, {SnF4} and {PbF4} are ionic.', 'Which is right?'],
+      o: ST, a: 2,
+      s: ['In {F2O} the bonding pairs are pulled away from oxygen towards F, so they push each other less: about 103°.', '{H2O} has 104.5°. In {Cl2O} the two large chlorine atoms push apart: about 111°. Statement I is true.', '{SiF4} is a gas made of covalent molecules. Only {SnF4} and {PbF4} are ionic, so Statement II is false.'],
+      tip: 'A statement about several substances is false as soon as one of them does not fit.' },
+    { id: 'jm26-0408s2-q53', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 53', les: 12,
+      q: 'Liquid {BrF3} ionizes by itself and gives {BrF2+} and {BrF4-}. What are the shapes of these two ions, in this order?',
+      o: ['Bent, square planar', 'Linear, square planar', 'Bent, see-saw', 'Linear, tetrahedral'], a: 0,
+      s: ['{BrF2+}: $7 - 1 = 6$ outer electrons. Two are used in bonds, four make two lone pairs.', 'Two bonded atoms and two lone pairs: bent, like water.', '{BrF4-}: $7 + 1 = 8$ outer electrons. Four are used in bonds, four make two lone pairs.', 'Four bonded atoms and two lone pairs: square planar.'],
+      tip: 'Take one electron away for each plus and add one for each minus before you count lone pairs.' },
+    { id: 'ne26-c50-q75', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 75', les: 12,
+      q: ['Match each species with its shape.', 'A. {PCl5}, B. {BrF5}, C. {BF4-}, D. {[Ni(CN)4]^2-}', 'I. Tetrahedral, II. Square planar, III. Trigonal bipyramidal, IV. Square pyramidal'],
+      o: ['A-IV, B-III, C-I, D-II', 'A-III, B-IV, C-I, D-II', 'A-III, B-I, C-II, D-IV', 'A-III, B-II, C-I, D-IV'], a: 1,
+      s: ['{PCl5}: five bonded atoms, no lone pair. Trigonal bipyramidal, A-III.', '{BrF5}: five bonded atoms, one lone pair. Square pyramidal, B-IV.', '{BF4-}: four bonded atoms, no lone pair. Tetrahedral, C-I.', '{[Ni(CN)4]^2-}: dsp² hybridization. Square planar, D-II.'],
+      tip: 'Five atoms round the centre can mean two shapes. A lone pair turns the bipyramid into a square pyramid.' },
+    { id: 'ne26-c50-q90', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 90', les: 19,
+      q: 'Which orbital is the highest occupied molecular orbital (HOMO) of {Ne2}?', sv: ne2(),
+      o: ['π2p', 'σ2p', 'π*2p', 'σ*2p'], a: 3,
+      s: ['Two neon atoms bring 20 electrons, 16 of them from the second shell.', 'They fill, in this order: σ2s, σ*2s, σ2p, π2p (two orbitals), π*2p (two orbitals), σ*2p.', 'These eight orbitals take exactly 16 electrons, so even the top one, σ*2p, is full.', 'The HOMO is σ*2p. The bond order is zero, so {Ne2} is not stable.'],
+      tip: 'When every antibonding orbital is full too, no bond is left.' },
+    { id: 'ne24-q1-q99', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 99', les: 9,
+      q: 'Which statement is correct?',
+      o: ['Three resonance structures can be drawn for ozone', '{BF3} has a dipole moment that is not zero', 'The dipole moment of {NF3} is greater than that of {NH3}', 'Three canonical forms can be drawn for the ion {CO3^2-}'], a: 3,
+      s: ['Ozone: the double bond can sit on the left or on the right, so two structures.', '{BF3} is flat and even, so its three bond dipoles cancel: zero.', 'In {NF3} the lone pair works against the bond dipoles: 0.24 D. In {NH3} they add up: 1.47 D.', 'In {CO3^2-} the double bond can sit at any of the three oxygen atoms: three canonical forms.'],
+      tip: 'Count the places where the double bond can sit. That is the number of canonical forms.' },
+    { id: 'ne22-r2-q62', ex: 'NEET', y: 2022, d: 'Booklet R2, question 62', les: 12,
+      q: 'Which species has the most repulsions between lone pairs?',
+      o: ['{XeF2}', '{ClF3}', '{IF5}', '{SF4}'], a: 0,
+      s: ['Lone pairs on the central atom: {XeF2} 3, {ClF3} 2, {IF5} 1, {SF4} 1.', 'Pairs of lone pairs: three lone pairs make 3, two make 1, one makes none.', '{XeF2} has the most.'],
+      tip: 'Lone pairs on the central atom: half of the outer electrons that are left after the bonds are made.' },
+    { id: 'ne22-r2-q76', ex: 'NEET', y: 2022, d: 'Booklet R2, question 76', les: 20,
+      q: 'Which statement is not correct?',
+      o: ['{O2+} is diamagnetic', 'The bond orders of {O2+}, {O2}, {O2-} and {O2^2-} are 2.5, 2, 1.5 and 1', '{C2} has four electrons in its two degenerate π orbitals', '{H2+} has one electron'], a: 0,
+      s: ['{O2} has two electrons in the π* orbitals. {O2+} has lost one of them.', 'One unpaired electron is left, so {O2+} is paramagnetic. The first statement is wrong.', 'The others hold: in {C2} the last four electrons sit in the two π2p orbitals, and {H2+} has $2 - 1 = 1$ electron.'],
+      tip: 'A molecule or ion with an odd number of electrons is always paramagnetic. {O2+} has 15.' }
+  ];
+}
+
+/* ===== ex05.js ===== */
+/* JEE and NEET questions for unit 5: see ex01.js for the format */
+{
+  const { S, t, D } = EX;
+  /* a Carnot cycle on a p-V plot: two isotherms and two adiabats */
+  const cyc = () => { const X = v => 52 + v * 50, Y = p => 214 - p * 25, crv = (a, b, f) => { const P = []; for (let i = 0; i <= 24; i++) { const v = a + (b - a) * i / 24; P.push([X(v), Y(f(v))]); } return P; };
+    const T1 = 7.2, T2 = 4.8, g = 1.4, V1 = 1, V2 = 2, k = Math.pow(T1 / T2, 1 / (g - 1)), V3 = V2 * k, V4 = V1 * k, iso = c => v => c / v, ad = (c, v0) => v => c / v0 * Math.pow(v0 / v, g), L = [[V1, T1 / V1, 'V₁'], [V2, T1 / V2, 'V₂'], [V3, T2 / V3, 'V₃'], [V4, T2 / V4, 'V₄']];
+    return S(G.ln(52, 214, 346, 214) + G.ln(52, 214, 52, 14) + t(34, 24, 'p') + t(353, 209, 'V') + G.pl(crv(V1, V2, iso(T1)), 'red', 3) + G.pl(crv(V2, V3, ad(T1, V2)), 'blue', 3) + G.pl(crv(V4, V3, iso(T2)), 'red', 3) + G.pl(crv(V1, V4, ad(T1, V1)), 'blue', 3)
+      + L.map(([v, p, n]) => G.ln(X(v), Y(p), X(v), 214, 'soft', 1.3, D) + G.dot(X(v), Y(p), 'ink', 4) + t(X(v), 231, n)).join('') + t(152, 78, '1') + t(238, 138, '2') + t(250, 205, '3') + t(112, 122, '4') + t(204, 62, 'T₁ (hot)', 'red', 'start') + t(270, 158, 'T₂ (cold)', 'red', 'start'), 'A cycle on a graph of pressure against volume. Step 1 is an isothermal expansion at T1 from V1 to V2, step 2 an adiabatic expansion to V3, step 3 an isothermal compression at T2 to V4, step 4 an adiabatic compression back to V1', 242); };
+  BOOK.find(c => c.id === '5').exam = [
+    { id: 'jm26-0402s1-q75', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 75', les: 16,
+      q: 'For the change A ⇌ B at a pressure of 1 atm, $ΔG° = 105 - 35 log T$, with $T$ in kelvin. At what temperature, in °C, are A and B in equilibrium at 1 atm?',
+      n: 727, tol: .5, ans: '727 °C',
+      s: ['In equilibrium at the standard pressure, $ΔG° = 0$.', '$105 - 35 log T = 0$, so $log T = 3$.', '$T = 10^3 = 1000$ K.', 'In °C: $1000 - 273 = 727$.'],
+      tip: 'The formula gives kelvin. Check which unit the question wants.' },
+    { id: 'jm26-0402s2-q54', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 54', les: 2,
+      q: 'A gas goes from state X to state Y. It takes in 10 J of heat and does 18 J of work. On the way back from Y to X it gives out 6 J of heat. What happens on the way back?',
+      o: ['18 J of work is done by the gas', '2 J of work is done by the gas', '12 J of work is done on the gas', '14 J of work is done on the gas'], a: 3,
+      s: ['From X to Y: $ΔU = q + w = 10 - 18 = -8$ J.', '$U$ is a state function, so from Y to X $ΔU = +8$ J.', 'On the way back: $8 = -6 + w$, so $w = +14$ J.', 'The plus sign means that work is done on the gas: 14 J.'],
+      tip: 'Heat and work depend on the path. The change in internal energy does not, so use it to link the two ways.' },
+    { id: 'jm26-0404s2-q71', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 71', les: 11,
+      q: ['Burning 3.365 g of liquid ethanol completely in a bomb calorimeter at 298.15 K gives out 99.472 kJ. The size of the enthalpy of formation of ethanol is $x × 10^2$ kJ mol⁻¹. What is $x$ to the nearest whole number?', 'Enthalpies of combustion: graphite −393.5 and hydrogen −285.8 kJ mol⁻¹. Molar mass of ethanol 46 g mol⁻¹, $R = 8.314$ J K⁻¹ mol⁻¹.'],
+      n: 3, tol: .25, ans: '3',
+      s: ['Amount burnt: $[3.365|46] = 0.07315$ mol. A bomb calorimeter has a fixed volume, so $ΔU = -[99.472|0.07315] = -1359.8$ kJ mol⁻¹.', '{C2H5OH(l) + 3O2(g) -> 2CO2(g) + 3H2O(l)}: $Δn_g = 2 - 3 = -1$.', '$ΔH = ΔU + Δn_g RT = -1359.8 - 2.5 = -1362.3$ kJ mol⁻¹.', '$ΔH = 2(-393.5) + 3(-285.8) - Δ_f H$, so $Δ_f H = -1644.4 + 1362.3 = -282$ kJ mol⁻¹.', 'This is $2.8 × 10^2$ in size, so $x$ is 3.'],
+      tip: 'The enthalpy of combustion of graphite is the enthalpy of formation of {CO2}, and that of hydrogen is the one of water.' },
+    { id: 'jm26-0405s2-q54', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 54', les: 14,
+      q: ['{X2(g) + Y2(g) -> 2XY(g)} runs at 600 K. What is $ΔG$ in kJ mol⁻¹?', 'Enthalpies of formation in kJ mol⁻¹: XY 42, {X2} 8, {Y2} 80. Entropies in J K⁻¹ mol⁻¹: XY 200, {X2} 140, {Y2} 250.'],
+      o: ['−21000', '−10', '−1000', '−9.012'], a: 1,
+      s: ['$ΔH = 2 × 42 - (8 + 80) = -4$ kJ mol⁻¹.', '$ΔS = 2 × 200 - (140 + 250) = +10$ J K⁻¹ mol⁻¹.', '$TΔS = 600 × 10 = 6000$ J = 6 kJ.', '$ΔG = -4 - 6 = -10$ kJ mol⁻¹.'],
+      tip: 'Entropy comes in joules and enthalpy in kilojoules. Bring them to the same unit first.' },
+    { id: 'jm26-0406s1-q55', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 55', les: 4,
+      q: ['A gas is taken between the same two states 1 and 2 at one temperature in four ways. Put the amount of work in order.', 'A. Expansion in a single stage, B. Expansion in many stages, C. Compression in a single stage, D. Compression in many stages'],
+      o: ['B > A > C > D', 'C > D > A > B', 'C > D > B > A', 'B > A > D > C'], a: 2,
+      s: ['In expansion the gas pushes against the outer pressure. In a single stage this is the low final pressure all the way, so A is the smallest. Many stages give more: B > A.', 'In compression the outer pressure is the higher one. In a single stage it is the high final pressure all the way, so C is the largest. Many stages need less: C > D.', 'The reversible work lies between B and D, so D > B.', 'C > D > B > A.'],
+      tip: 'Reversible work is the most you can get out of an expansion and the least you must put into a compression.' },
+    { id: 'ne26-c50-q59', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 59', les: 13,
+      q: '2 mol of an ideal gas expand freely from 10 L to 100 L at 300 K. What are the entropy changes of the gas and of the surroundings, in this order?',
+      o: ['0, 0', '$4.606R$, $-4.606R$', '$0$, $4.606R$', '$4.606R$, $0$'], a: 3,
+      s: ['Entropy is a state function. For the gas: $ΔS = nR ln [V_2|V_1] = 2R × 2.303 × log 10 = 4.606R$.', 'In a free expansion there is no outer pressure, so $w = 0$. The temperature stays the same, so $ΔU = 0$ and $q = 0$.', 'No heat reaches the surroundings, so their entropy change is 0.'],
+      tip: 'The gas does not care how it got there. The surroundings do: they change only if heat is exchanged.' },
+    { id: 'ne26-c50-q69', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 69', les: 4,
+      q: '1 mol of an ideal gas is taken reversibly round the cycle in the picture. Steps 1 and 3 are isothermal, steps 2 and 4 are adiabatic. $w_1$ to $w_4$ are the work done on the gas, in calories ($R = 2$ cal K⁻¹ mol⁻¹). Which is correct?', v: cyc(),
+      o: ['$w_1 + w_3 = -2T_1 ln [V_2|V_1] - 2T_2 ln [V_4|V_3]$', '$w_2 + w_4 = ΔU_2 - ΔU_4$', '$w_1 + w_2 = 2T_1 ln [V_2|V_1]$', '$w_1 + w_2 + w_3 + w_4 = 0$'], a: 0,
+      s: ['For a reversible isothermal step $w = -nRT ln [V_f|V_i]$, and here $nR = 2$.', 'Step 1: $w_1 = -2T_1 ln [V_2|V_1]$. Step 3 runs from $V_3$ to $V_4$: $w_3 = -2T_2 ln [V_4|V_3]$. Their sum is the first option.', 'In the adiabatic steps $q = 0$, so $w_2 + w_4 = ΔU_2 + ΔU_4$, with a plus. The second option is wrong.', '$w_2$ is not zero, so the third is wrong. The cycle encloses an area, so the total work is not zero either.'],
+      tip: 'Over a whole cycle $ΔU = 0$, but $q$ and $w$ need not be zero.' },
+    { id: 'ne26-c50-q74', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 74', les: 16,
+      q: 'A protein changes from its native form N to its unfolded form D: N ⇌ D. At 60 °C both have the same concentration. $ΔH°$ is 666 kJ mol⁻¹. What is $ΔS°$ in kJ K⁻¹ mol⁻¹?',
+      o: ['2.0', '2000.0', '333.0', '11.1'], a: 0,
+      s: ['Equal concentrations mean $K = 1$, so $ΔG° = -RT ln K = 0$.', 'Then $ΔH° = TΔS°$.', '$T = 60 + 273 = 333$ K.', '$ΔS° = [666|333] = 2.0$ kJ K⁻¹ mol⁻¹.'],
+      tip: 'Use kelvin. With 60 instead of 333 you get 11.1, one of the wrong options.' },
+    { id: 'ne24-q1-q84', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 84', les: 13,
+      q: ['In which of these does the entropy increase?', 'A. A liquid evaporates.', 'B. A crystalline solid is cooled from 130 K to 0 K.', 'C. {2NaHCO3(s) -> Na2CO3(s) + CO2(g) + H2O(g)}', 'D. {Cl2(g) -> 2Cl(g)}'],
+      o: ['A and C', 'A, B and D', 'A, C and D', 'C and D'], a: 2,
+      s: ['A: particles leave the liquid and spread out. Entropy rises.', 'B: cooling makes the crystal more orderly. Entropy falls.', 'C: a solid gives two gases. Entropy rises.', 'D: one mole of gas becomes two. Entropy rises.'],
+      tip: 'Look for gas first. More moles of gas nearly always means more entropy.' },
+    { id: 'ne24-q1-q91', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 91', les: 4,
+      q: '1 mol of hydrogen gas expands reversibly at 25 °C from 20 atm to 10 atm. What is the work done? $R = 2.0$ cal K⁻¹ mol⁻¹, $log 2 = 0.3010$.',
+      o: ['0 calories', '−413.14 calories', '413.14 calories', '100 calories'], a: 1,
+      s: ['$w = -2.303 nRT log [p_1|p_2]$.', '$[p_1|p_2] = 2$ and $T = 298$ K.', '$w = -2.303 × 1 × 2 × 298 × 0.3010 = -413.14$ cal.', 'The minus sign shows that the gas does the work.'],
+      tip: 'For an expansion $w$ is negative. The options often hold the same number with both signs.' }
+  ];
+}
+
+/* ===== ex06.js ===== */
+/* JEE and NEET questions for unit 6: see ex01.js for the format */
+{
+  BOOK.find(c => c.id === '6').exam = [
+    { id: 'jm26-0402s1-q56', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 56', les: 23,
+      q: 'At one temperature the solubility products are $32x$ for {Ag2CrO4} and $4y$ for {AgBr}. What is the molar solubility of {Ag2CrO4} divided by that of {AgBr}?',
+      o: ['$[2x^{1/3}|y]$', '$2√{[x|y]}$', '$√{[x|y]}$', '$[x^{1/3}|y^{1/2}]$'], a: 3,
+      s: ['{Ag2CrO4} gives 2 {Ag+} and 1 {CrO4^2-}: $K_{sp} = (2S)^2 S = 4S^3$.', '$4S^3 = 32x$, so $S = (8x)^{1/3} = 2x^{1/3}$.', '{AgBr}: $K_{sp} = S^2 = 4y$, so $S = 2y^{1/2}$.', 'Ratio: $[2x^{1/3}|2y^{1/2}] = [x^{1/3}|y^{1/2}]$.'],
+      tip: '$K_{sp}$ is $S^2$ for a salt of type AB and $4S^3$ for {AB2} or {A2B}.' },
+    { id: 'jm26-0405s1-q56', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 56', les: 16,
+      q: ['Put these mixtures in order of increasing pH.', 'A. 10 mL of 0.2 M {Ca(OH)2} + 25 mL of 0.1 M {HCl}', 'B. 10 mL of 0.01 M {H2SO4} + 10 mL of 0.01 M {Ca(OH)2}', 'C. 10 mL of 0.1 M {H2SO4} + 10 mL of 0.1 M {KOH}'],
+      o: ['B < C < A', 'C < A < B', 'C < B < A', 'A < C < B'], a: 2,
+      s: ['A: $10 × 0.2 × 2 = 4$ mmol of {OH-} meet 2.5 mmol of {H+}. 1.5 mmol of {OH-} are left: basic.', 'B: 0.2 mmol of {H+} meet 0.2 mmol of {OH-}: neutral, pH 7.', 'C: 2 mmol of {H+} meet 1 mmol of {OH-}. 1 mmol of {H+} is left: acidic.', 'C < B < A.'],
+      tip: '{Ca(OH)2} and {H2SO4} count twice: two {OH-} or two {H+} for each formula unit.' },
+    { id: 'jm26-0405s1-q74', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 74', les: 12,
+      q: ['For A(g) ⇌ B(g) + C(g) these values were measured. $[1|T]$ is in K⁻¹.', '$[1|T]$: 0.05, 0.06, 0.07', '$log_{10} K_p$: 3.5, 2.5, 1.5', 'What is the size of $[ΔH°|R]$ in K, to the nearest whole number? Take ln 10 = 2.3.'],
+      n: 230, tol: .5, ans: '230 K',
+      s: ['$ln K = -[ΔH°|RT] + $ a constant, so $log K_p = -[ΔH°|2.3R] × [1|T] + $ a constant.', 'Slope of $log K_p$ against $[1|T]$: $[2.5 - 3.5|0.06 - 0.05] = -100$ K.', '$[ΔH°|R] = 2.3 × 100 = 230$ K.'],
+      tip: '$K$ gets smaller as $[1|T]$ grows, so it grows with the temperature. This reaction takes in heat.' },
+    { id: 'jm26-0405s2-q56', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 56', les: 4,
+      q: 'For A(g) ⇌ B(g) + C(g) you start with $a$ mol of A alone. At equilibrium $a - x$ mol of A are left and the total pressure is $p$. What is $K_p$?',
+      o: ['$[x^2p|a^2 + x^2]$', '$[x^2p|a^2 - x^2]$', '$[(a + x^2)p|x^2]$', '$[(a^2 - x^2)p|x^2]$'], a: 1,
+      s: ['At equilibrium: A $a - x$, B $x$, C $x$. Total: $a + x$.', 'Partial pressures: A $[a - x|a + x]p$, B and C $[x|a + x]p$ each.', '$K_p = [p_B p_C|p_A] = [x^2 p^2|(a + x)^2] × [a + x|(a - x)p]$.', '$K_p = [x^2 p|(a + x)(a - x)] = [x^2p|a^2 - x^2]$.'],
+      tip: 'Do not forget that the total number of moles changes. It is $a + x$ here, not $a$.' },
+    { id: 'jm26-0408s2-q75', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 75', les: 5,
+      q: ['Both equilibria are set up in one closed vessel, and pressures are in atm.', '{CaCO3(s) <=> CaO(s) + CO2(g)}, $K_p = 0.08$', '{C(s) + CO2(g) <=> 2CO(g)}, $K_p = 2$', 'The partial pressure of CO is $x × 10^{-1}$ atm. What is $x$?'],
+      n: 4, tol: .01, ans: '4',
+      s: ['Solids do not appear in $K_p$, so the first equilibrium fixes the pressure of {CO2}: 0.08 atm.', 'Second equilibrium: $[p_{"CO"}^2|0.08] = 2$.', '$p_{"CO"}^2 = 0.16$, so $p_{"CO"} = 0.4$ atm.', 'This is $4 × 10^{-1}$ atm, so $x = 4$.'],
+      tip: 'As long as some {CaCO3} and CaO are there, the pressure of {CO2} cannot change at this temperature.' },
+    { id: 'ne26-c50-q52', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 52', les: 23,
+      q: 'The solubility products at 298 K are $5.0 × 10^{-13}$ for {AgBr}, $1.0 × 10^{-15}$ for {Zn(OH)2} and $1.3 × 10^{-18}$ for {Hg2Cl2}. What is the order of their molar solubilities?',
+      o: ['{Hg2Cl2} > {Zn(OH)2} > {AgBr}', '{AgBr} > {Zn(OH)2} > {Hg2Cl2}', '{Hg2Cl2} > {AgBr} > {Zn(OH)2}', '{Zn(OH)2} > {AgBr} > {Hg2Cl2}'], a: 3,
+      s: ['{AgBr}: $S = √{5.0 × 10^{-13}} = 7.1 × 10^{-7}$ M.', '{Zn(OH)2}: $4S^3 = 1.0 × 10^{-15}$, so $S = 6.3 × 10^{-6}$ M.', '{Hg2Cl2} gives {Hg2^2+} and 2 {Cl-}: $4S^3 = 1.3 × 10^{-18}$, so $S = 6.9 × 10^{-7}$ M.', '{Zn(OH)2} > {AgBr} > {Hg2Cl2}.'],
+      tip: 'You may compare $K_{sp}$ values directly only for salts of the same type.' },
+    { id: 'ne24-q1-q54', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 54', les: 7,
+      q: 'For 2A ⇌ B + C, $K_c = 4 × 10^{-3}$. At one moment the concentrations of A, B and C are all $2 × 10^{-3}$ M. What is true at this moment?',
+      o: ['The reaction is at equilibrium', 'The reaction tends to go forward', 'The reaction tends to go backward', 'The reaction has gone to completion in the forward direction'], a: 2,
+      s: ['$Q_c = [[B][C]|[A]^2] = [(2 × 10^{-3})^2|(2 × 10^{-3})^2] = 1$.', '$Q_c = 1$ is much more than $K_c = 4 × 10^{-3}$.', 'There is too much product, so the reaction goes backward.'],
+      tip: 'Q smaller than K: forward. Q larger than K: backward.' },
+    { id: 'ne24-q1-q90', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 90', les: 8,
+      q: 'For {2NO(g) <=> N2(g) + O2(g)} the equilibrium concentrations at 800 K are {N2} $3.0 × 10^{-3}$ M, {O2} $4.2 × 10^{-3}$ M and NO $2.8 × 10^{-3}$ M. In another closed vessel at the same temperature you start with 0.1 mol L⁻¹ of NO alone. What is the degree of dissociation of NO at equilibrium?',
+      o: ['0.00889', '0.0889', '0.8889', '0.717'], a: 3,
+      s: ['$K_c = [3.0 × 10^{-3} × 4.2 × 10^{-3}|(2.8 × 10^{-3})^2] = 1.607$.', 'With degree of dissociation α: NO $0.1(1 - α)$, {N2} and {O2} $0.05α$ each.', '$K_c = [(0.05α)^2|(0.1(1 - α))^2]$. Take the root: $[α|2(1 - α)] = √{1.607} = 1.268$.', '$α = 2.536 - 2.536α$, so $α = [2.536|3.536] = 0.717$.'],
+      tip: 'Two moles of NO give one of {N2} and one of {O2}, so each gets half of what is lost.' },
+    { id: 'ne22-r2-q81', ex: 'NEET', y: 2022, d: 'Booklet R2, question 81', les: 22,
+      q: '50 mL of 0.10 M sodium acetate and 50 mL of 0.01 M acetic acid are mixed. What is the pH? The p$K_a$ of acetic acid is 4.57.',
+      o: ['2.57', '5.57', '3.57', '4.57'], a: 1,
+      s: ['A weak acid with its salt is a buffer: $"pH" = "p"K_a + log [["salt"]|["acid"]]$.', 'Both volumes are the same, so the ratio is $[0.10|0.01] = 10$.', '$"pH" = 4.57 + log 10 = 5.57$.'],
+      tip: 'Ten times more salt than acid lifts the pH by exactly one.' },
+    { id: 'ne22-r2-q96', ex: 'NEET', y: 2022, d: 'Booklet R2, question 96', les: 8,
+      q: 'For {3O2(g) <=> 2O3(g)} at 298 K, $K_c = 3.0 × 10^{-59}$. The equilibrium concentration of {O2} is 0.040 M. What is the concentration of {O3} in M?',
+      o: ['$1.2 × 10^{21}$', '$4.38 × 10^{-32}$', '$1.9 × 10^{-63}$', '$2.4 × 10^{31}$'], a: 1,
+      s: ['$K_c = [[@{O3}]^2|[@{O2}]^3]$.', '$[@{O3}]^2 = 3.0 × 10^{-59} × (0.040)^3 = 3.0 × 10^{-59} × 6.4 × 10^{-5}$.', '$[@{O3}]^2 = 1.92 × 10^{-63} = 19.2 × 10^{-64}$.', '$[@{O3}] = 4.38 × 10^{-32}$ M.'],
+      tip: 'Before you take a square root, make the power of ten even.' }
+  ];
+}
+
+/* ===== ex07.js ===== */
+/* JEE and NEET questions for unit 7: see ex01.js for the format */
+{
+  const { ST } = EX;
+  BOOK.find(c => c.id === '7').exam = [
+    { id: 'jm26-0402s1-q57', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 57', les: 12,
+      q: ['Two half-cells are joined to make a galvanic cell.', '{Fe(OH)2(s) + 2e^- -> Fe(s) + 2OH^-(aq)}, $E° = -0.88$ V', '{AgBr(s) + e^- -> Ag(s) + Br^-(aq)}, $E° = +0.07$ V', 'Which statement is right?'],
+      o: ['The overall reaction is {Fe + 2OH^- + 2AgBr -> Fe(OH)2 + 2Ag + 2Br^-}', '$E°$ of the cell is −0.95 V', 'Fe is reduced', '$E°$ of the cell depends on the amounts (it is extensive)'], a: 0,
+      s: ['The half-cell with the higher $E°$ takes electrons, so {AgBr} is reduced and Fe is oxidised.', 'Turn the iron half-reaction round and add twice the silver one: {Fe + 2OH^- + 2AgBr -> Fe(OH)2 + 2Ag + 2Br^-}. The first statement is right.', '$E° = 0.07 - (-0.88) = +0.95$ V, not −0.95 V.', 'A potential does not change when you double the amounts, so it is not extensive.'],
+      tip: 'Doubling a half-reaction doubles the electrons, but never the potential.' },
+    { id: 'jm26-0402s1-q60', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 60', les: 6,
+      q: ['**Statement I:** The oxidising power falls in the order {F2} > {Cl2} > {Br2} > {I2}. This is the basis of the layer test for halides.', '**Statement II:** In the layer test, {Cl2} oxidises bromide or iodide ions to {Br2} or {I2}. This is a displacement redox reaction.', 'Which is right?'],
+      o: ST, a: 0,
+      s: ['A halogen higher in the group pushes a lower one out of its salts, because it is the stronger oxidising agent. Statement I is true.', '{Cl2 + 2Br^- -> 2Cl^- + Br2} and {Cl2 + 2I^- -> 2Cl^- + I2}.', 'Cl goes from 0 to −1 and is reduced, Br or I goes from −1 to 0 and is oxidised. Statement II is true.', 'The free halogen colours the organic layer: brown for bromine, violet for iodine.'],
+      tip: 'A free element that takes the place of another one in a compound always means redox.' },
+    { id: 'jm26-0402s1-q61', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 61', les: 2,
+      q: 'Which set holds only species that change the orange colour of acidified {K2Cr2O7}?',
+      o: ['{Fe^2+}, {Sn^2+}, {I-}, {S^2-}', '{S^2-}, {Fe^3+}, {I-}, {C2O4^2-}', '{Fe^2+}, {NO2-}, {SO2}, {Sn^4+}', '{Fe^3+}, {SO4^2-}, {S^2-}, {Sn^4+}'], a: 0,
+      s: ['Dichromate is a strong oxidising agent. Its colour goes from orange to green when something reduces it to {Cr^3+}.', 'So each species in the set must be able to lose electrons.', '{Fe^3+} and {Sn^4+} are already in the high oxidation state, and S in {SO4^2-} has its highest, +6. They cannot reduce dichromate.', 'Only the first set is free of them: {Fe^2+}, {Sn^2+}, {I-} and {S^2-} can all be oxidised.'],
+      tip: 'An element in its highest oxidation state can only be reduced, so it can never be a reducing agent.' },
+    { id: 'jm26-0404s1-q56', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 56', les: 10,
+      q: 'A mixture holds 1 mol each of {FeC2O4}, {Fe2(C2O4)3}, {FeSO4} and {Fe2(SO4)3}. How many moles of {KMnO4} oxidise it completely in acid?',
+      o: ['3', '2', '5', '7'], a: 1,
+      s: ['{Fe^2+} gives 1 electron, and {C2O4^2-} gives 2 on its way to {2CO2}.', '{FeC2O4}: $1 + 2 = 3$. {Fe2(C2O4)3}: iron is already +3, three oxalates give 6. {FeSO4}: 1. {Fe2(SO4)3}: 0.', 'Total: $3 + 6 + 1 + 0 = 10$ mol of electrons.', 'In acid each {MnO4-} takes 5 electrons: $[10|5] = 2$ mol.'],
+      tip: 'Count electrons given and electrons taken. You need no balanced equation for the whole mixture.' },
+    { id: 'jm26-0406s2-q73', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 73', les: 10,
+      q: '500 mL of 0.2 M {MnO4-} in basic solution are mixed with 500 mL of 1.5 M KI. The iodide is oxidised to {I2}. All the {I2} set free reacts with exactly 300 mL of $x$ M sodium thiosulphate. What is $x$?',
+      n: 1, tol: .01, ans: '1',
+      s: ['In basic solution {MnO4-} goes to {MnO2} and takes 3 electrons: {2MnO4^- + 6I^- + 4H2O -> 2MnO2 + 3I2 + 8OH^-}.', '{MnO4-}: 0.1 mol. KI: 0.75 mol, but only 0.3 mol is needed, so {MnO4-} decides.', '{I2} formed: $0.1 × [3|2] = 0.15$ mol.', '{I2 + 2S2O3^2- -> 2I^- + S4O6^2-}: 0.30 mol of thiosulphate.', '$x = [0.30|0.300] = 1$ M.'],
+      tip: 'Permanganate takes 5 electrons in acid, 3 in neutral or weakly basic solution.' },
+    { id: 'ne26-c50-q57', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 57', les: 10,
+      q: 'In acid, 10 mL of 0.25 M oxalic acid need exactly 10 mL of a {KMnO4} solution. How strong is the {KMnO4} solution?',
+      o: ['0.10 M', '0.20 M', '0.25 M', '0.15 M'], a: 0,
+      s: ['{2MnO4^- + 5H2C2O4 + 6H^+ -> 2Mn^{2+} + 10CO2 + 8H2O}.', 'Oxalic acid: $10 × 0.25 = 2.5$ mmol.', '{KMnO4}: $2.5 × [2|5] = 1.0$ mmol.', 'Strength: $[1.0|10] = 0.10$ M.'],
+      tip: 'Permanganate takes 5 electrons and oxalic acid gives 2, so they react 2 : 5.' },
+    { id: 'ne26-c50-q81', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 81', les: 3,
+      q: 'In which list does the oxidation state of the element named in brackets fall from left to right?',
+      o: ['{P4O10} (P) > {SO3} (S) > {H2O} (O)', '{N2O5} (N) > {Al2O3} (Al) > {H2S} (S)', '{PbO2} (Pb) > {N2O3} (N) > {SO3} (S)', '{P4O6} (P) > {Cl2O7} (Cl) > {AlH3} (Al)'], a: 1,
+      s: ['First list: P +5, S +6, O −2. It goes up at the start.', 'Second list: N +5, Al +3, S −2. It falls all the way.', 'Third list: Pb +4, N +3, S +6. No.', 'Fourth list: P +3, Cl +7, Al +3. No.'],
+      tip: 'Give oxygen −2 and hydrogen +1. In a metal hydride like {AlH3} hydrogen is −1.' },
+    { id: 'ne24-q1-q82', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 82', les: 4,
+      q: 'Which reaction is not a redox reaction?',
+      o: ['{Zn + CuSO4 -> ZnSO4 + Cu}', '{2KClO3 + I2 -> 2KIO3 + Cl2}', '{H2 + Cl2 -> 2HCl}', '{BaCl2 + Na2SO4 -> BaSO4 + 2NaCl}'], a: 3,
+      s: ['First: Zn 0 to +2, Cu +2 to 0. Redox.', 'Second: I 0 to +5, Cl +5 to 0. Redox.', 'Third: H 0 to +1, Cl 0 to −1. Redox.', 'Fourth: Ba +2, Cl −1, Na +1 and S +6 all stay as they are. The ions only change partners.'],
+      tip: 'A free element on one side of the equation only is a sure sign of redox.' },
+    { id: 'ne22-r2-q91', ex: 'NEET', y: 2022, d: 'Booklet R2, question 91', les: 9,
+      q: 'In neutral or faintly alkaline solution {KMnO4} oxidises iodide to iodate. How does the oxidation state of manganese change?',
+      o: ['+6 to +5', '+7 to +4', '+6 to +4', '+7 to +3'], a: 1,
+      s: ['In {MnO4-}: $x + 4(-2) = -1$, so Mn is +7.', 'In neutral or faintly alkaline solution the product is brown {MnO2}: Mn is +4.', '{2MnO4^- + H2O + I^- -> 2MnO2 + 2OH^- + IO3^-}. The change is +7 to +4.'],
+      tip: 'Mn from +7 goes to +2 in acid, to +4 in neutral solution and to +6 in strong alkali.' },
+    { id: 'ne21-m1-q58', ex: 'NEET', y: 2021, d: 'Booklet M1, question 58', les: 6,
+      q: 'Which of these is a metal displacement reaction?',
+      o: ['{2KClO3 -> 2KCl + 3O2}', '{Cr2O3 + 2Al -> Al2O3 + 2Cr}', '{Fe + 2HCl -> FeCl2 + H2}', '{2Pb(NO3)2 -> 2PbO + 4NO2 + O2}'], a: 1,
+      s: ['In a metal displacement one metal takes the place of another metal in a compound.', '{Cr2O3 + 2Al -> Al2O3 + 2Cr}: aluminium pushes chromium out of its oxide.', 'The first and the last reactions are decompositions. In the third, a metal displaces hydrogen, which is not a metal.'],
+      tip: 'Aluminium pulls oxygen away from many metal oxides. This is how some pure metals are made.' }
+  ];
+}
+
+/* ===== ex08.js ===== */
+/* JEE and NEET questions for unit 8: see ex01.js for the format */
+{
+  const { S, t, ST, mol } = EX;
+  const four = (L, l, o = {}) => S(L.map((c, i) => { const x = i % 2 * 180, y = Math.floor(i / 2) * 124; return mol(c, x + 8, y + 12, 164, 104, { pad: 18, k: 30, last: (o.last || [])[i] }) + t(x + 14, y + 22, 'ABCD'[i], 'red', 'middle', 17); }).join('') + G.ln(180, 14, 180, 236, 'line', 1.5) + G.ln(14, 124, 346, 124, 'line', 1.5), l, 250);
+  BOOK.find(c => c.id === '8').exam = [
+    { id: 'jm26-0402s1-q65', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 65', les: 7,
+      q: 'In which list does the priority of the groups for naming a compound fall from left to right?',
+      o: ['{-CONH2}, {>C=O}, {-CHO}, {-NH2}, {-C#C-}', '{-CONH2}, {-COOCH3}, {-CHO}, {-NH2}, {-OH}', '{-CONH2}, {-CHO}, {>C=O}, {-NH2}, {-C#C-}', '{-CONH2}, {-CHO}, {-CN}, {-NH2}, {-C#C-}'], a: 2,
+      s: ['IUPAC order: {-COOH} > {-SO3H} > {-COOR} > {-COCl} > {-CONH2} > {-CN} > {-CHO} > {>C=O} > {-OH} > {-NH2} > double and triple bonds.', 'First list: {-CHO} should stand before {>C=O}.', 'Second list: {-COOCH3} should stand before {-CONH2}, and {-OH} before {-NH2}.', 'Fourth list: {-CN} should stand before {-CHO}.', 'Only the third list is in order.'],
+      tip: 'Carbon with three bonds to other elements comes first, then with two, then with one.' },
+    { id: 'jm26-0404s1-q73', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 73', les: 27,
+      q: '2.0 g of a compound of C, H and Br gives 3.36 g of {AgBr} in the Carius method. The compound contains 26.7% carbon by mass. How many carbon atoms are in its empirical formula? Molar masses: H 1, C 12, Br 80, Ag 108 g mol⁻¹.',
+      n: 5, tol: .01, ans: '5',
+      s: ['Bromine: $[80|188] × 3.36 = 1.43$ g, which is 71.5% of 2.0 g.', 'Hydrogen: $100 - 26.7 - 71.5 = 1.8$%.', 'Divide by the molar masses: C $[26.7|12] = 2.225$, H $[1.8|1] = 1.8$, Br $[71.5|80] = 0.894$.', 'Divide by 0.894: C 2.5, H 2, Br 1. Double to get whole numbers: {C5H4Br2}.', 'The formula has 5 carbon atoms.'],
+      tip: 'If a ratio comes out as 2.5, multiply everything by two instead of rounding.' },
+    { id: 'jm26-0405s1-q63', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 63', les: 12,
+      q: ['**Statement I:** By the inductive effect, the stability of these carbanions falls in the order {CH3-} > {CH3CH2-} > {(CH3)2CH-} > {(CH3)3C-}.', '**Statement II:** Allyl and benzyl carbanions are stabilised by the inductive effect and not by resonance.', 'Which is right?'],
+      o: ST, a: 2,
+      s: ['Alkyl groups push electrons towards the carbon. A carbanion already has too many, so each alkyl group makes it less stable. Statement I is true.', 'In the allyl and benzyl carbanions the lone pair is next to a double bond or a ring, so the charge spreads by resonance.', 'Resonance is what makes them stable, so Statement II is false.'],
+      tip: 'Alkyl groups help carbocations and hurt carbanions. The two orders are exactly opposite.' },
+    { id: 'jm26-0405s2-q62', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 62', les: 21,
+      q: ['Match the kind of distillation with the mixture it is used for.', 'A. Simple, B. Fractional, C. Steam, D. Under reduced pressure', 'I. A steam-volatile substance, II. Two liquids with a large difference in boiling point, III. A liquid that decomposes at its boiling point, IV. Two liquids with close boiling points'],
+      o: ['A-II, B-III, C-I, D-IV', 'A-II, B-IV, C-I, D-III', 'A-II, B-IV, C-III, D-I', 'A-IV, B-III, C-II, D-I'], a: 1,
+      s: ['A large difference in boiling point: one simple distillation is enough, A-II.', 'Close boiling points: a fractionating column is needed, B-IV.', 'A substance that does not mix with water and is carried over by steam: C-I.', 'A liquid that would break up at its boiling point: lower the pressure and it boils earlier, D-III.'],
+      tip: 'Glycerol is the usual example for reduced pressure, aniline for steam distillation.' },
+    { id: 'jm26-0406s1-q64', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 64', les: 9,
+      q: ['**Statement I:** 2,6-Diethylcyclohexanone and 6-methyl-2-n-propylcyclohexanone are metamers.', '**Statement II:** 2,2,6,6-Tetramethylcyclohexanone shows keto-enol tautomerism.', 'Which is right?'],
+      v: S(mol('CCC1CCCC(CC)C1=O', 0, 14, 112, 136, { k: 24, pad: 16 }) + mol('CCCC1CCCC(C)C1=O', 108, 14, 146, 136, { k: 24, pad: 16 }) + mol('CC1(C)CCCC(C)(C)C1=O', 250, 14, 110, 136, { k: 24, pad: 16 }) + [[56, '2,6-diethyl', ''], [181, '6-methyl-', '2-n-propyl'], [305, '2,2,6,6-', 'tetramethyl']].map(([x, p, q]) => t(x, 168, p) + (q ? t(x, 186, q) : '')).join(''), 'Three ring ketones. The first has an ethyl group on each side of the C=O group, the second a propyl and a methyl group, the third two methyl groups on each side', 198),
+      o: ST, a: 2,
+      s: ['Both ketones of Statement I have the formula {C10H18O} and the same functional group.', 'They differ only in how the carbon atoms are shared out on the two sides of the C=O group: ethyl and ethyl, or propyl and methyl. This is metamerism, so Statement I is true.', 'For the enol form an H atom has to leave a carbon next to C=O.', 'In 2,2,6,6-tetramethylcyclohexanone both of these carbons carry two methyl groups and no H. There is no enol, so Statement II is false.'],
+      tip: 'No hydrogen on the carbon next to C=O means no keto-enol tautomerism.' },
+    { id: 'ne26-c50-q48', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 48', les: 18,
+      q: 'In the carbocation in the picture, the empty p orbital of the positive carbon interacts with neighbouring orbitals. Which ones make the ion stable?',
+      v: molFig('C[CH+]c1ccccc1', { h: 140, label: 'A benzene ring bonded to a positive carbon that also carries a methyl group and a hydrogen atom' }),
+      o: ['Filled σ and filled π orbitals', 'Empty σ and empty π* orbitals', 'Empty σ* and filled π orbitals', 'Empty σ* and empty π* orbitals'], a: 0,
+      s: ['An empty orbital is helped by orbitals that have electrons to share.', 'The filled π orbitals of the ring overlap with it: resonance.', 'The filled σ orbitals of the C–H bonds in {CH3} overlap with it: hyperconjugation.', 'So the filled σ and the filled π orbitals make the ion stable.'],
+      tip: 'Hyperconjugation uses σ electrons, resonance uses π electrons. Both spread out the charge.' },
+    { id: 'ne26-c50-q55', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 55', les: 24,
+      q: 'The sodium fusion extract of one of these amino acids gives a coloured product with sodium nitroprusside. Which amino acid is it?',
+      o: ['Leucine', 'Threonine', 'Methionine', 'Serine'], a: 2,
+      s: ['Sodium nitroprusside is the test for sulphide ions, so the compound must contain sulphur.', 'Leucine has only C, H, N and O, and so have threonine and serine (their side chains carry an OH group).', 'Methionine has the side chain {-CH2CH2-S-CH3}. It contains sulphur.'],
+      tip: 'Of the amino acids in proteins, only cysteine and methionine contain sulphur.' },
+    { id: 'ne24-q1-q71', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 71', les: 18,
+      q: 'Which carbocation is the most stable?', v: four(['CC[CH+]C(C)C', 'C[CH+]CC(C)C', 'C1CCCC1[CH2+]', 'C[C+]1CCCCC1'], 'Four carbocations. A: a chain with the charge on carbon 3, next to a branched carbon. B: a chain with the charge on carbon 2. C: a ring of five carbons with a positive CH2 group outside the ring. D: a ring of six carbons with the charge on the ring carbon that carries a methyl group', { last: [0, 0, 5, 0] }),
+      o: ['A', 'B', 'C', 'D'], a: 3,
+      s: ['Count the carbon atoms joined to the positive carbon.', 'A and B: two, so they are secondary. C: one, primary. D: three, tertiary.', 'More alkyl groups push more electrons towards the charge and give more hyperconjugation: tertiary > secondary > primary.', 'D is the most stable.'],
+      tip: 'Check whether the charge is on the ring or outside it. In C it is outside, on a {CH2} group.' },
+    { id: 'ne22-r2-q54', ex: 'NEET', y: 2022, d: 'Booklet R2, question 54', les: 26,
+      q: 'In which of these compounds can nitrogen be estimated by the Kjeldahl method?', v: four(['c1ccccc1N=Nc1ccccc1', '[O-][N+](=O)c1ccccc1', 'c1ccncc1', 'Nc1ccccc1'], 'Four compounds. A: two benzene rings joined by N=N. B: a benzene ring with a nitro group. C: a ring of five carbons and one nitrogen. D: a benzene ring with an NH2 group'),
+      o: ['A', 'B', 'C', 'D'], a: 3,
+      s: ['In the Kjeldahl method hot concentrated sulphuric acid must turn the nitrogen into ammonium sulphate.', 'This does not work for nitro compounds (B), azo compounds (A) and nitrogen in a ring (C).', 'In D, aniline, the nitrogen is in an {NH2} group and is changed completely.'],
+      tip: 'Nitro, azo, ring nitrogen: for these three use the Dumas method.' },
+    { id: 'ne21-m1-q84', ex: 'NEET', y: 2021, d: 'Booklet M1, question 84', les: 9,
+      q: 'Which molecular formula belongs to compounds that show metamerism?',
+      o: ['{C5H12}', '{C3H8O}', '{C3H6O}', '{C4H10O}'], a: 3,
+      s: ['Metamers have the same functional group with different alkyl groups on its two sides, for example in ethers.', '{C4H10O} as an ether: {CH3-O-C3H7} and {C2H5-O-C2H5}. These are metamers.', '{C3H8O} allows only one ether, {CH3-O-C2H5}. {C3H6O} allows only one ketone, propanone. {C5H12} has no functional group.'],
+      tip: 'Metamerism needs a group in the middle of the chain (–O–, –S–, –NH–, >C=O) and at least two ways to share the carbon atoms.' }
+  ];
+}
+
+/* ===== ex09.js ===== */
+/* JEE and NEET questions for unit 9: see ex01.js for the format */
+{
+  const { S, t, ST, mol, newman } = EX;
+  const four = (L, l) => S(L.map((c, i) => { const x = i % 2 * 180, y = Math.floor(i / 2) * 124; return mol(c, x + 8, y + 12, 164, 104, { pad: 18, k: 34 }) + t(x + 14, y + 22, 'ABCD'[i], 'red', 'middle', 17); }).join('') + G.ln(180, 14, 180, 236, 'line', 1.5) + G.ln(14, 124, 346, 124, 'line', 1.5), l, 250);
+  BOOK.find(c => c.id === '9').exam = [
+    { id: 'jm26-0402s2-q64', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 64', les: 8,
+      q: 'A hydrocarbon X gives 2,4-dimethylpentane when it is heated with anhydrous {AlCl3} and HCl. By aromatization it gives toluene, and by cyclization it gives methylcyclohexane. What is X?',
+      o: ['Hept-2-ene', 'Hepta-1,3,5-triene', 'Heptane', 'Hepta-2,4,6-triene'], a: 2,
+      s: ['Anhydrous {AlCl3} with HCl isomerises straight-chain alkanes into branched ones. 2,4-Dimethylpentane is {C7H16}, so X is an alkane with 7 carbon atoms.', 'Alkanes with six or more carbon atoms close to a ring and lose hydrogen: heptane gives toluene.', 'Methylcyclohexane, {C7H14}, is the ring on the way there.', 'X is heptane.'],
+      tip: 'Hexane gives benzene and heptane gives toluene. The extra carbon becomes the {CH3} group.' },
+    { id: 'jm26-0405s1-q65', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 65', les: 26,
+      q: ['Benzene is treated with 1-chloropropane and anhydrous {AlCl3}. Which statements are right?', 'A. The main product is n-propylbenzene.', 'B. An isopropyl cation also forms on the way.', 'C. More than one alkyl group going on to the ring cannot be avoided.', 'D. Groups that donate electrons to the ring stop this reaction.'],
+      o: ['A and D only', 'B and C only', 'A and C only', 'B and D only'], a: 1,
+      s: ['The primary propyl cation changes into the more stable secondary isopropyl cation, by a shift of a hydrogen. So B is right.', 'The main product is therefore isopropylbenzene (cumene), and A is wrong.', 'An alkyl group makes the ring more reactive, so the product is attacked again. C is right.', 'Electron donors help this attack on the ring. It is groups that pull electrons strongly, like {-NO2}, that stop it. D is wrong.'],
+      tip: 'Whenever a primary carbocation could form, look for a shift that makes it secondary or tertiary.' },
+    { id: 'jm26-0405s2-q63', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 63', les: 10,
+      q: ['Put these alkenes in order of falling stability.', 'A. 2-Methylbut-2-ene, B. cis-But-2-ene, C. 2,3-Dimethylbut-2-ene, D. Propene'],
+      o: ['C > A > B > D', 'C > A > D > B', 'B > D > A > C', 'A > B > C > D'], a: 0,
+      s: ['Count the alkyl groups on the two carbons of the double bond.', 'A: three. B: two. C: four. D: one.', 'Each alkyl group adds hyperconjugation and makes the alkene more stable.', 'C > A > B > D.'],
+      tip: 'More alkyl groups on C=C, more stable alkene. The same rule tells you the main product of an elimination.' },
+    { id: 'jm26-0406s2-q72', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 72', les: 6,
+      q: '1 mol of an alkane Y needs 8 mol of oxygen to burn completely. With chlorine it gives only one monochloro product. How many primary carbon atoms does Y have?',
+      n: 4, tol: .01, ans: '4', sv: molFig('CC(C)(C)C', { h: 140, label: 'A carbon atom in the middle with four methyl groups round it' }),
+      s: ['{C_nH_{2n+2}} needs $[3n + 1|2]$ mol of {O2}. $[3n + 1|2] = 8$ gives $n = 5$, so Y is {C5H12}.', 'Pentane gives three monochloro products and 2-methylbutane gives four.', 'In 2,2-dimethylpropane all twelve H atoms are alike, so there is only one. This is Y.', 'It has four {CH3} groups round one quaternary carbon: 4 primary carbon atoms.'],
+      tip: 'One monochloro product means that every hydrogen atom sits in the same surroundings.' },
+    { id: 'jm26-0408s2-q65', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 65', les: 6,
+      q: 'n-Butane is chlorinated once and gives an optically active compound P. P is chlorinated once more. How many dichloro compounds are possible, if stereoisomers are not counted?',
+      o: ['3', '4', '5', '6'], a: 1,
+      s: ['Monochlorination gives 1-chlorobutane and 2-chlorobutane. Only 2-chlorobutane has a carbon with four different groups, so it is P.', 'The second chlorine can go to any of the four carbon atoms of {CH3-CHCl-CH2-CH3}.', 'Carbon 1: 1,2-dichlorobutane. Carbon 2: 2,2-dichlorobutane. Carbon 3: 2,3-dichlorobutane. Carbon 4: 1,3-dichlorobutane.', 'That makes 4.'],
+      tip: 'Go along the chain carbon by carbon, name each product, and cross out any name that comes twice.' },
+    { id: 'ne26-c50-q77', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 77', les: 22,
+      q: ['{C6H5-C#C-CH3} gives K with {H2} on palladised charcoal that is partly poisoned (Lindlar catalyst). With sodium in liquid ammonia it gives L.', 'With HBr and benzoyl peroxide, K gives M and L gives N. Which is correct?'],
+      o: ['K and L are geometrical isomers', 'K and L are enantiomers', 'M and N are geometrical isomers', 'M and N are stereoisomers of each other'], a: 0,
+      s: ['Lindlar catalyst puts both H atoms on the same side: K is the cis alkene.', 'Sodium in liquid ammonia puts them on opposite sides: L is the trans alkene.', 'K and L are cis and trans forms of {C6H5-CH=CH-CH3}, so they are geometrical isomers.', 'With HBr and peroxide both give the same compound, {C6H5-CH2-CHBr-CH3}. It has no C=C, so M and N are not geometrical isomers.'],
+      tip: 'Lindlar gives cis, sodium in ammonia gives trans.' },
+    { id: 'ne24-q1-q65', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 65', les: 5,
+      q: ['**Statement I:** The boiling points of the isomers of pentane are in the order n-pentane > isopentane > neopentane.', '**Statement II:** With more branching a molecule comes closer to a sphere. The contact area gets smaller, the forces between molecules get weaker, and the boiling point falls.', 'Which is right?'],
+      o: ST, a: 0,
+      s: ['Boiling points: n-pentane 309 K, isopentane 301 K, neopentane 283 K. Statement I is true.', 'All three have the same molar mass, so only the shape can make the difference.', 'A long molecule touches its neighbours along its whole length, a round one only at a point. Statement II is true, and it gives the reason.'],
+      tip: 'Among isomeric alkanes the straight chain always boils at the highest temperature.' },
+    { id: 'ne22-r2-q68', ex: 'NEET', y: 2022, d: 'Booklet R2, question 68', les: 24,
+      q: 'Which of these is not aromatic?', v: four(['C1=CC=CCC=C1', 'C1=C[CH-]C=C1', 'C1=CC=C[CH+]C=C1', 'C1=C[CH+]1'], 'Four rings. A: seven carbons, three double bonds and one CH2 group. B: five carbons, two double bonds and one negative carbon. C: seven carbons, three double bonds and one positive carbon. D: three carbons, one double bond and one positive carbon'),
+      o: ['A', 'B', 'C', 'D'], a: 0,
+      s: ['Aromatic means a flat ring, p orbitals all the way round and $4n + 2$ π electrons.', 'B: two double bonds and the lone pair, 6 electrons. C: three double bonds and an empty p orbital, 6 electrons. D: one double bond and an empty p orbital, 2 electrons. All three are aromatic.', 'A: the {CH2} carbon is sp³ and has no p orbital, so the ring is broken there. It is not aromatic.'],
+      tip: 'Look for an sp³ carbon in the ring first. One is enough to rule out aromaticity.' },
+    { id: 'ne22-r2-q88', ex: 'NEET', y: 2022, d: 'Booklet R2, question 88', les: 17,
+      q: 'An alkene X reacts with {O3} and then with Zn and {H2O}. The products are formaldehyde and 2-methylpropanal. What is X?',
+      o: ['Pent-2-ene', '3-Methylbut-1-ene', '2-Methylbut-1-ene', '2-Methylbut-2-ene'], a: 1,
+      s: ['Ozonolysis cuts the C=C bond and puts an oxygen atom on each end.', 'So go back: take the oxygen atoms off HCHO and {(CH3)2CH-CHO} and join the two carbons by a double bond.', 'X is {CH2=CH-CH(CH3)2}.', 'Number from the double bond: 3-methylbut-1-ene.'],
+      tip: 'Formaldehyde among the products always means a {CH2=} end in the alkene.' },
+    { id: 'ne21-m1-q51', ex: 'NEET', y: 2021, d: 'Booklet M1, question 51', les: 9,
+      q: 'What is the dihedral angle in the least stable conformer of ethane?',
+      o: ['120°', '180°', '60°', '0°'], a: 3, sv: S(newman(95, 88, 34, [[0, 'H'], [120, 'H'], [240, 'H']], [[13, 'H'], [133, 'H'], [253, 'H']]) + newman(268, 88, 34, [[0, 'H'], [120, 'H'], [240, 'H']], [[60, 'H'], [180, 'H'], [300, 'H']]) + t(95, 184, 'eclipsed: 0°', 'red') + t(268, 184, 'staggered: 60°'), 'Two pictures of ethane seen along the C–C bond. Left: the back H atoms are hidden behind the front ones, drawn a little to the side so that they can be seen. Right: the back H atoms are in the gaps between the front ones', 200),
+      s: ['The least stable conformer is the eclipsed one. There each C–H bond in front lies right over a C–H bond at the back.', 'The bonds are as close as they can get, and the repulsion between their electrons is largest.', 'The dihedral angle is the angle between a front bond and the nearest back bond: 0°.'],
+      tip: 'Eclipsed 0°, staggered 60°. The energy difference in ethane is about 12.5 kJ mol⁻¹.' }
+  ];
+}
+
 /* ===== app ===== */
 /* pictures that move only for a moment after something is changed: no Pause button there. Made by test/quiet.js */
 for (const q of '1.3 1.9 2.13 3.6 4.6 4.9 6.11 6.15 6.22 7.1 7.8 7.11 8.14 8.20 8.24 9.1 9.22'.split(' ')) { const [c, l] = q.split('.'), C = BOOK.find(b => b.id === c); if (C) (l === 'lab' ? C.lab : C.lessons[l - 1]).w.quiet = 1; }
 /* ---------- saved progress ---------- */
 const TITLE = 'NCERT Class 11 Chemistry';
-let KEY = 'ncert-chemistry-11-studio';
+let KEY = 'ncert-chemistry-11-studio' + ((location.search || '').match(/[?&](w=\d+)/) || ['', ''])[1]; // ?w=375 only gives a second copy of the check its own store
 const FRESH = () => ({ xp: 0, lessons: {}, missions: {}, stars: {}, high: {}, streak: 0, best: 0, boss: null, sound: true, still: null, last: '' });
 let P = FRESH();
 try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { }
@@ -2753,6 +3310,8 @@ const doneLessons = c => c.lessons.filter((_, i) => P.lessons[c.id + '-' + i]).l
 const doneMissions = c => c.lab.mis.filter((_, i) => P.missions[c.id + '-' + i]).length;
 const labDone = c => doneMissions(c) === c.lab.mis.length;
 const progress = c => (doneLessons(c) + (labDone(c) ? 1 : 0) + (P.stars[c.id] || 0)) / (c.lessons.length + 4) * 100;
+const EXAMS = ['JEE', 'NEET']; // the exams this app's subject is part of: ['JEE'] in the Maths apps, ['NEET'] in the Biology apps
+const kindOf = q => q.ex.split(' ')[0], markOf = q => (P.exam || {})[q.id], solved = c => c.exam.filter(q => markOf(q) === 1).length; // a mark is 1 once solved, 0 after a wrong answer
 const name = c => c.id[0] === 'a' ? 'Appendices' : `Unit ${c.id}`;
 const app = document.getElementById('app'), $ = s => app.querySelector(s);
 
@@ -2813,7 +3372,7 @@ function home() {
   const go = P.last && ch(P.last.split('-')[0].slice(2)) ? P.last : `ch${BOOK[0].id}-study-1`;
   app.innerHTML = `<div class="bug roll">${['><a', ...Array(8).fill(' aria-hidden="true"><a tabindex="-1"')].map(k => `<p class="wrap"${k.replace('><a', '>For bug report and feedback please write to <a')} href="mailto:ssubash130@gmail.com?subject=Bug%20report%20or%20feedback%20on%20the%20Class%2011%20Chemistry%20app">ssubash130@gmail.com</a></p>`).join('')}</div><section class="hero"><div class="wrap"><div><h1>${TITLE}: Interactive Study &amp; Game Studio</h1><p>Atoms, bonds, energy and reactions in three steps: study each idea by moving things, test it in the lab, then win its game.</p><a class="go" href="#${go}">${P.last ? 'Carry on' : 'Start unit 1'}</a></div>${heroPic}</div></section>
 <section class="stats" aria-label="Your progress"><div class="wrap"><div><b>${P.xp}</b><span>Total XP</span></div><div><b>${Math.round(D / L * 100)}%</b><span>Study done, ${D} of ${L} lessons</span></div><div><b>${S}/${BOOK.length * 3}</b><span>Stars earned</span></div><div><b>${rank()}</b><span>Rank, best streak ${P.best}</span></div></div></section>
-<div class="wrap"><section class="sec"><h2>Units</h2><p>Each card shows your lessons, lab missions and game stars.</p><div class="cards">${BOOK.map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}</div></article>`).join('')}</div>
+<div class="wrap"><section class="sec"><h2>Units</h2><p>Each card shows your lessons, lab missions and game stars.</p><div class="cards">${BOOK.map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}${c.exam ? `<a class="btn quiet exb" href="#ch${c.id}-exam">${EXAMS.join('/')} questions <small>${solved(c)}/${c.exam.length}</small></a>` : ''}</div></article>`).join('')}</div>
 <div class="duo"><div class="slab"><h2>Reference vault</h2><p>${sum(BOOK.map(c => c.vault.length))} laws, formulas and definitions, each linked to its lesson.</p><a class="btn" href="#vault">Search the vault</a></div><div class="slab r"><h2>Final arena</h2><p>${BOOK.length * 2} questions against the clock, two from every unit.${P.boss ? ` Your best grade is <b>${P.boss.g}</b> (${P.boss.p}%).` : ''}</p><a class="btn" href="#arena">Enter the arena</a></div></div></section></div>
 <footer><div class="wrap row"><span>Follows NCERT Chemistry, Textbook for Class XI, Parts I and II (2026-27). An independent study aid, not an NCERT product. Progress is saved in this browser only.</span><span class="row"><button type="button" class="btn quiet" id="mov" aria-pressed="${Motion.on}">Animations: ${Motion.on ? 'on' : 'off'}</button><button type="button" class="btn quiet" id="reset">Reset progress</button></span></div></footer>`;
   runLine($('.bug'));
@@ -2826,7 +3385,7 @@ function confirmBox(t, p, yes, then) {
 }
 
 /* ---------- chapter ---------- */
-const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Unit steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game']].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
+const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Unit steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game'], ...(c.exam ? [['exam', EXAMS.join('/')]] : [])].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
 function study(c, n) {
   if (n == null) { n = c.lessons.findIndex((_, i) => !P.lessons[c.id + '-' + i]); if (n < 0) n = 0; }
   n = cl(n, 0, c.lessons.length - 1); const l = c.lessons[n], key = c.id + '-' + n;
@@ -2910,10 +3469,44 @@ function result(c, won) {
   const r = run, s = won ? r.hearts : 0, best = r.score > (P.high[c.id] || 0);
   if (s > (P.stars[c.id] || 0)) P.stars[c.id] = s; if (best) P.high[c.id] = r.score;
   const xp = Math.round(r.score / 20); save(); if (won) Sound.play('level'); if (xp) addXP(xp, 'game score');
-  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'cheer' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button><a class="btn quiet" href="#home">All units</a></div></div>`);
+  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'cheer' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button>${c.exam ? `<a class="btn quiet" href="#ch${c.id}-exam">${EXAMS.join('/')} questions</a>` : ''}<a class="btn quiet" href="#home">All units</a></div></div>`);
   $('#again').onclick = () => { start(c); game(c); toClimb(); }; scrollTo(0, 0);
 }
 const rows = a => a.map(([t, x, n, href, l]) => `<div><span>${esc(t)}</span><span>${x} of ${n}${x < n ? `, <a href="${href}">${l}</a>` : ''}</span>${track(x / n * 100)}</div>`).join('');
+
+/* ---------- exam questions ----------
+   c.exam lists a chapter's questions (src/ex*.js). A question has four options in o, with the right one at place a, or a number n to type in, right to within tol. */
+function exam(c, n) {
+  const L = c.exam, kinds = EXAMS.filter(k => L.some(q => kindOf(q) === k)), of = k => L.map((_, i) => i).filter(i => kindOf(L[i]) === k), next = k => { const s = of(k), i = s.find(i => markOf(L[i]) !== 1); return i ?? s[0]; };
+  if (n == null || !L[n]) n = next(kinds.includes(P.examOf) ? P.examOf : kinds[0]);
+  const q = L[n], kind = kindOf(q), set = of(kind), at = set.indexOf(n), href = i => `#ch${c.id}-exam-${i + 1}`, para = t => [].concat(t).map(x => `<p>${T(x)}</p>`).join('');
+  P.last = `ch${c.id}-exam-${n + 1}`; P.examOf = kind; save();
+  const chip = i => { const m = markOf(L[i]); return `<a href="${href(i)}" class="${m === 1 ? 'ok' : m === 0 ? 'no' : ''}" ${i === n ? 'aria-current="page"' : ''} aria-label="Question ${set.indexOf(i) + 1}${m === 1 ? ', solved' : m === 0 ? ', not right yet' : ''}">${set.indexOf(i) + 1}${m === 1 ? I.tick : ''}</a>`; };
+  app.innerHTML = frame(c, 'exam', `<div class="exam">${kinds.length > 1 ? `<nav class="kinds" aria-label="Exam">${kinds.map(k => `<a href="${href(k === kind ? n : next(k))}" ${k === kind ? 'aria-current="page"' : ''}>${k}</a>`).join('')}</nav>` : ''}<nav class="nums" aria-label="${kind} questions"></nav><article class="ques"><header><h2>${esc(q.ex)} ${q.y || 'level'}</h2><p>${q.y ? esc(q.d) : 'Practice question, not from a past paper'}</p></header><div id="ask"></div></article><div class="row" id="end"></div>
+<p class="note">${L.some(q => q.y) ? 'A year means that the question was asked in that exam. The numbers and options are the paper’s own; the wording is shortened a little and the pictures are redrawn. ' : ''}${L.some(q => !q.y) ? 'A question marked “level” was written for this app. ' : ''}The step by step answers are ours.</p></div>`);
+  const marks = () => { $('.nums').innerHTML = set.map(chip).join(''); }; marks();
+  const go = set[at + 1] ?? (kinds.length > 1 ? next(kinds[(kinds.indexOf(kind) + 1) % kinds.length]) : null);
+  $('#end').innerHTML = at + 1 < set.length ? `<a class="btn quiet" href="${href(go)}">Next question</a>` : go != null ? `<a class="btn quiet" href="${href(go)}">Go to ${kindOf(L[go])} questions</a>` : '<a class="btn quiet" href="#home">All units</a>';
+  const put = () => {
+    $('#ask').innerHTML = `<div class="q">${para(q.q)}${q.v ? `<div class="fig">${q.v}</div>` : ''}${q.o ? `<div class="ops">${q.o.map((t, i) => `<button type="button" data-i="${i}"><span>${T(t)}</span></button>`).join('')}</div>` : `<form class="typed"><label for="num">Type your answer as a number</label><div class="row"><input id="num" inputmode="decimal" autocomplete="off" enterkeyhint="go"><button type="button" class="btn">Check</button></div><p class="say no" role="alert"></p></form>`}<div class="row" id="peek"><button type="button" class="btn quiet" data-show>Show the answer</button></div><div class="fb" aria-live="polite"></div></div>`;
+    const fb = $('#ask .fb');
+    /* got: true, false, or null when only the answer was asked for */
+    const end = (got, picked) => {
+      $('#peek').remove(); app.querySelectorAll('.ops button').forEach((b, i) => { b.disabled = true; if (i === q.a) { b.classList.add('yes'); b.insertAdjacentHTML('beforeend', '<em>Correct</em>'); } else if (i === picked) { b.classList.add('nope'); b.insertAdjacentHTML('beforeend', '<em>Your pick</em>'); } });
+      app.querySelectorAll('.typed input, .typed button').forEach(b => { b.disabled = true; });
+      fb.innerHTML = `<div class="sol pop"><h3 class="${got === false ? 'b' : 'g'}">${got ? 'Correct' : got === false ? 'Not this time' : 'The answer'}</h3><p>Answer: <b>${T(q.o ? q.o[q.a] : q.ans)}</b></p>${q.sv ? `<div class="fig">${q.sv}</div>` : ''}<h4>Step by step</h4><ol>${q.s.map(x => `<li><span>${T(x)}</span></li>`).join('')}</ol><p class="tip"><b>Remember:</b> ${T(q.tip)}</p></div><div class="row"><button type="button" class="btn quiet" data-again>Try it again</button><a class="btn quiet" href="#ch${c.id}-study-${q.les + 1}">Go over the lesson</a></div>`;
+      fb.querySelector('[data-again]').onclick = () => { Sound.play('tap'); put(); $('.ques').scrollIntoView?.({ block: 'start' }); };
+      $('#end a').classList.remove('quiet');
+      Sound.play(got ? 'good' : got === false ? 'bad' : 'tap');
+      if (got != null && markOf(q) !== 1) { P.exam = P.exam || {}; P.exam[q.id] = got ? 1 : 0; save(); if (got) addXP(15, 'exam question solved'); marks(); }
+      fb.scrollIntoView?.({ block: 'nearest' });
+    };
+    $('[data-show]').onclick = () => end(null);
+    if (q.o) $('.ops').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) end(+b.dataset.i === q.a, +b.dataset.i); };
+    else { const check = () => { const t = $('#num').value.trim().replace(',', '.').replace('−', '-'), v = t === '' ? NaN : Number(t), odd = Number.isNaN(v); $('.typed .say').textContent = odd ? 'Type a number, such as 2.5' : ''; if (!odd) end(Math.abs(v - q.n) <= q.tol + 1e-9); }; $('.typed button').onclick = check; $('.typed').onsubmit = e => { e.preventDefault(); check(); }; }
+  };
+  put(); const cur = $('.nums [aria-current]'), box = $('.nums'); if (box.scrollWidth > box.clientWidth) box.scrollLeft = cur.offsetLeft - 16;
+}
 
 /* ---------- vault ---------- */
 const VF = { q: '', c: '' };
@@ -2966,8 +3559,8 @@ function refreshBar() {
 }
 let here = '';
 function route(e) {
-  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game)(?:-(\d+))?$/), c = m && ch(m[1]);
-  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else home();
+  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game|exam)(?:-(\d+))?$/), c = m && ch(m[1]);
+  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c), exam: () => c.exam ? exam(c, m[3] ? m[3] - 1 : null) : study(c, null) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else home();
   here = h; refreshBar(); if (e) { scrollTo(0, 0); const t = app.querySelector('h1'); if (t) { t.tabIndex = -1; t.style.outline = 'none'; t.focus({ preventScroll: true }); } }
 }
 addEventListener('hashchange', route); route();
@@ -2977,7 +3570,7 @@ addEventListener('hashchange', route); route();
    It keeps its own saved progress, so a learner's progress is not touched. */
 const CHK = '-check', wait = ms => new Promise(r => setTimeout(r, ms));
 async function selfTest(opt = {}) {
-  const F = [], N = { checks: 0, lessons: 0, widgets: 0, states: 0, modes: 0, allModes: 0, parts: 0, heard: 0, moving: 0, missions: 0, wins: 0, losses: 0, answers: 0, vault: 0, arena: 0 }, real = typeof document.elementFromPoint === 'function', D = document;
+  const F = [], N = { checks: 0, lessons: 0, widgets: 0, states: 0, modes: 0, allModes: 0, parts: 0, heard: 0, moving: 0, missions: 0, wins: 0, losses: 0, answers: 0, vault: 0, arena: 0, exam: 0 }, real = typeof document.elementFromPoint === 'function', D = document;
   const ok = (c, ...m) => { N.checks++; if (!c && F.length < 200) F.push(m.join(' ')); return c; };
   const base = KEY.replace(CHK, ''); KEY = base + CHK; const seenBefore = sessionStorage.getItem(KEY); Sound.on = false;
   const note = D.createElement('div'); note.className = 'check'; D.body.append(note); const tell = t => { note.textContent = t; };
@@ -3017,7 +3610,7 @@ async function selfTest(opt = {}) {
     const back = async () => { for (const [k, v] of want) { const i = row(k); if (i < 0 && !lost) { lost = 1; await fresh(); lost = 0; return; } if (i >= 0 && S()[k] !== v) await pickO(k, v); } }, fresh = async () => { await go2('home'); await go2(home); await back(); };
     /* it must move after Play, stand still when paused, hear the buttons while it is paused, and move on */
     const runs = async () => {
-      if (!label()) return; rb().scrollIntoView?.({ block: 'center', behavior: 'instant' }); if (/^Play/.test(label())) press(rb(), at); D.querySelector('#wid .pic').scrollIntoView?.({ block: 'center', behavior: 'instant' }); let p = pic(); for (let i = 0; i < 90 && pic() === p; i++) await wait(60); if (pic() !== p) N.moving++; else if (/^Pause/.test(label())) ok(false, here1(), 'does not move after Play');
+      if (!label()) return; rb().scrollIntoView?.({ block: 'center', behavior: 'instant' }); if (/^Play/.test(label())) press(rb(), at); D.querySelector('#wid .pic').scrollIntoView?.({ block: 'center', behavior: 'instant' }); let p = pic(); for (let i = 0; i < 260 && pic() === p && (i < 90 || /^Pause/.test(label())); i++) await wait(60); if (pic() !== p) N.moving++; else if (/^Pause/.test(label())) ok(false, here1(), 'does not move after Play');
       if (!/^Pause/.test(label())) return; press(rb(), at); if (!label()) return; ok(/^Play/.test(label()), here1(), 'pause button'); await wait(40); p = pic(); await wait(120); ok(p === pic(), here1(), 'moves while paused');
       for (const c of C().filter(c => c[0] === 'b').slice(0, 6)) { if (/^Pause/.test(label())) { press(rb(), at); await wait(30); } const i = C().findIndex(q => q[0] === 'b' && q[1] === c[1]); if (i < 0) continue; const a = twin(S()), q = box(); press(el(i), at + ' ' + c[1]); await wait(30); N.heard++; if (box() === q) { a.still = false; const b = twin(a); (typeof w.c === 'function' ? w.c(b) : w.c).find(q => q[0] === 'b' && q[1] === c[1])[2](b); ok(!starts(w, a, b), here1(), 'does nothing while paused:', c[1]); } }
       await back(); if (/^Play/.test(label())) { press(rb(), at); ok(!/^Play/.test(label()), here1(), 'play button'); } };
@@ -3041,8 +3634,24 @@ async function selfTest(opt = {}) {
   const missed = (home, at, w) => { const C = s => (typeof w.c === 'function' ? w.c(s) : w.c) || [], q = [twin(typeof w.s === 'function' ? w.s() : w.s)], met = new Set(); while (q.length) { const s = q.pop(), L = C(s), m = L.filter(k => k[0] === 'o').map(k => k[1] + '=' + s[k[1]]).join(); if (met.has(m)) continue; met.add(m); N.allModes++; const r = w.d(s) || {};
       for (const k of ['', ...L.filter(k => k[0] !== 'o').map(k => k[1]), ...(r.ts || []).map(z => 'part ' + z[0]), ...(r.hs || []).map(z => 'handle ' + z[0])]) { N.parts++; ok(did.has([home, m, k].join('|')), `${at} [${m}]`, 'never tried:', k || 'the combination itself'); }
       for (const k of L) if (k[0] === 'o') for (const v of k[3]) { const u = twin(s); u[k[1]] = v[0]; w.fix && w.fix(u, k[1]); q.push(u); } } };
-  const play = async (ops, at) => { for (const [k, a, b, c] of ops) { if (k === 'o') { const i = labC.lab.w, u = typeof i.c === 'function' ? i.c(labS.s) : i.c, q = u.find(x => x[0] === 'o' && x[1] === a); press(ok(q, at, 'choice missing', a) && ctl(a, q[3].findIndex(x => x[0] === b)), at); } else if (k === 'r') slide(ctl(a), b, at); else if (k === 'b') for (let z = 0; z < (b || 1); z++) press(ctl(a), at); else if (k === 'd') drag(a, b, c, at); else if (k === 't') tap(a, at); else if (k === 'w') { if (/Play/.test(runBtn()?.textContent)) runBtn().click(); await wait(a * 1000 * (opt.fast || 1)); } look(at, 1); } };
+  const play = async (ops, at) => { for (const [k, a, b, c] of ops) { if (k === 'o') { const i = labC.lab.w, u = typeof i.c === 'function' ? i.c(labS.s) : i.c, q = u.find(x => x[0] === 'o' && x[1] === a); press(ok(q, at, 'choice missing', a) && ctl(a, q[3].findIndex(x => x[0] === b)), at); } else if (k === 'r') slide(ctl(a), b, at); else if (k === 'b') for (let z = 0; z < (b || 1); z++) press(ctl(a), at); else if (k === 'd') drag(a, b, c, at); else if (k === 't') tap(a, at); else if (k === 'w') { if (real) D.querySelector('#wid .pic').scrollIntoView({ block: 'center', behavior: 'instant' }); /* on a small screen the button can sit below the picture, which moves only while it can be seen */ if (/Play/.test(runBtn()?.textContent)) runBtn().click(); await wait(a * 1000 * (opt.fast || 1)); } look(at, 1); } };
   const answer = (text, right) => { const e = D.createElement('div'); e.innerHTML = T(text); const b = all('.ops button').filter(b => (b.firstElementChild.innerHTML === e.innerHTML) === right)[0]; press(b, 'answer', !right); };
+  /* every JEE or NEET question: a wrong answer, tried again, the right one, then only shown; the marks, the links and the switch between the exams */
+  const exams = async c => {
+    const L = c.exam, K = L ? EXAMS.filter(k => L.some(q => kindOf(q) === k)) : []; await go2('home'); await go2(`ch${c.id}-exam`); ok(all('.tabs a').length === (L ? 4 : 3), `Unit ${c.id}`, 'tabs'); if (!L) { ok($('.les'), `Unit ${c.id}`, 'no questions, so the lessons should show'); return; }
+    for (let i = 0; i < L.length; i++) {
+      const q = L[i], at = `Unit ${c.id}, ${q.ex} ${q.y || 'level'} question ${i + 1}`, set = L.filter(x => kindOf(x) === kindOf(q)), wrong = async () => { if (q.o) press(all('.ops button')[(q.a + 1) % 4], at); else { $('#num').value = String(q.n + 10 * (q.tol || 1) + 1); press($('.typed button'), at); } }, right = async () => { if (q.o) press(all('.ops button')[q.a], at); else { $('#num').value = String(q.n); press($('.typed button'), at); } };
+      tell(`${at}. ${F.length} problems so far.`); await go2(`ch${c.id}-exam-${i + 1}`); look(at); ok($('.ques h2').textContent === `${q.ex} ${q.y || 'level'}`, at, 'heading'); ok($('.kinds [aria-current]')?.textContent === kindOf(q) || K.length === 1, at, 'exam not marked'); ok(all('.nums a').length === set.length && parseInt($('.nums [aria-current]').textContent) === set.indexOf(q) + 1, at, 'number strip'); ok(q.o ? all('.ops button').length === 4 : $('#num'), at, 'place to answer'); ok(!q.v || $('.ques .fig svg'), at, 'picture missing'); figs(at);
+      if (!q.o) { $('#num').value = 'x'; press($('.typed button'), at); ok(/Type a number/.test($('.typed .say').textContent) && !$('.sol'), at, 'letters taken as an answer'); }
+      const had = P.xp; await wrong(); ok(/Not this time/.test($('.fb').textContent) && markOf(q) === 0 && P.xp === had, at, 'wrong answer taken'); look(at + ', solution'); figs(at + ', solution'); ok(all('.fb ol li').length === q.s.length && $('.fb .tip'), at, 'steps'); ok(!q.o || all('.ops .yes').length === 1 && all('.ops .nope').length === 1, at, 'right and wrong not marked'); press($('[data-again]'), at); ok(!$('.sol'), at, 'try again');
+      await right(); ok(/Correct/.test($('.fb h3').textContent) && markOf(q) === 1 && P.xp === had + 15, at, 'right answer refused'); ok($('.nums [aria-current]').classList.contains('ok'), at, 'not ticked'); press($('[data-again]'), at); await right(); ok(P.xp === had + 15, at, 'points given twice'); press($('[data-again]'), at); press($('[data-show]'), at); ok(/The answer/.test($('.fb h3').textContent) && markOf(q) === 1 && P.xp === had + 15, at, 'only shown');
+      const le = $('.fb a').getAttribute('href').slice(1), nx = $('#end a').getAttribute('href').slice(1); press($('.fb a'), at); await wait(20); ok($('.les h2') && $('.les h2').textContent === c.lessons[q.les].t && location.hash === '#' + le, at, 'lesson link'); await go2(`ch${c.id}-exam-${i + 1}`); press($('#end a'), at); await wait(20); ok(location.hash === '#' + nx && ($('.ques') || nx === 'home'), at, 'next link'); N.exam++;
+    }
+    const at = `Unit ${c.id}, exam links`; for (const k of K.length > 1 ? K.concat(K) : []) { await go2(`ch${c.id}-exam`); press(all('.kinds a').find(a => a.textContent === k), at); await wait(20); ok($('.kinds [aria-current]').textContent === k && $('.ques h2').textContent.startsWith(k), at, k); await go2('home'); await go2(`ch${c.id}-exam`); ok($('.ques h2').textContent.startsWith(k), at, 'last exam not remembered', k); for (let j = 0; j < all('.nums a').length; j++) { press(all('.nums a')[j], at); await wait(20); ok(parseInt($('.nums [aria-current]').textContent) === j + 1, at, 'number', j + 1); } }
+    await go2('home'); const b = $(`a[href="#ch${c.id}-exam"]`); ok(b && b.textContent.includes(`${L.length}/${L.length}`), at, 'card count'); look('home, exam done'); press(b, at); await wait(20); ok($('.ques'), at, 'card button');
+  };
+  /* labels of the still pictures of a question: inside the picture and not on top of each other */
+  const figs = at => { if (!real) return; for (const s of all('.ques .fig svg')) { const b = s.getBoundingClientRect(), T = [...s.querySelectorAll('text')].filter(e => e.textContent.trim() && !e.closest('[transform]')).map(e => [e.getBoundingClientRect(), e.textContent]); ok(b.width > 150, at, 'picture too small'); T.forEach(([r, x], i) => { ok(r.left >= b.left - 2 && r.right <= b.right + 2 && r.top >= b.top - 3 && r.bottom <= b.bottom + 4, at, 'label sticks out:', x); for (let j = 0; j < i; j++) { const p = T[j][0], ox = Math.min(p.right, r.right) - Math.max(p.left, r.left), oy = Math.min(p.bottom, r.bottom) - Math.max(p.top, r.top); if (ox > 3 && oy > Math.min(p.height, r.height) * .42) ok(false, at, 'labels overlap:', x, '/', T[j][1]); } }); } };
   let labC, labS; const units = BOOK.filter(c => !opt.only || opt.only.includes(c.id));
   if (!seenBefore) {
     P = FRESH(); P.sound = false; save(); run = boss = null; const keepMount = lab.keep; lab.keep = m => { labS = m; };
@@ -3057,13 +3666,14 @@ async function selfTest(opt = {}) {
           if (ok(P.lessons[c.id + '-' + i] && $('.say.ok'), at, 'not marked as done')) N.lessons++; if (real) ok(D.documentElement.scrollWidth <= innerWidth + 1, at, 'page wider than the screen');
         }
         const at = `Unit ${c.id}, lab`; tell(`${at}. ${F.length} problems so far.`); await go2(`ch${c.id}-lab`); labC = c; ok(!all('.mis .done').length, at, 'mission done at the start');
-        for (let m = 0; m < 3; m++) { await go2(`ch${c.id}-lab`); try { await play(c.lab.sol[m], `${at}, mission ${m + 1}`); } catch (e) { ok(false, at, 'stopped:', e.message); } await wait(60); if (ok(P.missions[c.id + '-' + m] && all('.mis li')[m].classList.contains('done'), at, 'mission', m + 1, 'not reached')) N.missions++; }
+        for (let m = 0; m < 3; m++) { await go2(`ch${c.id}-lab`); try { await play(c.lab.sol[m], `${at}, mission ${m + 1}`); } catch (e) { ok(false, at, 'stopped:', e.message); } await wait(60); for (let z = 0; z < 100 && !P.missions[c.id + '-' + m]; z++) await wait(100 * (opt.fast || 1)); /* a slow phone needs longer for the same movement */ if (ok(P.missions[c.id + '-' + m] && all('.mis li')[m].classList.contains('done'), at, 'mission', m + 1, 'not reached')) N.missions++; }
         await go2(`ch${c.id}-lab`); try { await work(at, c.lab.w); } catch (e) { ok(false, at, 'stopped:', e.message); }
         for (const win of [true, false]) {
           const at = `Unit ${c.id}, game`; tell(`${at}. ${F.length} problems so far.`); await go2('home'); await go2(`ch${c.id}-game`); press($('#go') || $('#again'), at); let k = 0;
           for (; k < 20 && D.getElementById('ask'); k++) { const q = run.q; ok(all('.ops button').length === 4, at, 'options'); look(at + ': ' + q.q.slice(0, 40)); if (k === 2) { press($('[data-hint]'), at); ok(!$('.hint').hidden, at, 'hint'); } answer(q.o[0], win); N.answers++; ok(all('.sol li').length, at, 'solution'); press($('.fb button'), at); }
           if (win) { if (ok(k === 12 && P.stars[c.id] === 3 && /You reached the flag/.test(app.textContent), at, 'cannot be won')) N.wins++; } else if (ok(k === 3 && /Out of hearts/.test(app.textContent), at, 'cannot be lost')) N.losses++; look(at);
         }
+        await exams(c);
       }
       tell('Vault'); await go2('vault'); look('vault'); const cards = all('.vault article').length; ok(cards === sum(BOOK.map(c => c.vault.length)), 'vault', 'cards'); N.vault = cards; const vq = $('#vq'); vq.value = 'mole'; vq.dispatchEvent(new Event('input', { bubbles: true })); ok(all('.vault article').length > 0 && all('.vault article').length < cards, 'vault', 'search'); vq.value = 'zzz'; vq.dispatchEvent(new Event('input', { bubbles: true })); ok(/Nothing/.test($('#vn').textContent), 'vault', 'empty search'); vq.value = ''; vq.dispatchEvent(new Event('input', { bubbles: true }));
       for (const a of all('.vault a').filter((_, i) => i % 9 === 0).map(a => a.getAttribute('href').slice(1))) { await go2(a); ok($('.les h2'), 'vault', 'link', a); }
@@ -3074,8 +3684,8 @@ async function selfTest(opt = {}) {
   /* second half, after a real reload: is the progress still there? */
   const old = JSON.parse(sessionStorage.getItem(KEY) || '{"F":[],"N":{}}'); if (seenBefore) { F.push(...old.F); Object.assign(N, old.N); }
   let kept = null; try { kept = JSON.parse(localStorage.getItem(KEY)); } catch { } ok(old.P && JSON.stringify(kept) === JSON.stringify(old.P), 'reload', 'progress was not kept'); localStorage.removeItem(KEY); sessionStorage.removeItem(KEY);
-  note.remove(); const L = sum(units.map(c => c.lessons.length)), done = N.lessons === L && N.missions === units.length * 3 && N.wins === units.length && N.losses === units.length;
-  app.innerHTML = `<div class="wrap sec prose" id="report"><h1>${!F.length && done ? 'Every part works here' : `${F.length} problem${F.length === 1 ? '' : 's'} found`}</h1><p>Screen ${innerWidth} by ${innerHeight} pixels, animations ${Motion.on ? 'on' : 'off'}.</p>${table(['Part', 'Worked'], [['Lessons, each with its example and check', `${N.lessons} of ${L}`], ['Interactive pictures', N.widgets], ['Combinations of choices', `${N.modes} of ${N.allModes}`], ['Buttons, sliders, parts and handles in them', N.parts - N.allModes], ['Pictures that move, paused and played', N.moving], ['Buttons pressed while paused', N.heard], ['Lab missions', `${N.missions} of ${units.length * 3}`], ['Games won to the flag', `${N.wins} of ${units.length}`], ['Games lost at the third heart', `${N.losses} of ${units.length}`], ['Game answers', N.answers], ['Vault cards', N.vault], ['Arena questions', N.arena], ['Screens looked at', N.states], ['Single checks', N.checks]])}${F.length ? `<ol>${F.slice(0, 80).map(f => `<li>${esc(f)}</li>`).join('')}</ol>` : ''}<p>Your own progress was not touched.</p><a class="btn" href="#home" id="back">Back to the app</a></div>`;
+  note.remove(); const L = sum(units.map(c => c.lessons.length)), done = N.lessons === L && N.missions === units.length * 3 && N.wins === units.length && N.losses === units.length && N.exam === sum(units.map(c => (c.exam || []).length));
+  app.innerHTML = `<div class="wrap sec prose" id="report"><h1>${!F.length && done ? 'Every part works here' : `${F.length} problem${F.length === 1 ? '' : 's'} found`}</h1><p>Screen ${innerWidth} by ${innerHeight} pixels, animations ${Motion.on ? 'on' : 'off'}.</p>${table(['Part', 'Worked'], [['Lessons, each with its example and check', `${N.lessons} of ${L}`], ['Interactive pictures', N.widgets], ['Combinations of choices', `${N.modes} of ${N.allModes}`], ['Buttons, sliders, parts and handles in them', N.parts - N.allModes], ['Pictures that move, paused and played', N.moving], ['Buttons pressed while paused', N.heard], ['Lab missions', `${N.missions} of ${units.length * 3}`], ['Games won to the flag', `${N.wins} of ${units.length}`], ['Games lost at the third heart', `${N.losses} of ${units.length}`], ['Game answers', N.answers], ['Exam questions', `${N.exam} of ${sum(units.map(c => (c.exam || []).length))}`], ['Vault cards', N.vault], ['Arena questions', N.arena], ['Screens looked at', N.states], ['Single checks', N.checks]])}${F.length ? `<ol>${F.slice(0, 80).map(f => `<li>${esc(f)}</li>`).join('')}</ol>` : ''}<p>Your own progress was not touched.</p><a class="btn" href="#home" id="back">Back to the app</a></div>`;
   $('#back').onclick = () => { location.hash = 'home'; location.reload(); }; selfTest.last = { F, N, done };
 }
 const maybeCheck = () => { let again = false; try { again = !!sessionStorage.getItem(KEY.replace(CHK, '') + CHK); } catch { } if (location.hash === '#selftest' || again && !run && !boss && performance.now() < 4000) setTimeout(() => selfTest(), 60); };
