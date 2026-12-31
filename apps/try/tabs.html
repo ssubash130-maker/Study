@@ -1,0 +1,18 @@
+<!DOCTYPE html><meta charset=utf-8><title>Tabs trial</title><meta name=robots content=noindex><body style="margin:4px;background:#888"><pre id=o style="background:#fff;margin:0 0 4px;white-space:pre-wrap;font-size:12px">running</pre><div id=f></div><script>
+const o=document.getElementById('o'),wait=t=>new Promise(r=>setTimeout(r,t)),out=[];
+async function one(w,i){const f=document.createElement('iframe');f.width=w;f.height=560;f.style.border=0;f.setAttribute('aria-hidden','true');
+ const go=()=>new Promise(r=>f.addEventListener('load',r,{once:true}));
+ let l=go();f.src='index.html?t='+Date.now()+i;document.getElementById('f').append(f);await l;await wait(400);
+ let d=f.contentDocument,a=d.querySelectorAll('main li a')[i],want=a.href,name=a.getAttribute('aria-label')||a.textContent.trim().replace(/\s+/g,' ');
+ a.scrollIntoView({block:'center',behavior:'instant'});await wait(150);
+ const b=a.getBoundingClientRect(),hit=d.elementFromPoint(b.left+b.width/2,b.top+b.height/2),ok=!!hit&&a.contains(hit),fit=b.left>=0&&b.right<=d.documentElement.clientWidth+.5;
+ l=go();(ok?hit.closest('a'):a).click();await l;await wait(900);
+ const u=f.contentWindow.location.href,h=f.contentDocument.querySelector('h1');
+ out.push([w,String(i).padStart(2),name,'uncovered '+ok,'fits '+fit,'address right '+(u.split('#')[0]===want),'opened: '+(h?h.textContent.trim().slice(0,34):'NOTHING')].join(' | '));f.remove()}
+async function jump(w,c){const f=document.createElement('iframe');f.width=w;f.height=560;f.style.border=0;const l=new Promise(r=>f.addEventListener('load',r,{once:true}));f.src='index.html?j='+Date.now()+c;document.getElementById('f').append(f);await l;await wait(400);
+ const d=f.contentDocument,a=d.querySelector('nav a[href="#class-'+c+'"]'),b=a.getBoundingClientRect(),hit=d.elementFromPoint(b.left+b.width/2,b.top+b.height/2),ok=!!hit&&a.contains(hit);(ok?hit:a).click();await wait(1800);
+ const y=d.getElementById('class-'+c).getBoundingClientRect().top;jumps.push(w+' Class '+c+' button uncovered '+ok+', section now at '+y.toFixed(0)+' px, moved '+(f.contentWindow.scrollY>50));f.remove()}
+const jumps=[];
+(async()=>{await wait(1500);try{await Promise.all([[375,11],[375,12],[320,11],[320,12]].map(x=>jump(...x)));for(const w of[375,320])for(let k=0;k<10;k+=5)await Promise.all([0,1,2,3,4].map(j=>one(w,k+j)));
+ o.textContent=jumps.sort().join('\n')+'\n'+out.sort().join('\n')+'\nDONE '+out.filter(s=>/uncovered true \| fits true \| address right true \| opened: NCERT/.test(s)).length+' of 20 good'}catch(e){o.textContent='ERROR '+e+'\n'+out.join('\n')}})()
+</script>
