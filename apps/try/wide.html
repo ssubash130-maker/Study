@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Width probe</title></head><body><pre id="o" style="white-space:pre-wrap;font-size:13px">running</pre>
+<iframe id="f" style="width:320px;height:680px;border:3px solid"></iframe>
+<script>
+const f=document.getElementById('f'),o=document.getElementById('o'),W=s=>new Promise(r=>setTimeout(r,s));
+(async()=>{f.style.width=(new URLSearchParams(location.search).get('w')||320)+'px';f.style.boxSizing='border-box';f.src='../../physics12/try/?trial#home';await new Promise(r=>f.onload=r);await W(600);
+const w=f.contentWindow,d=f.contentDocument,R=[],seen={};let hits=0,looks=0;
+for(let i=0;i<60;i++){w.location.hash='ch'+(1+i%14)+'-exam-'+(1+i%10);await W(60);const b=d.querySelectorAll('.ops button');if(b.length)b[i%b.length].click();await W(i%7*60);w.location.hash='home';
+for(let k=0;k<14;k++){await W(k<6?12:60);looks++;const s=d.documentElement.scrollWidth;if(s>w.innerWidth){hits++;
+const A=[...d.querySelectorAll('body *')].map(e=>[e,e.getBoundingClientRect()]).filter(([e,r])=>r.width&&r.right>d.documentElement.clientWidth+1&&!e.closest('.bug')&&!e.closest('.hero svg')).slice(0,6).map(([e,r])=>e.tagName+'.'+(e.className.baseVal??e.className)+' '+r.left.toFixed(0)+'-'+r.right.toFixed(0)+' "'+e.textContent.slice(0,24)+'"');
+const t='scroll '+s+' inner '+w.innerWidth+' client '+d.documentElement.clientWidth+' look '+k+' :: '+A.join(' | ');const key=A.join().slice(0,60)+k;if(!seen[key]){seen[key]=1;R.push('round '+i+' '+t)}}}}
+o.textContent='done '+hits+' of '+looks+' looks\n'+R.slice(0,20).join('\n')})();
+</script></body></html>
