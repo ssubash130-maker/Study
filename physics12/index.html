@@ -53,7 +53,7 @@ b.v{font-family:"Times New Roman",Cambria,Georgia,serif;font-size:1.08em}.run{ju
 .hero .go{margin:18px 0 22px}.hero svg{width:calc(100% + 32px);max-width:none;margin-inline:-16px}
 .stats{background:var(--on);color:#fff}
 .stats .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding-block:18px}
-.stats b{display:block;font:800 26px/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
+.stats b{display:block;font:800 clamp(18px,6.2vw,26px)/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
 .sec{padding-block:30px}.sec>h2+p{color:var(--soft);margin:6px 0 18px;max-width:60ch}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--panel);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:space-between}
@@ -79,7 +79,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .head{background:var(--hero);color:var(--on)}.head .wrap{display:flex;gap:14px;align-items:center;padding-block:16px}
 .head svg{width:60px;height:60px;flex:none}.head .wrap>div{flex:1}.head h1{font-size:clamp(25px,6vw,38px)}.head p{font-size:15px}
 .tabs{background:var(--hero);color:var(--on)}.tabs .wrap{display:flex;gap:4px}
-.tabs a{flex:1;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
+.tabs a{flex:1 1 auto;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
 .tabs a[aria-current]{background:var(--bg);color:var(--ink)}
 .study{display:grid;gap:22px;padding-block:18px 40px}
 .steps{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px;margin:-3px}
@@ -122,6 +122,11 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .mis li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:14px;padding:13px}.mis svg{width:28px;height:28px;fill:none;stroke:var(--soft);stroke-width:2}
 .mis .done{background:var(--green2)}.mis .done svg{stroke:var(--green)}
 .lab .pic svg{max-width:820px}
+.exam{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-block:18px 40px;max-width:820px}.kinds{display:flex;gap:6px;padding:4px;border-radius:15px;background:var(--panel)}.kinds a{flex:1;display:grid;place-items:center;min-height:46px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:750}.kinds a[aria-current]{background:var(--blue);color:var(--bg)}
+.nums{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px}.nums a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:46px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:750}.nums a[aria-current]{border-color:var(--ink)}.nums .ok{background:var(--green2);border-color:var(--green)}.nums .no{background:var(--red2);border-color:var(--red)}.nums .ok[aria-current],.nums .no[aria-current]{border-color:var(--ink)}.nums svg{width:16px;height:16px;fill:none;stroke:var(--green);stroke-width:3.5}
+.ques{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.ques h2{font-size:23px}.ques header p,.exam .note{color:var(--soft);font-size:15px}.ques .q>p{font-weight:500}.ques .sol{gap:12px}.ques .sol .fig svg{background:var(--bg)}.ques .sol h4{margin:0;font:800 17px/1.2 var(--round)}.ques .sol .tip{background:var(--sun2);border-radius:12px;padding:10px 14px}.ques .fb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.typed{display:grid;gap:8px}.typed label{font-weight:600;font-size:15px}.typed .row{flex-wrap:nowrap}.typed .btn{flex:none}.typed input{flex:1;width:120px;max-width:220px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 16px;font-size:18px}.typed .say:empty{display:none}
+.exb{grid-column:1/-1}.exb small{color:var(--soft);font-weight:650}
 .game{display:grid;gap:18px;padding-block:18px 40px;max-width:820px}
 .hud{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;font-weight:700}.hud .hearts{display:flex;gap:3px}.hud .hearts svg{width:26px;height:26px;fill:var(--line)}.hud .hearts .on{fill:var(--red)}
 .climb{background:var(--hero);border-radius:20px;overflow:hidden}.climb svg{width:100%}
@@ -188,6 +193,7 @@ function M(s) {
     if (c === '_') { i++; o += `<sub>${M(arg())}</sub>`; prev = ')'; continue; }
     if (c === '~') { i++; o += `<b class="v">${esc(arg())}</b>`; prev = 'a'; continue; }
     if (c === '"') { const j = s.indexOf('"', i + 1); o += `<span class="w">${esc(s.slice(i + 1, j))}</span>`; i = j + 1; prev = ')'; continue; }
+    const hat = s.slice(i).match(/^(î|ĵ|k\u0302)/); if (hat) { i += hat[0].length; o += `<b class="v">${hat[0]}</b>`; prev = 'a'; continue; } // unit vectors
     const w = s.slice(i).match(/^[A-Za-z]+/);
     if (w) {
       const t = w[0];
@@ -2497,11 +2503,884 @@ const par = n => n < 0 ? `(${fx(n)})` : fx(n); // brackets round a negative numb
   });
 }
 
+/* ===== ex00.js ===== */
+/* shared drawings and option lists for the JEE and NEET questions in ex*.js */
+const EX = {
+  S: (b, l, h = 180) => G.svg(b, 360, h, l),
+  w: (...p) => G.pl(p, 'ink', 2.5),
+  t: (x, y, s, c = 'ink', a = 'middle') => G.tx(x, y, s, c, 14, a),
+  AR: ['Both A and R are true, and R explains A', 'Both A and R are true, but R does not explain A', 'A is true but R is false', 'A is false but R is true'],
+  /* an AND gate, or a NAND gate with n, drawn from its left edge at x with its middle at y; the output is 34 to the right, or 42 with the bubble */
+  and: (x, y, n) => G.pa(`M${x} ${y - 16}h18a16 16 0 0 1 0 32h-18Z`, 'blue2', 'blue', 2.5) + (n ? G.ci(x + 38, y, 4, 'bg', 'blue', 2.5) : '')
+};
+
+/* ===== ex01.js ===== */
+/* JEE and NEET questions for chapter 1. The format is explained in exam-tab/README.md, and where each question was read is in exam-tab/sources.csv.
+   a is the place of the right option, counted from 0, in the order the paper printed them. */
+{
+  const S = (b, l, h = 180) => G.svg(b, 360, h, l);
+  const dip = (x1, y1, x2, y2) => G.ln(x1, y1, x2, y2, 'ink', 4) + G.ch(x1, y1, -1, 10) + G.ch(x2, y2, 1, 10); // from − to +
+  const bob = forces => { let o = G.re(76, 14, 10, 190, 'red2', 'red', 2); for (let y = 26; y < 200; y += 19) o += G.tx(66, y + 5, '+', 'red', 15); const A = [86, 40], B = [196, 150];
+    o += G.ln(86, 40, 86, 150, 'soft', 1.5, G.dash) + G.ln(...A, ...B, 'ink', 2.5) + G.dot(...A, 'ink', 4) + G.arc(...A, 34, 270, 315, 'sun', 2.5) + G.tx(108, 94, '45°', 'ink', 14) + G.tx(36, 112, 'σ', 'red', 18);
+    if (forces) o += G.ar(...B, 280, 150, 'red', 4, 11) + G.tx(300, 155, 'qE', 'red', 15) + G.ar(...B, 196, 200, 'blue', 4, 11) + G.tx(222, 196, 'mg', 'blue', 15) + G.ar(...B, 144, 98, 'green', 4, 11) + G.tx(164, 92, 'T', 'green', 15);
+    else o += G.tx(160, 88, '1 m', 'soft', 14) + G.tx(244, 155, '+10 μC', 'ink', 14);
+    return S(o + G.ci(...B, 9, 'ink', 'none', 0), forces ? 'The three forces on the bob: q E away from the sheet, its weight m g down, and the tension T along the string' : 'A charged bob on a string fixed to a charged vertical sheet. The string makes 45 degrees with the sheet', 214); };
+  const cross = field => S(G.ln(100, 100, 300, 100, 'soft', 1.5, G.dash) + dip(130, 100, 70, 100) + dip(100, 130, 100, 70) + G.tx(52, 88, 'A', 'ink', 15) + G.tx(122, 60, 'B', 'ink', 15) + G.dot(300, 100, 'ink', 5) + G.tx(316, 92, 'X', 'ink', 15) + G.tx(116, 118, 'O', 'soft', 14)
+    + (field ? G.ar(300, 100, 268, 100, 'red', 3.5, 9) + G.tx(262, 90, 'E_1', 'red', 14) + G.ar(300, 100, 300, 156, 'blue', 3.5, 9) + G.tx(320, 148, 'E_2', 'blue', 14) + G.ar(300, 100, 268, 156, 'green', 3.5, 9) + G.tx(256, 170, 'E', 'green', 15) + G.arc(300, 100, 20, 180, 240, 'sun', 2.5) + G.tx(270, 124, '60°', 'ink', 13, 'end') : ''), field ? 'At X the field of dipole A points back towards O and the field of dipole B points down, so their sum is slanted at 60 degrees to the line' : 'Dipole A lies along the line from O to X with its positive end on the far side. Dipole B stands across that line with its positive end up', field ? 184 : 160);
+  const touch = (y, a, c, b, t) => G.tx(180, y - 32, t, 'soft', 13) + [[70, a, 'A'], [c[1], c[0], ''], [290, b, 'B']].map(([x, q, n]) => q == null ? '' : G.ci(x, y, 21, q === '0' ? 'panel' : 'red2', q === '0' ? 'soft' : 'red', 2.5) + G.tx(x, y + 5, q, 'ink', 14) + (n ? G.tx(x === 70 ? 34 : 326, y + 5, n, 'ink', 15) : '')).join('');
+  BOOK.find(c => c.id === '1').exam = [
+    { id: 'jm26-0402s2-q40', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 40', les: 11,
+      q: 'Point charges of 8 μC and −2 μC sit on the x-axis at $x = 2$ cm and $x = 4$ cm. Two spheres, of radii 3 cm and 5 cm, both have their centres at the origin. What is the ratio of the electric flux through the first sphere to the flux through the second?',
+      o: ['4 : 1', '3 : 4', '4 : 3', '4 : 5'], a: 2,
+      sv: S(G.ln(20, 130, 340, 130, 'line', 2) + G.ci(180, 130, 72, 'sun2', 'sun', 2.5) + G.ci(180, 130, 118, 'none', 'green', 2.5) + G.dot(180, 130, 'ink', 4) + G.tx(168, 150, 'O', 'ink', 14) + G.ch(228, 130, 1, 11) + G.ch(276, 130, -1, 11) + G.tx(226, 112, '8 μC', 'red', 13) + G.tx(270, 160, '−2 μC', 'blue', 13) + G.tx(180, 78, '3 cm', 'ink', 13) + G.tx(180, 30, '5 cm', 'ink', 13), 'The small sphere encloses only the 8 microcoulomb charge. The large sphere encloses both charges', 256),
+      s: ['Gauss’s law says that the flux through a closed surface depends only on the charge inside it: $φ = [q_{inside}|ε_0]$.', 'The 3 cm sphere holds the charge at 2 cm. The charge at 4 cm is outside it. So $φ_1 = [8 "μC"|ε_0]$.', 'The 5 cm sphere holds both charges: $8 − 2 = 6$ μC. So $φ_2 = [6 "μC"|ε_0]$.', '$φ_1 : φ_2 = 8 : 6 = 4 : 3$'],
+      tip: 'A charge outside a closed surface sends as much flux in as it takes out, so it adds nothing to the total.' },
+    { id: 'jm26-0408s2-q41', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 41', les: 3,
+      q: ['A charge $q_1 = 3$ μC is at the point $2î + 3ĵ + 3k̂$, and a charge $q_2 = −4$ μC is at the point $î + ĵ + k̂$. Find the force on $q_2$, in newtons.', 'Use SI units and take $[1|4πε_0] = 9 × 10^{9}$.'],
+      o: ['$(12î + 24ĵ + 24k̂) × 10^{-3}$', '$(4î + 8ĵ + 8k̂) × 10^{-3}$', '$(3î + 6ĵ + 6k̂) × 10^{-3}$', '$(−4î − 8ĵ − 8k̂) × 10^{-3}$'], a: 1,
+      s: ['Draw the vector from $q_1$ to the charge you want, $q_2$: $~r = (1 − 2)î + (1 − 3)ĵ + (1 − 3)k̂ = −î − 2ĵ − 2k̂$.', 'Its length is $r = √{1 + 4 + 4} = 3$ m.', 'Coulomb’s law in vector form: $~F = [1|4πε_0] [q_1 q_2|r^3] ~r$.', 'Put in the numbers, with their signs: $[9 × 10^{9} × 3 × 10^{-6} × (−4 × 10^{-6})|27] = −4 × 10^{-3}$.', '$~F = −4 × 10^{-3} (−î − 2ĵ − 2k̂) = (4î + 8ĵ + 8k̂) × 10^{-3}$ N', 'Check the direction: this points from $q_2$ towards $q_1$. Unlike charges attract, so it fits.'],
+      tip: 'Dividing by $r^3$ is not a new law. One $r$ belongs to the unit vector $~r/r$, so the size still falls as $[1|r^2]$.' },
+    { id: 'jm25-0402s1-q34', ex: 'JEE Main', y: 2025, d: '2 April, shift 1, question 34', les: 12,
+      q: ['A small bob of mass 100 mg and charge +10 μC hangs on an insulating string 1 m long, fixed to a very large vertical non-conducting sheet with uniform charge density $σ$. In equilibrium the string makes 45° with the sheet. Find $σ$.', 'Take $ε_0 = 8.85 × 10^{-12}$ F/m and $g = 10$ m/s².'], v: bob(0),
+      o: ['1.77 nC/m²', '0.885 nC/m²', '17.7 nC/m²', '885 nC/m²'], a: 0, sv: bob(1),
+      s: ['Three forces act on the bob: its weight $mg$ down, the push $qE$ straight away from the sheet, and the tension $T$ along the string.', 'Balance them along and across the vertical: $T cos 45° = mg$ and $T sin 45° = qE$.', 'Divide: $tan 45° = [qE|mg] = 1$, so $qE = mg$.', '$E = [mg|q] = [10^{-4} × 10|10 × 10^{-6}] = 100$ N/C. Here 100 mg is $10^{-4}$ kg.', 'For a large sheet $E = [σ|2ε_0]$, so $σ = 2ε_0E = 2 × 8.85 × 10^{-12} × 100 = 1.77 × 10^{-9}$ C/m².', 'That is 1.77 nC/m².'],
+      tip: 'The field of a large sheet is the same at every distance, so the 1 m length is never needed.' },
+    { id: 'jm26-0402s1-q36', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 36', les: 8,
+      q: 'Two short electric dipoles A and B, with dipole moments $p_1$ and $p_2$, are placed at O with their axes at right angles, as shown. At the point X the resultant electric field makes an angle of 60° with the line OX. Find $p_2/p_1$.', v: cross(0),
+      o: ['$[√3|2]$', '$2√3$', '$[1|√3]$', '$√3$'], a: 1, sv: cross(1),
+      s: ['X lies on the axis of A. The field there is along the axis: $E_1 = [1|4πε_0] [2p_1|r^3]$.', 'X lies on the equator of B. The field there is at right angles to OX: $E_2 = [1|4πε_0] [p_2|r^3]$.', 'So $E_1$ is along the line OX and $E_2$ is across it. The resultant makes 60° with the line, so $tan 60° = [E_2|E_1] = [p_2|2p_1]$.', '$[p_2|p_1] = 2 tan 60° = 2√3$, about 3.46.'],
+      tip: 'At the same distance, a short dipole’s field on its axis is twice its field on its equator.' },
+    { id: 'ja20-p1-q18', ex: 'JEE Advanced', y: 2020, d: 'Paper 1, question 18', les: 11,
+      q: 'A disc of radius $R$ carries a surface charge density $σ(r) = σ_0 (1 − [r|R])$. Here $σ_0$ is a constant and $r$ is the distance from the centre. The electric flux through a large sphere that encloses the whole disc is $φ_0$. The flux through another sphere, of radius $R/4$ and with the same centre as the disc, is $φ$. Find $φ_0/φ$.',
+      n: 6.4, tol: .005, ans: '6.4',
+      sv: S(`<ellipse cx="180" cy="100" rx="150" ry="42" fill="var(--red2)" stroke="var(--red)" stroke-width="2.500"/>` + G.ci(180, 100, 38, 'none', 'green', 2.5) + `<ellipse cx="180" cy="100" rx="38" ry="11" fill="none" stroke="var(--red)" stroke-width="2"/>` + G.dot(180, 100, 'ink', 3.5) + G.tx(180, 50, 'sphere of radius R/4', 'green', 14) + G.ln(180, 100, 330, 100, 'ink', 1.5, G.dash) + G.tx(262, 94, 'R', 'ink', 15), 'A charged disc with a small sphere of radius R over 4 around its centre', 160),
+      s: ['By Gauss’s law each flux is the enclosed charge divided by $ε_0$. So $[φ_0|φ]$ is the whole charge divided by the charge within $r = R/4$.', 'Cut the disc into thin rings. A ring of radius $r$ and width $dr$ has the area $2πr dr$ and the charge $dq = σ_0 (1 − [r|R]) 2πr dr$.', 'Add the rings from 0 out to a radius $a$: $q(a) = 2πσ_0 ([a^2|2] − [a^3|3R])$.', 'Whole disc, $a = R$: $q = 2πσ_0R^2 ([1|2] − [1|3]) = [πσ_0R^2|3]$.', 'Small sphere, $a = [R|4]$: $q = 2πσ_0R^2 ([1|32] − [1|192]) = [5πσ_0R^2|96]$.', '$[φ_0|φ] = [1|3] × [96|5] = [32|5] = 6.4$'],
+      tip: 'The sphere cuts the disc, but only the charge that ends up inside it counts.' },
+    { id: 'ne25-c47-q14', ex: 'NEET', y: 2025, d: 'Booklet 47, question 14', les: 3,
+      q: 'Two identical charged conducting spheres A and B are some distance apart. Each carries a charge $q$, and they repel each other with a force $F$. A third identical sphere, with no charge, touches A, then touches B, and is then taken away. What is the new force between A and B? The spheres are tiny compared with their separation.',
+      o: ['$[3F|8]$', '$[3F|5]$', '$[2F|3]$', '$[F|2]$'], a: 0,
+      sv: S(touch(56, 'q', ['0', 115], 'q', 'The third sphere touches A: q is shared') + touch(136, 'q/2', ['q/2', 245], 'q', 'Then it touches B: q/2 + q is shared') + touch(216, 'q/2', [null, 0], '3q/4', 'It is taken away'), 'The charges at each stage: A ends with q over 2 and B ends with 3 q over 4', 250),
+      s: ['At first $F = [1|4πε_0] [q^2|r^2]$.', 'Identical spheres share charge equally when they touch. After touching A, sphere A and the third sphere hold $[q|2]$ each.', 'The third sphere takes $[q|2]$ to B. Together they hold $[q|2] + q = [3q|2]$, so each is left with $[3q|4]$.', 'New force: $[1|4πε_0] [(q/2)(3q/4)|r^2] = [3|8] × [1|4πε_0] [q^2|r^2] = [3F|8]$.'],
+      tip: 'Follow the charge one touch at a time. The order of the touches changes who ends with what.' },
+    { id: 'ne23-e3-q6', ex: 'NEET', y: 2023, d: 'Booklet E3, question 6', les: 9,
+      q: 'An electric dipole makes an angle of 30° with an electric field of $2 × 10^{5}$ N/C, and a torque of 4 N m acts on it. The dipole is 2 cm long. How large is each of its charges?',
+      o: ['8 mC', '6 mC', '4 mC', '2 mC'], a: 3,
+      s: ['The torque on a dipole in a uniform field is $τ = pE sin θ$.', '$p = [τ|E sin θ] = [4|2 × 10^{5} × 0.5] = 4 × 10^{-5}$ C m', 'The dipole moment is one charge times the distance between the charges: $p = q × 0.02$ m.', '$q = [4 × 10^{-5}|0.02] = 2 × 10^{-3}$ C $= 2$ mC'],
+      tip: 'The length of a dipole is the full distance between its charges. The book calls it $2a$, so do not halve it.' },
+    { id: 'ne23-e3-q32', ex: 'NEET', y: 2023, d: 'Booklet E3, question 32', les: 11,
+      q: 'For a closed surface in an electric field, $∮ ~E · d~S = 0$. What does this tell you?',
+      o: ['As many flux lines enter the surface as leave it', 'The field has the same size everywhere on the surface', 'All the charges must be inside the surface', 'The field inside the surface must be uniform'], a: 0,
+      s: ['$∮ ~E · d~S$ is the net flux: lines coming out count as plus, and lines going in count as minus.', 'A net flux of zero means that the two are equal, so as many lines enter as leave.', 'By Gauss’s law the net charge inside is zero. Charges outside may still make a field, and that field can be strong and uneven. So the other three need not be true.'],
+      tip: 'Zero net flux does not mean zero field. Think of a box standing in a uniform field.' },
+    { id: 'ne22-r2-q42', ex: 'NEET', y: 2022, d: 'Booklet R2, question 42', les: 8,
+      q: 'Two point charges $−q$ and $+q$ are a distance $L$ apart. The size of the electric field at a distance $R$ from them, where $R ≫ L$, varies as',
+      o: ['$[1|R^6]$', '$[1|R^2]$', '$[1|R^3]$', '$[1|R^4]$'], a: 2,
+      sv: S(G.ln(20, 60, 340, 60, 'line', 2) + G.ch(60, 60, -1, 12) + G.ch(110, 60, 1, 12) + G.dot(310, 60, 'ink', 5) + G.ar(74, 92, 60, 92, 'soft', 1.5, 6) + G.ar(96, 92, 110, 92, 'soft', 1.5, 6) + G.tx(85, 97, 'L', 'ink', 14) + G.ln(85, 74, 85, 82, 'soft', 1.5) + G.ar(180, 114, 85, 114, 'soft', 1.5, 7) + G.ar(214, 114, 310, 114, 'soft', 1.5, 7) + G.tx(197, 119, 'R', 'ink', 15), 'A pair of opposite charges a distance L apart, and a far point at a distance R from their centre', 130),
+      s: ['The pair is a dipole of moment $p = qL$.', 'On the line through the charges, subtract the two fields: $E = [q|4πε_0] ([1|(R − L/2)^2] − [1|(R + L/2)^2])$.', 'Over a common denominator the top becomes $2RL$: $E = [q|4πε_0] [2RL|(R^2 − L^2/4)^2]$.', 'For $R ≫ L$ the bottom is nearly $R^4$, so $E = [1|4πε_0] [2qL|R^3]$. It falls as $[1|R^3]$.', 'On the equator the same work gives $E = [1|4πε_0] [qL|R^3]$, so the power is the same there too.'],
+      tip: 'One charge gives $[1|R^2]$. Opposite charges almost cancel far away, which costs one more power of $R$.' },
+    { id: 'ne20-e1-q151', ex: 'NEET', y: 2020, d: 'Booklet E1, question 151', les: 12,
+      q: ['A spherical conductor of radius 10 cm has a charge of $3.2 × 10^{-7}$ C spread evenly over it. How strong is the electric field at a point 15 cm from the centre of the sphere?', 'Take $[1|4πε_0] = 9 × 10^{9}$ N m²/C².'],
+      o: ['$1.28 × 10^{4}$ N/C', '$1.28 × 10^{5}$ N/C', '$1.28 × 10^{6}$ N/C', '$1.28 × 10^{7}$ N/C'], a: 1,
+      sv: S(G.ci(150, 100, 60, 'red2', 'red', 2.5) + G.ci(150, 100, 90, 'none', 'sun', 2, G.dash) + G.dot(150, 100, 'ink', 4) + G.ln(150, 100, 150, 40, 'ink', 1.8) + G.tx(128, 72, '10 cm', 'ink', 13) + G.ln(150, 100, 240, 100, 'ink', 1.8) + G.tx(182, 118, '15 cm', 'ink', 13) + G.dot(240, 100, 'ink', 5) + G.ar(246, 100, 312, 100, 'green', 4, 11) + G.tx(326, 105, 'E', 'green', 15), 'A charged sphere of radius 10 cm inside a dashed Gaussian sphere of radius 15 cm that passes through the point', 200),
+      s: ['The point is outside, because 15 cm is more than 10 cm.', 'Draw a Gaussian sphere through the point. It holds the whole charge, so the field is the same as if all of it were at the centre: $E = [1|4πε_0] [q|r^2]$.', 'Use the distance from the centre, in metres: $r = 0.15$ m, so $r^2 = 0.0225$ m².', '$E = [9 × 10^{9} × 3.2 × 10^{-7}|0.0225] = 1.28 × 10^{5}$ N/C'],
+      tip: 'Measure $r$ from the centre, never from the surface. Using 5 cm here is the common slip.' }
+  ];
+}
+
+/* ===== ex02.js ===== */
+/* JEE and NEET questions for chapter 2: see ex01.js for the format */
+{
+  const { S, w, t } = EX;
+  const plates = f => S(G.re(40, 24, 280, 12, 'blue2', 'blue', 2) + G.re(40, 164, 280, 12, 'red2', 'red', 2) + t(20, 35, 'A') + t(20, 175, 'B') + [90, 180, 270].map(x => G.ci(x, 104, 9, 'sun', 'none', 0) + (f ? G.ar(x, 94, x, 58, 'red', 3.5, 10) + G.ar(x, 114, x, 150, 'blue', 3.5, 10) : '')).join('') + (f ? t(200, 66, 'qE', 'red') + t(202, 148, 'mg', 'blue') : t(215, 109, '5 nC')) + t(180, 18, f ? 'lower potential' : '', 'soft') + t(180, 194, f ? 'higher potential' : '', 'soft'), f ? 'Each drop is pushed up by the force q E and pulled down by its weight m g' : 'Charged oil drops between two horizontal plates, A above and B below', 200);
+  const slab = (a, h = 170) => S(a.map(([y, z, f, s, n]) => G.re(90, y, 180, z, f, s, 1.5) + (n[1] ? t(150, y + z / 2 + 5, n[0]) + t(215, y + z / 2 + 5, n[1]) : z < 24 ? t(278, y + z / 2 + 5, n[0], 'ink', 'start') : t(180, y + z / 2 + 5, n[0]))).join('') + G.ln(90, a[0][0], 270, a[0][0], 'ink', 5) + G.ln(90, a[a.length - 1][0] + a[a.length - 1][1], 270, a[a.length - 1][0] + a[a.length - 1][1], 'ink', 5), 'A parallel plate capacitor with layers between its plates', h);
+  BOOK.find(c => c.id === '2').exam = [
+    { id: 'jm26-0402s2-q39', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 39', les: 5,
+      q: ['Two horizontal metal plates, A above and B below, are $[12|π]$ cm apart. Oil droplets of density 1.5 g/cm³ and radius 1 mm are between them, and each carries a charge of 5 nC. Which potentials $V_A$ and $V_B$ keep the droplets from coming down?', 'Take $g = 10$ m/s².'], v: plates(0),
+      o: ['100 V and 580 V', '580 V and 100 V', '60 V and 400 V', '0 V and −200 V'], a: 0, sv: plates(1),
+      s: ['For a droplet that stays up, the electric push balances the weight: $qE = mg$.', '$m = [4|3]πr^3ρ = [4|3]π (10^{-3})^3 × 1500 = 2π × 10^{-6}$ kg', '$E = [mg|q] = [2π × 10^{-5}|5 × 10^{-9}] = 4π × 10^{3}$ V/m', 'Between the plates $V = Ed = 4π × 10^{3} × [0.12|π] = 480$ V.', 'The charge is positive and the push must be up. The field points from high to low potential, so B, the lower plate, is 480 V higher: 100 V and 580 V.'],
+      tip: 'Find the size of $V$ first, then use the sign of the charge to decide which plate is higher.' },
+    { id: 'jm26-0402s1-q32', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 32', les: 11,
+      q: 'A parallel plate air capacitor has capacitance $C$. Half of the gap between its plates is now filled with a dielectric of constant $K = 5$, as shown. By what percentage does the capacitance increase?', v: slab([[30, 50, 'panel', 'line', ['air, d/2']], [80, 50, 'sun2', 'sun', ['K = 5, d/2']]], 160),
+      o: ['33.34', '66.67', '200', '400'], a: 1,
+      s: ['The slab covers the whole plate and is half as thick as the gap. So the two layers act like two capacitors in series.', 'A layer of thickness $t$ and constant $K$ counts as an air gap of $[t|K]$. The gap becomes $[d|2] + [d|10] = [3d|5]$.', '$C’ = [ε_0A|3d/5] = [5|3]C$', 'The increase is $[2|3]C$, which is 66.67%.'],
+      tip: 'A slab across the full plate adds in series. A slab across the full gap, covering half the plate, would add in parallel.' },
+    { id: 'jm26-0402s1-q34', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 34', les: 8,
+      q: 'Two charged conducting spheres $S_1$ and $S_2$, of radii 8 cm and 18 cm, are joined by a wire. When they are in equilibrium, what is the ratio of the electric fields at their surfaces, $E_{S1}/E_{S2}$?',
+      o: ['$[3|2]$', '$[2|3]$', '$[4|9]$', '$[9|4]$'], a: 3,
+      sv: S(G.ci(90, 90, 32, 'red2', 'red', 2.5) + G.ci(250, 90, 72, 'red2', 'red', 2.5) + G.ln(122, 90, 178, 90, 'ink', 3) + G.ln(90, 90, 90, 58, 'soft', 1.5) + G.ln(250, 90, 250, 18, 'soft', 1.5) + t(90, 112, '8 cm') + t(250, 112, '18 cm') + t(90, 146, 'V') + t(250, 146, 'V'), 'A small and a large sphere joined by a wire. Both are at the same potential V', 176),
+      s: ['Charge flows along the wire until both spheres are at the same potential $V$.', 'At the surface of a sphere $V = [1|4πε_0] [q|r]$ and $E = [1|4πε_0] [q|r^2]$, so $E = [V|r]$.', 'With the same $V$, the field goes as $[1|r]$: $[E_{S1}|E_{S2}] = [r_2|r_1] = [18|8] = [9|4]$.'],
+      tip: 'The smaller sphere has less charge but a stronger field. This is why charge leaks from sharp points.' },
+    { id: 'jm26-0406s2-q37', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 37', les: 5,
+      q: 'The electric potential in a region is $V = 5(x^2 − y^2)$ volts, with $x$ and $y$ in metres. What is the electric field at the point (2, 3) m, in V/m?',
+      o: ['$−20î + 30ĵ$', '$20î − 30ĵ$', '$20î + 45ĵ$', '$−4î + 6ĵ$'], a: 0,
+      s: ['Each component of the field is minus the slope of $V$ in that direction: $E_x = −[∂V|∂x]$ and $E_y = −[∂V|∂y]$.', '$E_x = −10x = −20$ V/m at $x = 2$', '$E_y = +10y = 30$ V/m at $y = 3$', '$~E = −20î + 30ĵ$ V/m'],
+      tip: 'Differentiate for one direction at a time and keep the other letter fixed. Do not forget the minus sign.' },
+    { id: 'jm26-0404s1-q40', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 40', les: 13,
+      q: 'An air capacitor stays connected to a battery while its plates are pulled apart at a uniform speed $v$. If $x$ is the distance between the plates, the rate at which its electrostatic energy changes is proportional to $x^α$. What is $α$?',
+      o: ['−2', '1', '−1', '2'], a: 0,
+      s: ['The battery keeps the voltage $V$ fixed, so use $U = [1|2]CV^2$.', '$C = [ε_0A|x]$, so $U = [ε_0AV^2|2x]$.', 'Differentiate with time, with $[dx|dt] = v$: $[dU|dt] = −[ε_0AV^2v|2x^2]$.', 'Everything except $x$ is constant, so the rate goes as $x^{-2}$ and $α = −2$.'],
+      tip: 'Connected to a battery means constant $V$. Had it been disconnected, $Q$ would be constant and $U = [Q^2x|2ε_0A]$ would grow at a steady rate.' },
+    { id: 'ne22-r2-q36', ex: 'NEET', y: 2022, d: 'Booklet R2, question 36', les: 13,
+      q: 'A 900 pF capacitor is fully charged by a 100 V battery. It is then taken off the battery and connected to another 900 pF capacitor that has no charge. How much electrostatic energy does the pair store now?',
+      o: ['$1.5 × 10^{-6}$ J', '$4.5 × 10^{-6}$ J', '$3.25 × 10^{-6}$ J', '$2.25 × 10^{-6}$ J'], a: 3,
+      s: ['Charge on the first capacitor: $Q = CV = 900 × 10^{-12} × 100 = 9 × 10^{-8}$ C.', 'The charge spreads equally over two equal capacitors, so the voltage falls to 50 V.', 'Total energy: $U = [1|2](2C)V^2 = [1|2] × 1800 × 10^{-12} × 50^2$.', '$U = 2.25 × 10^{-6}$ J'],
+      tip: 'The first capacitor had $4.5 × 10^{-6}$ J. Half of it is lost as heat in the wires, whatever their resistance.' },
+    { id: 'ne24-q1-q48', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 48', les: 13,
+      q: ['The plates of a parallel plate capacitor are moved closer together while it stays connected to a battery. Which of these are correct?', 'A. The charge stored in it increases.', 'B. The energy stored in it decreases.', 'C. Its capacitance increases.', 'D. The ratio of charge to its potential stays the same.', 'E. The product of charge and voltage increases.'],
+      o: ['A, B and E only', 'A, C and E only', 'B, D and E only', 'A, B and C only'], a: 1,
+      s: ['$C = [ε_0A|d]$. A smaller $d$ gives a larger $C$, so C is correct.', 'The battery holds $V$ fixed. $Q = CV$ grows, so A is correct.', '$U = [1|2]CV^2$ grows too, so B is wrong.', 'The ratio $[Q|V]$ is $C$ itself, which has grown. So D is wrong.', '$QV$ grows because $Q$ grows, so E is correct. The answer is A, C and E.'],
+      tip: 'Write down what is fixed before anything else. Here it is $V$.' },
+    { id: 'ne25-c47-q30', ex: 'NEET', y: 2025, d: 'Booklet 47, question 30', les: 11,
+      q: 'The plates of a parallel plate capacitor are a distance $d$ apart. Two slabs, of dielectric constants $K_1$ and $K_2$ and thicknesses $[3|8]d$ and $[d|2]$, are put between them, and the capacitance becomes twice what it was. If $K_1 = 1.25 K_2$, what is $K_1$?', 
+      o: ['1.33', '2.66', '2.33', '1.60'], a: 1,
+      sv: slab([[24, 54, 'sun2', 'sun', ['K_1', '3d/8']], [78, 72, 'blue2', 'blue', ['K_2', 'd/2']], [150, 18, 'panel', 'line', ['air, d/8']]], 190),
+      s: ['The slabs fill $[3|8]d + [1|2]d = [7|8]d$, so $[d|8]$ of air is left.', 'Each layer counts as an air gap of its thickness over its constant. Twice the capacitance means half the gap: $[3d|8K_1] + [d|2K_2] + [d|8] = [d|2]$.', 'Cancel $d$: $[3|8K_1] + [1|2K_2] = [3|8]$.', 'Put $K_2 = [K_1|1.25]$: $[3|8K_1] + [5|8K_1] = [1|K_1] = [3|8]$.', '$K_1 = [8|3]$, about 2.66'],
+      tip: 'Check that the slabs fill the gap. The small layer of air left over is the trap in this question.' },
+    { id: 'ne21-m1-q47', ex: 'NEET', y: 2021, d: 'Booklet M1, question 47', les: 2,
+      q: 'Twenty-seven drops of the same size are each charged to 220 V. They join to make one bigger drop. What is the potential of the bigger drop?',
+      o: ['660 V', '1320 V', '1520 V', '1980 V'], a: 3,
+      s: ['The volume of liquid is the same: $[4|3]πR^3 = 27 × [4|3]πr^3$, so $R = 3r$.', 'The charge adds up: $Q = 27q$.', 'The potential of a drop is $[1|4πε_0] [q|r] = 220$ V.', 'Bigger drop: $V = [1|4πε_0] [27q|3r] = 9 × 220 = 1980$ V'],
+      tip: 'For $n$ equal drops the potential grows $n^{2/3}$ times. Here $27^{2/3} = 9$.' },
+    { id: 'ne25-c47-q25', ex: 'NEET', y: 2025, d: 'Booklet 47, question 25', les: 7,
+      q: 'An electric dipole of moment $5 × 10^{-6}$ C m lies along a uniform electric field of $4 × 10^{5}$ N/C. It is then turned through 60° with respect to the field. What is the change in its potential energy?',
+      o: ['1.5 J', '0.8 J', '1.0 J', '1.2 J'], a: 2,
+      s: ['The potential energy of a dipole in a field is $U = −pE cos θ$.', '$pE = 5 × 10^{-6} × 4 × 10^{5} = 2$ J', 'At 0°, $U = −2$ J. At 60°, $U = −2 × 0.5 = −1$ J.', 'The change is $−1 − (−2) = 1.0$ J.'],
+      tip: 'The work done is $pE (cos θ_1 − cos θ_2)$. Turning away from the field always costs energy.' }
+  ];
+}
+
+/* ===== ex03.js ===== */
+/* JEE and NEET questions for chapter 3: see ex01.js for the format */
+{
+  const { S, w, t } = EX;
+  const bulb = S(w([40, 60], [40, 40], [320, 40], [320, 60]) + G.part('E', 320, 130, 320, 60) + w([320, 130], [320, 190], [40, 190], [40, 60]) + G.part('R', 40, 40, 170, 40) + G.part('R', 170, 40, 300, 40) + w([170, 40], [170, 100], [205, 100]) + G.ci(222, 100, 17, 'sun2', 'sun', 2.5) + G.pl([[211, 100], [217, 92], [222, 108], [227, 92], [233, 100]], 'ink', 2) + w([239, 100], [285, 100], [285, 40]) + G.dot(170, 40, 'ink', 4) + G.dot(285, 40, 'ink', 4) + t(105, 26, '200 Ω') + t(235, 26, '400 Ω') + t(222, 136, '200 V, 100 W bulb') + t(300, 176, '100 V', 'ink', 'end'), 'A 200 ohm and a 400 ohm resistor in series with a 100 volt battery. A bulb is joined across the 400 ohm resistor', 204);
+  const row = (y, e) => G.part('E', e[1] ? 74 : 90, y, e[1] ? 54 : 60, y) + (e[1] ? w([74, y], [110, y]) + G.part('E', 140, y, 110, y) + w([140, y], [200, y]) : w([90, y], [200, y])) + G.part('R', 200, y, 290, y) + t(e[1] ? 64 : 75, y - 20, e[0]) + (e[1] ? t(126, y - 20, e[1]) : '') + t(245, y - 14, '3 Ω') + w([40, y], [e[1] ? 54 : 60, y]) + w([290, y], [320, y]);
+  const cells = S(w([40, 44], [40, 248]) + w([320, 44], [320, 248]) + row(44, ['27 V']) + row(96, ['27 V']) + row(148, ['14 V', '13 V']) + row(248, ['27 V']) + w([40, 200], [100, 200]) + G.part('R', 100, 200, 180, 200) + G.part('R', 180, 200, 260, 200) + w([260, 200], [320, 200]) + t(140, 188, '3 Ω') + t(220, 188, '3 Ω') + G.dot(40, 200, 'red', 5) + G.dot(320, 200, 'red', 5) + t(22, 205, 'A') + t(339, 205, 'B'), 'Four branches between A and B each have 27 volts and 3 ohms. A fifth branch has two 3 ohm resistors in series', 270);
+  const pyr = f => { const A = [50, 200], B = [310, 200], C = [180, 24], D = [180, 130], r = (p, q) => { const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], a = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI, L = Math.hypot(q[0] - p[0], q[1] - p[1]) / 2; return `<g transform="translate(${r1(m[0])} ${r1(m[1])}) rotate(${r1(a)})">${G.part('R', -L, 0, L, 0, f && p === C && q === D ? 'line' : 'ink')}</g>`; };
+    return S(r(A, B) + r(A, C) + r(C, B) + r(A, D) + r(D, B) + r(C, D) + [A, B, C, D].map(p => G.dot(...p, f && (p === C || p === D) ? 'red' : 'ink', 5)).join('') + t(32, 206, 'A') + t(328, 206, 'B') + (f ? t(200, 24, 'V/2', 'red', 'start') + t(180, 152, 'V/2', 'red') : ''), f ? 'The top corner and the middle corner are at the same potential, so the edge that joins them carries no current' : 'A triangular pyramid of six equal wire pieces, drawn flat, with A and B at two corners', 224); };
+  const steady = S(w([60, 40], [60, 200]) + w([300, 40], [300, 200]) + w([60, 40], [120, 40]) + G.part('R', 120, 40, 240, 40) + w([240, 40], [300, 40]) + G.part('C', 60, 120, 160, 120) + G.part('R', 160, 120, 300, 120) + G.part('E', 160, 200, 60, 200) + G.part('R', 160, 200, 300, 200) + t(180, 26, '2 Ω') + t(110, 98, '2 μF') + t(230, 106, '4 Ω') + t(110, 178, '2 V') + t(230, 186, '6 Ω'), 'Three branches side by side: 2 ohm, then 2 microfarad with 4 ohm, then a 2 volt cell with 6 ohm', 224);
+  const kir = f => S(w([40, 110], [40, 200], [120, 200]) + G.part('E', 210, 200, 120, 200) + w([210, 200], [320, 200], [320, 40]) + G.part('R', 40, 110, 170, 110) + G.part('R', 170, 110, 320, 110) + w([170, 110], [170, 40]) + G.part('R', 170, 40, 260, 40) + G.part('E', 310, 40, 260, 40) + w([310, 40], [320, 40]) + G.dot(170, 110, 'red', 5) + G.dot(320, 110, 'blue', 5) + t(105, 96, '3 Ω') + t(245, 136, '4 Ω') + t(215, 26, '6 Ω') + t(285, 19, '3 V') + t(165, 178, '2 V') + (f ? t(156, 134, 'P', 'red') + t(340, 115, 'Q', 'blue') + G.ar(236, 62, 196, 62, 'green', 3, 9) + t(216, 82, 'I', 'green') : ''), 'A 2 volt cell with 3 ohm feeds a junction. From there a 4 ohm resistor and a branch with 6 ohm and a 3 volt cell both lead back', 224);
+  BOOK.find(c => c.id === '3').exam = [
+    { id: 'jm26-0402s2-q38', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 38', les: 7,
+      q: 'Resistors of 200 Ω and 400 Ω are in series with a 100 V battery. A bulb rated 200 V, 100 W is connected across the 400 Ω resistor. What is the potential drop across the bulb?', v: bulb,
+      o: ['25 V', '50 V', '66.6 V', '100 V'], a: 1,
+      s: ['The rating gives the resistance of the bulb: $R = [V^2|P] = [200^2|100] = 400$ Ω.', 'The bulb and the 400 Ω resistor are in parallel: $[400 × 400|800] = 200$ Ω.', 'This 200 Ω is in series with the other 200 Ω, so the 100 V divides equally.', 'The bulb gets 50 V.'],
+      tip: 'A rating is what the bulb does at its own voltage. In a circuit, use it only to find the resistance.' },
+    { id: 'jm26-0404s1-q43', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 43', les: 9,
+      q: 'Find the voltage between A and B in this circuit, and the current in the branch that joins them.', v: cells,
+      o: ['24 V, 12 A', '24 V, 4 A', '18 V, 12 A', '27 V, 4 A'], a: 1,
+      s: ['The branch with 14 V and 13 V also gives 27 V. So four equal branches, each of 27 V and 3 Ω, are in parallel.', 'Equal cells in parallel act as one cell of the same emf: 27 V, with $r = [3|4] = 0.75$ Ω.', 'The branch from A to B has $3 + 3 = 6$ Ω.', '$I = [27|6 + 0.75] = 4$ A', '$V_{AB} = IR = 4 × 6 = 24$ V'],
+      tip: 'Equal cells in parallel do not raise the emf. They only make the internal resistance smaller.' },
+    { id: 'jm25-0407s1-q36', ex: 'JEE Main', y: 2025, d: '7 April, shift 1, question 36', les: 11,
+      q: 'A wire of resistance $R$ is bent into a triangular pyramid with all its edges equal. The resistance between the corners A and B is $R/n$. What is $n$?', v: pyr(0),
+      o: ['10', '12', '14', '16'], a: 1, sv: pyr(1),
+      s: ['A pyramid with a triangular base has 6 edges, so each edge is $r = [R|6]$.', 'By symmetry the other two corners are both halfway between A and B in potential. This is a balanced bridge, so no current flows in the edge that joins them. Leave it out.', 'Now three paths join A and B: one of $r$ and two of $2r$.', '$[1|R_{AB}] = [1|r] + [1|2r] + [1|2r] = [2|r]$, so $R_{AB} = [r|2] = [R|12]$.', '$n = 12$'],
+      tip: 'Look for points at equal potential before you write any equation. A wire between them can be cut.' },
+    { id: 'jm26-0405s2-q37', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 37', les: 8,
+      q: 'What is the potential difference across the capacitor in this circuit, in the steady state?', v: steady,
+      o: ['0.5 V', '1.5 V', '0 V', '2 V'], a: 0,
+      s: ['In the steady state the capacitor is full and no current passes through its branch. So there is no drop across the 4 Ω resistor.', 'Current flows only round the 2 V cell, the 6 Ω and the 2 Ω: $I = [2|6 + 2] = 0.25$ A.', 'The capacitor branch is across the 2 Ω resistor: $V = 0.25 × 2 = 0.5$ V.'],
+      tip: 'In the steady state, treat a capacitor as a break in the wire. Then find the voltage between its two ends.' },
+    { id: 'jm26-0406s1-q46', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 46', les: 10,
+      q: 'In this circuit the heat produced in the 6 Ω resistor in 100 seconds is $[α|100]$ J. Find $α$, to the nearest integer.', v: kir(0),
+      n: 3477, tol: 1.01, ans: '3477', sv: kir(1),
+      s: ['Take the potential at Q as 0 and at P as $V$. The 2 V cell drives current to P through 3 Ω. The 3 V cell drives current to P through 6 Ω.', 'Kirchhoff’s junction rule at P: $[2 − V|3] + [3 − V|6] = [V|4]$.', 'Multiply by 12: $8 − 4V + 6 − 2V = 3V$, so $V = [14|9]$ V.', 'Current in the 6 Ω: $I = [3 − 14/9|6] = [13|54] = 0.2407$ A.', 'Heat: $I^2Rt = 0.2407^2 × 6 × 100 = 34.77$ J, so $α = 3477$.'],
+      tip: 'One unknown potential is often quicker than two loop currents. Write one equation for the junction and you are done.' },
+    { id: 'ne24-q1-q44', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 44', les: 7,
+      q: 'Two heaters A and B are rated 1 kW and 2 kW. They are connected to a fixed voltage first in series and then in parallel. What is the ratio of the power output in the two cases, series to parallel?',
+      o: ['1 : 1', '2 : 9', '1 : 2', '2 : 3'], a: 1,
+      s: ['At the rated voltage $V$, $R = [V^2|P]$. So $R_A = V^2/1$ and $R_B = V^2/2$, in kW units.', 'In series the resistances add: $[1|P_s] = [1|1] + [1|2] = [3|2]$, so $P_s = [2|3]$ kW.', 'In parallel each gets the full voltage, so the powers add: $P_p = 1 + 2 = 3$ kW.', '$P_s : P_p = [2|3] : 3 = 2 : 9$'],
+      tip: 'For devices rated at the same voltage, powers add in parallel and their reciprocals add in series.' },
+    { id: 'ne23-e3-q49', ex: 'NEET', y: 2023, d: 'Booklet E3, question 49', les: 6,
+      q: 'A platinum wire has a resistance of 2 Ω at 0 °C and 6.8 Ω at 80 °C. What is the temperature coefficient of resistance of the wire?',
+      o: ['$3 × 10^{-4}$ per °C', '$3 × 10^{-3}$ per °C', '$3 × 10^{-2}$ per °C', '$3 × 10^{-1}$ per °C'], a: 2,
+      s: ['Resistance grows with temperature as $R = R_0 (1 + αΔT)$.', '$6.8 = 2 (1 + 80α)$, so $1 + 80α = 3.4$.', '$α = [2.4|80] = 0.03$, which is $3 × 10^{-2}$ per °C.'],
+      tip: 'Divide by the resistance at 0 °C, not by the later one.' },
+    { id: 'ne24-q1-q32', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 32', les: 4,
+      q: 'A uniform wire of resistance 100 Ω is cut into 10 equal parts. Five of the parts are joined in series and the other five in parallel. The two sets are then joined in series. What is the total resistance?',
+      o: ['26 Ω', '52 Ω', '55 Ω', '60 Ω'], a: 1,
+      s: ['Resistance goes as length, so each part is $[100|10] = 10$ Ω.', 'Five in series: $5 × 10 = 50$ Ω.', 'Five in parallel: $[10|5] = 2$ Ω.', 'Together: $50 + 2 = 52$ Ω.'],
+      tip: 'Equal resistors in parallel give one of them divided by their number.' },
+    { id: 'ne24-q1-q11', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 11', les: 8,
+      q: 'A battery has an emf of 10 V and an internal resistance of 1 Ω. What is its terminal voltage when it is connected to an external resistance of 4 Ω?',
+      v: S(G.part('R', 60, 40, 300, 40) + w([60, 40], [60, 130], [100, 130]) + G.part('E', 170, 130, 100, 130) + G.part('R', 170, 130, 250, 130) + w([250, 130], [300, 130], [300, 40]) + G.re(92, 96, 164, 66, 'none', 'soft', 1.5, G.dash) + t(180, 26, '4 Ω') + t(135, 111, '10 V') + t(212, 118, '1 Ω') + t(180, 180, 'battery', 'soft'), 'A battery of 10 volts with an internal resistance of 1 ohm joined to a 4 ohm resistor', 194),
+      o: ['4 V', '6 V', '8 V', '10 V'], a: 2,
+      s: ['The current is $I = [E|R + r] = [10|4 + 1] = 2$ A.', 'The internal resistance takes $Ir = 2 × 1 = 2$ V.', 'Terminal voltage: $V = E − Ir = 10 − 2 = 8$ V. It is also $IR = 2 × 4$.'],
+      tip: 'While a battery delivers current, its terminal voltage is always less than its emf.' },
+    { id: 'ne22-r2-q21', ex: 'NEET', y: 2022, d: 'Booklet R2, question 21', les: 2,
+      q: 'A copper wire of length 10 m and radius $[10^{-2}|√{π}]$ m has a resistance of 10 Ω. What is the current density in the wire when the electric field in it is 10 V/m?',
+      o: ['$10^{5}$ A/m²', '$10^{4}$ A/m²', '$10^{6}$ A/m²', '$10^{-5}$ A/m²'], a: 0,
+      s: ['The area is $A = πr^2 = π × [10^{-4}|π] = 10^{-4}$ m².', 'The voltage along the wire is $V = El = 10 × 10 = 100$ V.', 'The current is $I = [V|R] = [100|10] = 10$ A.', '$j = [I|A] = [10|10^{-4}] = 10^{5}$ A/m²'],
+      tip: 'The odd-looking radius is there so that π cancels in the area. Find the area first.' }
+  ];
+}
+
+/* ===== ex04.js ===== */
+/* JEE and NEET questions for chapter 4: see ex01.js for the format */
+{
+  const { S, w, t } = EX, d = G.dash;
+  const bent = S(G.ln(10, 50, 36, 50, 'ink', 2.5, d) + G.ln(36, 50, 110, 50, 'ink', 2.5) + G.arc(110, 80, 30, -90, 90, 'ink', 2.5) + G.ln(110, 110, 36, 110, 'ink', 2.5) + G.ln(36, 110, 10, 110, 'ink', 2.5, d) + G.ar(50, 50, 78, 50, 'red', 2.5, 9) + G.ar(78, 110, 50, 110, 'red', 2.5, 9) + G.dot(110, 80, 'ink', 4) + t(94, 85, 'P') + G.ln(110, 80, 140, 80, 'soft', 1.5) + t(124, 74, 'r', 'soft') + t(64, 38, 'I', 'red') + t(80, 170, '(I)')
+    + G.ln(196, 50, 222, 50, 'ink', 2.5, d) + G.ln(222, 50, 290, 50, 'ink', 2.5) + G.arc(290, 80, 30, -90, 90, 'ink', 2.5) + G.ln(290, 110, 290, 160, 'ink', 2.5) + G.ln(290, 160, 290, 184, 'ink', 2.5, d) + G.ar(230, 50, 258, 50, 'red', 2.5, 9) + G.ar(290, 118, 290, 146, 'red', 2.5, 9) + G.dot(290, 80, 'ink', 4) + t(274, 85, 'Q') + G.ln(290, 80, 320, 80, 'soft', 1.5) + t(304, 74, 'r', 'soft') + t(244, 38, 'I', 'red') + t(250, 170, '(II)'), 'Wire 1 is a U: two long parallel lines joined by a semicircle with centre P. Wire 2 has one long line, a semicircle with centre Q, and then a long line straight away from Q', 194);
+  BOOK.find(c => c.id === '4').exam = [
+    { id: 'jm26-0402s2-q29', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 29', les: 1,
+      q: 'A particle of charge $10^{-9}$ C moves in the x-y plane through an electric field of $0.4ĵ$ N/C and a magnetic field of $4 × 10^{-3} k̂$ T. At one instant the force on it is $(4î + 2ĵ) × 10^{-10}$ N. What is its velocity then, in m/s?',
+      o: ['$50î + 100ĵ$', '$100î + 50ĵ$', '$−50î + 100ĵ$', '$50î − 100ĵ$'], a: 0,
+      s: ['The full force is $~F = q(~E + ~v × ~B)$, so $~v × ~B = [~F|q] − ~E$.', '$[~F|q] = 0.4î + 0.2ĵ$. Take away $0.4ĵ$: $~v × ~B = 0.4î − 0.2ĵ$.', 'With $~v = v_xî + v_yĵ$ and $~B = Bk̂$, the cross product is $v_yB î − v_xB ĵ$.', 'Match the parts: $v_y = [0.4|4 × 10^{-3}] = 100$ and $v_x = [0.2|4 × 10^{-3}] = 50$.', '$~v = 50î + 100ĵ$ m/s'],
+      tip: '$î × k̂ = −ĵ$ and $ĵ × k̂ = î$. A slip in one of these signs leads straight to a wrong option.' },
+    { id: 'jm26-0402s1-q39', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 39', les: 4,
+      q: 'Two identical long wires carrying the same current are bent into the shapes shown. The magnetic fields at the centres P and Q of the semicircular arcs are $B_1$ and $B_2$. What is $B_1/B_2$?', v: bent,
+      o: ['$[2 + π|1 + π]$', '$[1 + π|1 − π]$', '$[2 + π|1 − π]$', '$[1 + π|2 − π]$'], a: 0,
+      s: ['Add the field of each piece. A semicircle gives half of a loop’s field: $[μ_0I|4r]$.', 'A long wire that starts level with the centre and goes one way gives half of a long wire’s field: $[μ_0I|4πr]$.', 'Shape I has two such lines and the arc, all in the same direction at P: $B_1 = [μ_0I|4πr] (2 + π)$.', 'In shape II the second line points straight away from Q. A current along a line through the point gives no field there. So $B_2 = [μ_0I|4πr] (1 + π)$.', '$[B_1|B_2] = [2 + π|1 + π]$'],
+      tip: 'Check every straight piece: does its line pass through the point? If yes, its field there is zero.' },
+    { id: 'jm26-0402s1-q48', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 48', les: 1,
+      q: 'A particle with a charge of 1 μC moves with velocity $~v = î − 2ĵ + 3k̂$ m/s in the magnetic field $~B = 2î + 3ĵ − 5k̂$ T. The size of the force on it is $√{α} × 10^{-6}$ N. Find $α$.',
+      n: 171, tol: .5, ans: '171',
+      s: ['The force is $~F = q ~v × ~B$. Work out the cross product part by part.', 'x part: $(−2)(−5) − (3)(3) = 1$', 'y part: $(3)(2) − (1)(−5) = 11$', 'z part: $(1)(3) − (−2)(2) = 7$', 'Size: $√{1 + 121 + 49} = √{171}$. With $q = 10^{-6}$ C, $F = √{171} × 10^{-6}$ N, so $α = 171$.'],
+      tip: 'Check a cross product with a dot product: $(1, 11, 7) · (1, −2, 3) = 1 − 22 + 21 = 0$, as it must be.' },
+    { id: 'jm26-0408s2-q39', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 39', les: 9,
+      q: ['A circular loop of radius 2 cm carries a current of $100√2$ A. The unit vector along its normal is $[k̂ + î|√2]$. It is in the magnetic field $~B = B_0(3î + 2k̂)$ with $B_0 = 4 × 10^{-3}$ T. What is the torque on the loop, in N m?', 'Take $π = 3.14$.'],
+      o: ['$16 × 10^{-5} k̂$', '$5024 × 10^{-7} k̂$', '$5024 × 10^{-7} î$', '$5024 × 10^{-7} ĵ$'], a: 3,
+      s: ['The loop is a magnetic dipole of moment $~m = IA$ along the normal.', '$A = πr^2 = 3.14 × 4 × 10^{-4} = 1.256 × 10^{-3}$ m²', '$~m = 100√2 × 1.256 × 10^{-3} × [î + k̂|√2] = 0.1256 (î + k̂)$ A m²', '$~τ = ~m × ~B = 0.1256 B_0 (î + k̂) × (3î + 2k̂)$. Here $î × 2k̂ = −2ĵ$ and $k̂ × 3î = 3ĵ$, so the product is $+ĵ$.', '$~τ = 0.1256 × 4 × 10^{-3} ĵ = 5.024 × 10^{-4} ĵ$, which is $5024 × 10^{-7} ĵ$ N m.'],
+      tip: 'Both vectors are in the x-z plane, so the torque must be along ±y. That alone leaves only one option.' },
+    { id: 'jm26-0408s2-q48', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 48', les: 3,
+      q: 'A particle of mass 5 mg and charge $5π × 10^{-6}$ C has the velocity $(3î + 2k̂) × 10^{-2}$ m/s in a magnetic field of $0.1k̂$ T. How far does it move along the direction of $k̂$ while it completes 5 revolutions? Answer in metres.',
+      n: 2, tol: .011, ans: '2 m',
+      s: ['The part of the velocity across the field makes the particle go round. The part along the field, $2 × 10^{-2}$ m/s, does not change.', 'Time of one turn: $T = [2πm|qB] = [2π × 5 × 10^{-6}|5π × 10^{-6} × 0.1] = 20$ s. The mass is 5 mg $= 5 × 10^{-6}$ kg.', 'Five turns take 100 s.', 'Distance along $k̂$: $2 × 10^{-2} × 100 = 2$ m.'],
+      tip: 'The time of a turn does not depend on the speed. The 3 in the velocity is not needed at all.' },
+    { id: 'ne23-e3-q48', ex: 'NEET', y: 2023, d: 'Booklet E3, question 48', les: 2,
+      q: 'A wire of length $L$ carries a current $I$ along the positive x-axis. It is in a magnetic field $~B = (2î + 3ĵ − 4k̂)$ T. What is the size of the magnetic force on the wire?',
+      o: ['$3IL$', '$√5 IL$', '$5IL$', '$√3 IL$'], a: 2,
+      s: ['The force is $~F = I~L × ~B$, with $~L = Lî$.', '$î × 2î = 0$, $î × 3ĵ = 3k̂$ and $î × (−4k̂) = 4ĵ$.', '$~F = IL (4ĵ + 3k̂)$', 'Its size is $IL√{16 + 9} = 5IL$.'],
+      tip: 'The part of the field along the wire does nothing. Only the 3 and the 4 count.' },
+    { id: 'ne24-q1-q33', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 33', les: 5,
+      q: 'A tightly wound coil of 100 turns has a radius of 10 cm and carries a current of 7 A. What is the magnetic field at its centre? Take $μ_0 = 4π × 10^{-7}$ SI units.',
+      o: ['44 mT', '4.4 T', '4.4 mT', '44 T'], a: 2,
+      s: ['At the centre of a coil of $N$ turns, $B = [μ_0NI|2R]$.', '$B = [4π × 10^{-7} × 100 × 7|2 × 0.1]$', '$B = 4.4 × 10^{-3}$ T, which is 4.4 mT.'],
+      tip: 'A 7 in the data is a hint to use $π = [22|7]$. It cancels neatly.' },
+    { id: 'ne25-c47-q4', ex: 'NEET', y: 2025, d: 'Booklet 47, question 4', les: 1,
+      q: 'An electron moving at $[c|100]$, where $c$ is the speed of light, enters a magnetic field of $9 × 10^{-4}$ T at right angles to its velocity. Which electric field, applied together with it, lets the electron go straight on? Take $c = 3 × 10^{8}$ m/s.',
+      o: ['Parallel to the magnetic field, $27 × 10^{4}$ V/m', 'Perpendicular to the magnetic field, $27 × 10^{4}$ V/m', 'Perpendicular to the magnetic field, $27 × 10^{2}$ V/m', 'Parallel to the magnetic field, $27 × 10^{2}$ V/m'], a: 2,
+      s: ['To go straight, the electric force must cancel the magnetic force: $eE = evB$.', '$E = vB = 3 × 10^{6} × 9 × 10^{-4} = 27 × 10^{2}$ V/m', 'The magnetic force is at right angles to the magnetic field. The electric force must be along the same line, so the electric field is perpendicular to the magnetic field too.'],
+      tip: 'In a velocity selector $~E$, $~B$ and $~v$ are all at right angles to one another.' },
+    { id: 'ne22-r2-q34', ex: 'NEET', y: 2022, d: 'Booklet R2, question 34', les: 7,
+      q: 'A long solenoid of radius 1 mm has 100 turns per mm and carries a current of 1 A. How strong is the magnetic field at its centre?',
+      o: ['$6.28 × 10^{-4}$ T', '$6.28 × 10^{-2}$ T', '$12.56 × 10^{-2}$ T', '$12.56 × 10^{-4}$ T'], a: 2,
+      s: ['Inside a long solenoid $B = μ_0nI$, where $n$ is the number of turns per metre.', '$n = 100$ per mm $= 10^{5}$ per metre', '$B = 4π × 10^{-7} × 10^{5} × 1 = 12.56 × 10^{-2}$ T'],
+      tip: 'The radius does not matter for a long solenoid. Changing turns per mm to turns per metre does.' },
+    { id: 'ne21-m1-q3', ex: 'NEET', y: 2021, d: 'Booklet M1, question 3', les: 6,
+      q: 'A very long straight conductor carries a current of 5 A. An electron moves at $10^{5}$ m/s parallel to it, at a perpendicular distance of 20 cm. How large is the force on the electron at that instant?',
+      v: S(G.ln(20, 40, 340, 40, 'ink', 4) + G.ar(120, 26, 200, 26, 'red', 3, 9) + t(216, 31, '5 A', 'red', 'start') + G.ar(100, 48, 100, 100, 'soft', 1.5, 7) + t(108, 78, '20 cm', 'soft', 'start') + G.ln(20, 106, 340, 106, 'line', 1.5, d) + G.ch(100, 106, -1, 8) + G.ar(112, 106, 180, 106, 'blue', 3, 9) + t(196, 130, '10⁵ m/s', 'blue'), 'An electron moving parallel to a long wire, 20 cm away from it', 146),
+      o: ['$4 × 10^{-20}$ N', '$8π × 10^{-20}$ N', '$4π × 10^{-20}$ N', '$8 × 10^{-20}$ N'], a: 3,
+      s: ['The field of the wire at the electron is $B = [μ_0I|2πr] = [2 × 10^{-7} × 5|0.2] = 5 × 10^{-6}$ T.', 'The field is at right angles to the velocity, so $F = evB$.', '$F = 1.6 × 10^{-19} × 10^{5} × 5 × 10^{-6} = 8 × 10^{-20}$ N'],
+      tip: '$[μ_0|2π] = 2 × 10^{-7}$ T m/A keeps π out of long-wire sums.' }
+  ];
+}
+
+/* ===== ex05.js ===== */
+/* JEE and NEET questions for chapter 5: see ex01.js for the format */
+{
+  const { S, w, t } = EX, d = G.dash;
+  const pair = f => S(G.mag(24, 92, 70, 26) + G.pa('M288 70h26v35h-26Z', 'blue', 'none', 0) + G.pa('M288 105h26v35h-26Z', 'red', 'none', 0) + G.tx(301, 93, 'S', 'bg', 15) + G.tx(301, 128, 'N', 'bg', 15) + G.ln(94, 105, 288, 105, 'soft', 1.5, d) + G.dot(180, 105, 'ink', 5) + t(168, 124, 'P') + (f ? G.ar(180, 105, 240, 105, 'red', 3.5, 10) + G.ar(180, 105, 180, 75, 'blue', 3.5, 10) + t(232, 94, 'B_1', 'red') + t(162, 86, 'B_2', 'blue') : '') + G.ln(59, 30, 59, 88, 'soft', 1.2, d) + G.ln(301, 30, 301, 66, 'soft', 1.2, d) + G.ar(150, 40, 60, 40, 'soft', 1.5, 7) + G.ar(210, 40, 300, 40, 'soft', 1.5, 7) + t(180, 45, '10 cm', 'soft'), 'One small bar magnet points at the point P. The other, on the far side of P, lies across the line', 156);
+  const bend = S(G.mag(40, 40, 140, 22) + t(110, 28, 'length L') + G.ar(196, 51, 226, 51, 'soft', 2, 9) + G.ln(290, 110, 255, 40, 'red', 12) + G.ln(290, 110, 325, 40, 'blue', 12) + G.arc(290, 110, 26, 63, 117, 'sun', 2.5) + t(290, 72, '60°') + G.ln(255, 28, 325, 28, 'soft', 1.5) + t(290, 20, 'L/2', 'soft') + t(238, 88, 'L/2', 'soft') + t(344, 88, 'L/2', 'soft'), 'A bar magnet of length L bent at its middle so that its two halves make 60 degrees', 130);
+  BOOK.find(c => c.id === '5').exam = [
+    { id: 'jm26-0404s2-q39', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 39', les: 6,
+      q: 'The core of a solenoid has a relative permeability of 400. The magnetic field inside is 1.0 T. The magnetic intensity is $α × 10^{5}$ in SI units. What is $α$?',
+      o: ['$[25|π]$', '$[1|16π]$', '$[1|π]$', '$[1|4π]$'], a: 1,
+      s: ['Inside the core $B = μ_0μ_rH$.', '$H = [B|μ_0μ_r] = [1.0|4π × 10^{-7} × 400]$', '$H = [10^{5}|16π]$ A/m, about 1990 A/m', 'So $α = [1|16π]$.'],
+      tip: '$H$ depends only on the current in the coil. The core multiplies $B$, not $H$.' },
+    { id: 'jm26-0404s2-q48', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 48', les: 4,
+      q: ['Two identical small bar magnets, each of dipole moment $3√5$ J/T, have their centres 10 cm apart and their axes at right angles, as shown. The magnetic field at P, midway between them, is $α × 10^{-3}$ T. Find $α$.', 'Take $μ_0 = 4π × 10^{-7}$ T m/A.'], v: pair(0),
+      n: 12, tol: .06, ans: '12', sv: pair(1),
+      s: ['P is 5 cm from each centre: $r^3 = (0.05)^3 = 1.25 × 10^{-4}$ m³.', 'P is on the axis of the left magnet: $B_1 = [μ_0|4π] [2m|r^3]$.', 'P is on the equator of the right magnet: $B_2 = [μ_0|4π] [m|r^3]$.', '$B_2 = [10^{-7} × 3√5|1.25 × 10^{-4}] = 2.4√5 × 10^{-3}$ T, and $B_1$ is twice that.', 'They are at right angles: $B = B_2√{2^2 + 1^2} = 2.4√5 × √5 × 10^{-3} = 12 × 10^{-3}$ T.'],
+      tip: 'The $√5$ in the data is a hint. Axis and equator fields in the ratio 2 : 1 always combine to $√5$.' },
+    { id: 'jm25-0403s2-q36', ex: 'JEE Main', y: 2025, d: '3 April, shift 2, question 36', les: 3,
+      q: 'A magnetic dipole in a uniform magnetic field feels a torque of $80√3$ N m when its moment makes 60° with the field. What is its potential energy?',
+      o: ['80 J', '−80 J', '$−40√3$ J', '−60 J'], a: 1,
+      s: ['Torque: $τ = mB sin θ$. So $mB = [80√3|sin 60°] = 160$ J.', 'Potential energy: $U = −mB cos θ$.', '$U = −160 × [1|2] = −80$ J'],
+      tip: 'Dividing the two formulas gives $U = −[τ|tan θ]$, which answers this in one line.' },
+    { id: 'jm25-0402s1-q36', ex: 'JEE Main', y: 2025, d: '2 April, shift 1, question 36', les: 6,
+      q: 'Which of these is the relation between the magnetic susceptibility $χ$ and the magnetic permeability $μ$? Here $μ_0$ is the permeability of free space and $μ_r$ is the relative permeability.',
+      o: ['$χ = μ_r + 1$', '$χ = 1 − [μ|μ_0]$', '$χ = [μ|μ_0] − 1$', '$χ = [μ_r|μ_0] + 1$'], a: 2,
+      s: ['The field in a material is $B = μ_0(H + M)$, and the magnetisation is $M = χH$.', 'So $B = μ_0(1 + χ)H$.', 'By definition $B = μH$. Compare the two: $μ = μ_0(1 + χ)$.', '$χ = [μ|μ_0] − 1$, which is also $μ_r − 1$.'],
+      tip: 'Test with empty space: there $μ = μ_0$ and $χ = 0$. The first, and the last, cannot give 0.' },
+    { id: 'jm25-0407s1-q39', ex: 'JEE Main', y: 2025, d: '7 April, shift 1, question 39', les: 8,
+      q: 'The space inside a current-carrying solenoid is filled with magnesium, whose magnetic susceptibility is $1.2 × 10^{-5}$. By what percentage does the magnetic field increase?',
+      o: ['$[5|3] × 10^{-5}$ %', '$[6|5] × 10^{-3}$ %', '$[5|6] × 10^{-5}$ %', '$[5|6] × 10^{-4}$ %'], a: 1,
+      s: ['Empty solenoid: $B_0 = μ_0H$. With magnesium: $B = μ_0(1 + χ)H$.', 'The fractional increase is $[B − B_0|B_0] = χ$.', 'As a percentage: $1.2 × 10^{-5} × 100 = 1.2 × 10^{-3}$ %, which is $[6|5] × 10^{-3}$ %.'],
+      tip: 'The susceptibility is itself the fractional change in the field. Just multiply by 100.' },
+    { id: 'ne24-q1-q7', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 7', les: 3,
+      q: 'In a uniform magnetic field of 0.049 T, a magnetic needle makes 20 complete oscillations in 5 seconds. Its moment of inertia is $9.8 × 10^{-6}$ kg m². The magnetic moment of the needle is $x × 10^{-5}$ A m². What is $x$?',
+      o: ['$5π^2$', '$128π^2$', '$50π^2$', '$1280π^2$'], a: 3,
+      s: ['The time of one oscillation is $T = [5|20] = 0.25$ s.', 'For a needle in a field $T = 2π√{[I|mB]}$, so $m = [4π^2I|BT^2]$.', '$m = [4π^2 × 9.8 × 10^{-6}|0.049 × 0.0625] = 1.28 × 10^{-2} π^2$ A m²', 'This is $1280π^2 × 10^{-5}$, so $x = 1280π^2$.'],
+      tip: '9.8 and 0.049 are chosen to divide neatly: $[9.8|0.049] = 200$.' },
+    { id: 'ne24-q1-q34', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 34', les: 7,
+      q: ['Match each material with its susceptibility $χ$.', '**A.** Diamagnetic. **B.** Ferromagnetic. **C.** Paramagnetic. **D.** Non-magnetic.', '**I.** $χ = 0$. **II.** $0 > χ ≥ −1$. **III.** $χ ≫ 1$. **IV.** $0 < χ < ε$, a small positive number.'],
+      o: ['A-II, B-III, C-IV, D-I', 'A-II, B-I, C-III, D-IV', 'A-III, B-II, C-I, D-IV', 'A-IV, B-III, C-II, D-I'], a: 0,
+      s: ['A diamagnetic material is weakly repelled. Its $χ$ is negative, between 0 and −1: A-II.', 'A ferromagnetic material is strongly magnetised. Its $χ$ is very large: B-III.', 'A paramagnetic material is weakly attracted. Its $χ$ is small and positive: C-IV.', 'A non-magnetic material does not respond, so $χ = 0$: D-I.'],
+      tip: 'Start with the sign. Only diamagnets have a negative $χ$, and that already removes two options.' },
+    { id: 'ne24-q1-q45', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 45', les: 0,
+      q: 'An iron bar of length $L$ has a magnetic moment $M$. It is bent at the middle of its length so that the two arms make an angle of 60° with each other. What is its magnetic moment now?',
+      o: ['$M$', '$[M|2]$', '$2M$', '$[M|3]$'], a: 1, sv: bend,
+      s: ['The moment is pole strength times the distance between the poles: $M = pL$. Bending does not change the pole strength $p$.', 'Each arm is $[L|2]$ long. With 60° between them, the two arms and the line joining the poles make an equilateral triangle.', 'The poles are now $[L|2]$ apart.', 'New moment: $p × [L|2] = [M|2]$.'],
+      tip: 'Use the straight-line distance between the poles, not the length of iron.' },
+    { id: 'ne23-e3-q28', ex: 'NEET', y: 2023, d: 'Booklet E3, question 28', les: 5,
+      q: 'What is the net magnetic flux through any closed surface?',
+      o: ['Zero', 'Positive', 'Infinite', 'Negative'], a: 0,
+      s: ['Magnetic field lines are closed loops. They have no start and no end.', 'So every line that enters a closed surface also leaves it.', 'The net flux is zero: $∮ ~B · d~S = 0$. This is Gauss’s law for magnetism.'],
+      tip: 'It is the same as saying that a single magnetic pole does not exist.' },
+    { id: 'ne20-e1-q171', ex: 'NEET', y: 2020, d: 'Booklet E1, question 171', les: 6,
+      q: 'An iron rod of susceptibility 599 is in a magnetising field of 1200 A/m. What is the permeability of the material of the rod, in T m/A? Take $μ_0 = 4π × 10^{-7}$ T m/A.',
+      o: ['$2.4π × 10^{-4}$', '$8.0 × 10^{-5}$', '$2.4π × 10^{-5}$', '$2.4π × 10^{-7}$'], a: 0,
+      s: ['Relative permeability: $μ_r = 1 + χ = 1 + 599 = 600$.', '$μ = μ_0μ_r = 4π × 10^{-7} × 600$', '$μ = 2400π × 10^{-7} = 2.4π × 10^{-4}$ T m/A'],
+      tip: 'The field of 1200 A/m is extra data. Permeability is asked, not $B$.' }
+  ];
+}
+
+/* ===== ex06.js ===== */
+/* JEE and NEET questions for chapter 6: see ex01.js for the format */
+{
+  const { S, w, t } = EX;
+  const loops = S(G.re(90, 20, 180, 180, 'none', 'red', 3) + G.ci(180, 110, 24, 'blue2', 'blue', 3) + G.dot(180, 110, 'ink', 3) + G.ln(180, 110, 180, 20, 'soft', 1.5, G.dash) + t(196, 60, 'L/2', 'soft', 'start') + t(180, 154, 'R', 'blue') + t(292, 115, 'L', 'red') + G.ar(140, 20, 200, 20, 'red', 3, 10), 'A small circular loop at the centre of a large square loop in the same plane', 214);
+  const coils = S(w([40, 60], [60, 60]) + G.part('L', 60, 60, 150, 60) + w([150, 60], [180, 60], [180, 30], [200, 30]) + G.part('L', 200, 30, 290, 30) + w([290, 30], [310, 30], [310, 90], [290, 90]) + G.part('L', 200, 90, 290, 90) + w([200, 90], [180, 90], [180, 60]) + w([310, 60], [336, 60]) + G.dot(40, 60, 'ink', 4) + G.dot(336, 60, 'ink', 4) + t(105, 44, 'L_1') + t(245, 56, 'L_2') + t(245, 116, 'L_3'), 'Coil L1 in series with the coils L2 and L3, which are side by side', 130);
+  const rod = S(G.io(20, 10, 320, 180, 0, 32, 'green', 4) + G.ln(70, 160, 290, 60, 'red', 6) + G.dot(70, 160, 'ink', 6) + t(56, 182, 'O') + G.ln(172, 113.6, 186, 107.3, 'sun', 9) + G.re(156, 78, 32, 19, 'panel', 'none', 0) + t(172, 92, 'dr') + G.re(106, 104, 20, 19, 'panel', 'none', 0) + t(116, 118, 'r') + t(306, 60, 'L') + G.arc(70, 160, 200, -2, 14, 'blue', 2.5) + G.ar(266, 128, 262, 104, 'blue', 2.5, 9) + G.re(278, 117, 20, 19, 'panel', 'none', 0) + t(288, 131, 'ω', 'blue'), 'A rod turning about one end in a magnetic field, with a short piece d r at the distance r', 200);
+  BOOK.find(c => c.id === '6').exam = [
+    { id: 'jm26-0402s2-q43', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 43', les: 6,
+      q: 'A small circular loop of radius $R$ lies inside a large square loop of side $L$, with $L ≫ R$. The loops are in the same plane and have the same centre. What is their mutual inductance?', v: loops,
+      o: ['$[2√2 μ_0L^2|R]$', '$[√2 μ_0L^2|R]$', '$[√2 μ_0R^2|L]$', '$[2√2 μ_0R^2|L]$'], a: 3,
+      s: ['Send a current $I$ through the square, because its field at the centre is easy to find. The mutual inductance is the same either way.', 'One side is at a distance $[L|2]$ and its ends are at 45°: $B_1 = [μ_0I|4π(L/2)] (sin 45° + sin 45°) = [√2 μ_0I|2πL]$.', 'Four sides, all in the same direction: $B = [2√2 μ_0I|πL]$.', 'The circle is small, so $B$ is nearly even over it: $φ = B × πR^2 = [2√2 μ_0IR^2|L]$.', '$M = [φ|I] = [2√2 μ_0R^2|L]$'],
+      tip: 'Always send the current through the bigger loop. Then the flux through the small one is just field times area.' },
+    { id: 'jm26-0402s1-q38', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 38', les: 2,
+      q: 'A coil in a time-varying magnetic field gives off heat with power $P$. The number of turns, the area of the coil and the radius of the wire are then changed from $N$, $A$ and $r$ to $2N$, $2A$ and $3r$. The new power is $√2αP$. What is $α$?',
+      o: ['36', '$128√2$', '16', '64'], a: 0,
+      s: ['The emf is $ε = NA [dB|dt]$. Doubling both $N$ and $A$ makes it 4 times as large.', 'The wire’s length is the number of turns times the length of one turn, and one turn goes as $√{A}$. So the length grows $2 × √2 = 2√2$ times.', 'The cross-section of the wire goes as $r^2$ and grows 9 times. So the resistance becomes $[2√2|9]$ of what it was.', '$P = [ε^2|R]$ grows $16 × [9|2√2] = [72|√2] = 36√2$ times.', '$√2α = 36√2$, so $α = 36$.'],
+      tip: 'A bigger coil needs a longer wire. Forgetting the $√{A}$ in the length is the usual slip.' },
+    { id: 'jm26-0408s2-q40', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 40', les: 7,
+      q: 'A solenoid is 30 cm long, has 10 turns per cm and a cross-section of 5 cm². The current in it changes steadily from 2 A to 4 A in 3.14 s. The emf induced in it is $α × 10^{-5}$ V. What is $α$?',
+      o: ['60', '12', '120', '34'], a: 1,
+      s: ['Self-inductance of a long solenoid: $L = μ_0n^2Al$, with $n = 1000$ per metre.', '$L = 4π × 10^{-7} × 10^{6} × 5 × 10^{-4} × 0.3 = 6π × 10^{-5}$ H', '$ε = L [dI|dt] = 6π × 10^{-5} × [2|3.14]$', '$ε = 12 × 10^{-5}$ V, so $α = 12$.'],
+      tip: 'Keep π as a letter. The 3.14 s is there to cancel it.' },
+    { id: 'jm26-0405s1-q50', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 50', les: 8,
+      q: 'Three equal inductors are joined as shown, and a steady current flows through the combination. The total energy stored in the three is $U$ and the energy stored in $L_2$ is $U_2$. Leave out any mutual inductance. What is $U/U_2$?', v: coils,
+      n: 6, tol: .03, ans: '6',
+      s: ['Let the current in $L_1$ be $I$. The equal coils $L_2$ and $L_3$ share it, so each carries $[I|2]$.', '$U_2 = [1|2]L ([I|2])^2 = [LI^2|8]$, and $L_3$ holds the same.', '$L_1$ holds $[1|2]LI^2 = [4LI^2|8]$.', 'Total: $U = [(4 + 1 + 1)LI^2|8]$, so $[U|U_2] = 6$.'],
+      tip: 'Energy goes as the square of the current. Half the current means a quarter of the energy.' },
+    { id: 'jm26-0405s2-q36', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 36', les: 5,
+      q: 'A metal rod of length $L$ turns about one end, at the origin, with a uniform angular velocity $ω$. The magnetic field falls off with distance from the origin as $B(r) = B_0e^{-λr}$, where $λ$ is a positive constant. What is the emf induced in the rod?', v: rod,
+      o: ['$B_0ω ([1|λ^2] − e^{-λL} ([1|λ^2] + [L|λ]))$', '$B_0ω ([1|λ^2] + e^{-λL} ([1|λ^2] + [L|λ]))$', '$B_0ω ([4|λ^2] − e^{-2λL} ([1|λ^2] + [2L|λ]))$', '$B_0ω ([3|λ^2] − e^{-3λL} ([3|λ^2] + [L|λ]))$'], a: 0,
+      s: ['A short piece $dr$ at the distance $r$ moves at $v = ωr$. Its emf is $dε = Bv dr = B_0ω r e^{-λr} dr$.', 'Add all the pieces from 0 to $L$: $ε = B_0ω ∫ r e^{-λr} dr$.', 'Integrate by parts: $∫ r e^{-λr} dr = −e^{-λr} ([r|λ] + [1|λ^2])$.', 'At $r = L$ this is $−e^{-λL} ([L|λ] + [1|λ^2])$. At $r = 0$ it is $−[1|λ^2]$.', '$ε = B_0ω ([1|λ^2] − e^{-λL} ([1|λ^2] + [L|λ]))$'],
+      tip: 'Test the options with $L = 0$. The emf must be zero, and only the first option gives that.' },
+    { id: 'ne23-e3-q24', ex: 'NEET', y: 2023, d: 'Booklet E3, question 24', les: 8,
+      q: 'How much magnetic energy is stored in an inductor of 4 μH that carries a current of 2 A?',
+      o: ['4 μJ', '4 mJ', '8 mJ', '8 μJ'], a: 3,
+      s: ['The energy stored is $U = [1|2]LI^2$.', '$U = [1|2] × 4 × 10^{-6} × 2^2$', '$U = 8 × 10^{-6}$ J, which is 8 μJ.'],
+      tip: 'Compare with the capacitor: $[1|2]CV^2$ there, $[1|2]LI^2$ here.' },
+    { id: 'ne22-r2-q3', ex: 'NEET', y: 2022, d: 'Booklet R2, question 3', les: 1,
+      q: 'A square loop of side 1 m and resistance 1 Ω is in a magnetic field of 0.5 T. The plane of the loop is perpendicular to the field. What is the magnetic flux through the loop?',
+      o: ['Zero', '2 Wb', '0.5 Wb', '1 Wb'], a: 2,
+      s: ['Flux is $φ = BA cos θ$, where $θ$ is the angle between the field and the normal to the loop.', 'The plane is perpendicular to the field, so the normal is along the field and $θ = 0$.', '$φ = 0.5 × 1^2 × 1 = 0.5$ Wb'],
+      tip: 'Watch which angle is given: with the plane or with the normal. The resistance is extra data.' },
+    { id: 'ne22-r2-q50', ex: 'NEET', y: 2022, d: 'Booklet R2, question 50', les: 9,
+      q: 'A big circular coil of 1000 turns and average radius 10 m turns about its horizontal diameter at 2 rad/s. The vertical component of the earth’s magnetic field there is $2 × 10^{-5}$ T, and the coil has a resistance of 12.56 Ω. What is the largest induced current in the coil?',
+      o: ['2 A', '0.25 A', '1.5 A', '1 A'], a: 3,
+      s: ['The flux through a turning coil is $NBA cos ωt$, so the largest emf is $ε_0 = NBAω$.', '$A = πr^2 = 314$ m²', '$ε_0 = 1000 × 2 × 10^{-5} × 314 × 2 = 12.56$ V', '$I_0 = [ε_0|R] = [12.56|12.56] = 1$ A'],
+      tip: 'This is the AC generator formula. The largest emf comes when the plane of the coil is along the field.' },
+    { id: 'ne21-m1-q36', ex: 'NEET', y: 2021, d: 'Booklet M1, question 36', les: 6,
+      q: 'Two circular conducting loops of radii $R_1$ and $R_2$ lie in the same plane with the same centre. If $R_1 ≫ R_2$, their mutual inductance $M$ is directly proportional to',
+      o: ['$[R_1|R_2]$', '$[R_2|R_1]$', '$[R_1^2|R_2]$', '$[R_2^2|R_1]$'], a: 3,
+      s: ['Send a current $I$ through the large loop. Its field at the centre is $B = [μ_0I|2R_1]$.', 'The small loop is so small that the field is nearly even over it: $φ = B × πR_2^2$.', '$M = [φ|I] = [μ_0πR_2^2|2R_1]$, so $M ∝ [R_2^2|R_1]$.'],
+      tip: 'The small loop gives the area, so its radius is squared and on top.' },
+    { id: 'ne24-q1-q50', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 50', les: 3,
+      q: ['A sheet is placed on a strong magnetic pole. When is a force needed?', 'A. To hold the sheet there, if it is magnetic.', 'B. To hold the sheet there, if it is non-magnetic.', 'C. To move the sheet away from the pole with uniform velocity, if it is conducting.', 'D. To move the sheet away from the pole with uniform velocity, if it is both non-conducting and non-polar.'],
+      o: ['B and D only', 'A and C only', 'A, C and D only', 'C only'], a: 1,
+      s: ['A magnetic sheet is pulled by the pole, so a force is needed to hold it. A is correct.', 'A non-magnetic sheet feels no pull, so B is wrong.', 'When a conducting sheet moves, its flux changes and eddy currents flow. By Lenz’s law they oppose the motion, so a force is needed to keep the speed. C is correct.', 'In a non-conducting, non-polar sheet no current flows and there is no magnetic pull, so D is wrong.'],
+      tip: 'Two different causes are at work: magnetic attraction, and eddy currents. Check each statement for both.' }
+  ];
+}
+
+/* ===== ex07.js ===== */
+/* JEE and NEET questions for chapter 7: see ex01.js for the format */
+{
+  const { S, w, t } = EX;
+  const sw = f => S(w([40, 40], [100, 40]) + G.part('C', 100, 40, 160, 40) + G.part('R', 160, 40, 230, 40) + w([230, 40], [320, 40]) + G.part(f ? 'K' : 'S', 40, 40, 40, 170) + G.part('L', 100, 40, 100, 170, f ? 'line' : 'ink') + G.part('S', 240, 40, 240, 170) + G.part('L', 320, 40, 320, 170) + w([40, 170], [140, 170]) + G.part('AC', 140, 170, 200, 170) + w([200, 170], [320, 170]) + t(130, 18, '100 μF') + t(195, 18, 'R') + t(22, 110, 'S_1') + t(124, 110, 'L_2') + t(260, 110, 'S_2') + t(342, 110, 'L_1') + t(170, 204, 'v = V sin 300t'), f ? 'With the switch S1 closed, the coil L2 is bridged by a wire, so only C, R and L1 are left in the loop' : 'A capacitor and a resistor in series with a source. Coil L2 is across switch S1 and coil L1 is across switch S2', 214);
+  const tri = (R, X, Z, B = 160) => { const x = 70 + B, y = 130 - B * X; return S(G.ar(70, 130, x, 130, 'red', 3.5, 10) + G.ar(x, 130, x, y, 'blue', 3.5, 10) + G.ar(70, 130, x, y, 'green', 3.5, 10) + G.arc(70, 130, 34, 0, Math.atan(X) * 180 / Math.PI, 'sun', 2.5) + t(70 + B / 2, 152, R, 'red') + t(x + 10, (130 + y) / 2 + 5, Z[0], 'blue', 'start') + t(60 + B / 2, (130 + y) / 2 - 8, Z[1], 'green', 'end') + t(118, 118, 'φ'), 'Impedance triangle: the resistance along the base, the net reactance upright and the impedance as the sloping side', 164); };
+  BOOK.find(c => c.id === '7').exam = [
+    { id: 'jm26-0402s2-q42', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 42', les: 5,
+      q: 'A series LCR circuit has two switches. With $S_1$ closed and $S_2$ open, the phase difference between the current and the source voltage is 30°. With $S_2$ closed and $S_1$ open, it is 60°. What is the value of $(3L_1 − L_2)$, in henry?', v: sw(0),
+      o: ['$[9|2]$', '$[2|9]$', '$[1|3]$', '$3$'], a: 1, sv: sw(1),
+      s: ['A closed switch bridges the coil next to it. So $S_1$ closed leaves $L_1$ in the circuit, and $S_2$ closed leaves $L_2$.', 'Take the coil’s reactance as the larger one, so $tan φ = [ωL − X_C|R]$ with $ω = 300$ rad/s.', '$X_C = [1|300 × 10^{-4}] = [100|3]$ Ω', '30°: $ωL_1 − X_C = [R|√3]$. 60°: $ωL_2 − X_C = √3R$.', 'Three times the first right side equals the second: $3(ωL_1 − X_C) = ωL_2 − X_C$.', '$ω(3L_1 − L_2) = 2X_C$, so $3L_1 − L_2 = [200/3|300] = [2|9]$ H.'],
+      tip: '$R$ is not given, so it must cancel. Look for the combination that removes it.' },
+    { id: 'jm26-0405s1-q44', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 44', les: 5,
+      q: 'A resistor $R$ and a capacitor are in series with an ac source. At the angular frequency $ω$ the current is $I$. At $ω/4$, with the same voltage, the current is $I/3$. What is the ratio of $R$ to the capacitor’s reactance at $ω$?',
+      o: ['$√{[6|7]}$', '$√{[3|5]}$', '$√{[7|8]}$', '$√{[3|4]}$'], a: 2,
+      s: ['Let the reactance at $ω$ be $X$. Reactance goes as $[1|ω]$, so at $[ω|4]$ it is $4X$.', 'One third of the current means three times the impedance: $√{R^2 + 16X^2} = 3√{R^2 + X^2}$.', 'Square both sides: $R^2 + 16X^2 = 9R^2 + 9X^2$.', '$7X^2 = 8R^2$, so $[R|X] = √{[7|8]}$.'],
+      tip: 'Lower frequency, larger reactance: a capacitor holds back slow currents.' },
+    { id: 'jm26-0406s1-q45', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 45', les: 7,
+      q: 'A series LCR circuit is driven by a source of 90 V (rms) at 30 Hz. It has $R = 80$ Ω, an inductive reactance of 20.0 Ω and a capacitive reactance of 80.0 Ω. What is the power factor of the circuit?',
+      o: ['0.8', '0.64', '0.9', '0.5'], a: 0, sv: tri('R = 80 Ω', .75, ['60 Ω', 'Z = 100 Ω']),
+      s: ['Net reactance: $X = 80 − 20 = 60$ Ω.', 'Impedance: $Z = √{80^2 + 60^2} = 100$ Ω.', 'Power factor: $cos φ = [R|Z] = [80|100] = 0.8$.'],
+      tip: 'The voltage and the frequency are not needed, because the reactances are given.' },
+    { id: 'jm25-0403s2-q37', ex: 'JEE Main', y: 2025, d: '3 April, shift 2, question 37', les: 1,
+      q: 'An electric bulb rated 100 W, 220 V is connected to an ac source of rms voltage 220 V. What is the peak value of the current through it?',
+      o: ['0.45 A', '0.32 A', '0.64 A', '2.2 A'], a: 2,
+      s: ['The bulb gets its rated voltage, so it uses 100 W.', '$I_{rms} = [P|V_{rms}] = [100|220] = 0.4545$ A', '$I_0 = √2 I_{rms} = 1.414 × 0.4545 = 0.64$ A'],
+      tip: 'The first option is the rms current. Read whether the peak or the rms value is asked.' },
+    { id: 'jm25-0407s1-q35', ex: 'JEE Main', y: 2025, d: '7 April, shift 1, question 35', les: 1,
+      q: 'A current is given by $i = 5√2 + 10 cos (650πt + [π|6])$ amperes. What is its rms value?',
+      o: ['$5√2$ A', '10 A', '50 A', '100 A'], a: 1,
+      s: ['Square the current: $i^2 = 50 + 100√2 cos θ + 100 cos^2 θ$, with $θ = 650πt + [π|6]$.', 'Take the average over a full cycle. The average of $cos θ$ is 0, and that of $cos^2 θ$ is $[1|2]$.', 'Mean of $i^2$: $50 + 0 + 50 = 100$.', '$I_{rms} = √{100} = 10$ A'],
+      tip: 'For a steady part plus an ac part, $I_{rms}^2 = I_{dc}^2 + [I_0^2|2]$. Never add the two rms values directly.' },
+    { id: 'ne25-c47-q11', ex: 'NEET', y: 2025, d: 'Booklet 47, question 11', les: 5,
+      q: 'A source of 220 V, 50 Hz is connected to a resistor of 20 Ω, a capacitor of reactance 25 Ω and an inductor of reactance 45 Ω, all in series. What are the current in the circuit and the phase angle between the current and the voltage?',
+      o: ['15.6 A and 45°', '7.8 A and 30°', '7.8 A and 45°', '15.6 A and 30°'], a: 2, sv: tri('R = 20 Ω', 1, ['20 Ω', 'Z = 28.3 Ω'], 112),
+      s: ['Net reactance: $X = 45 − 25 = 20$ Ω.', '$Z = √{20^2 + 20^2} = 20√2 = 28.3$ Ω', '$I = [220|28.3] = 7.8$ A', '$tan φ = [X|R] = [20|20] = 1$, so $φ = 45°$.'],
+      tip: 'When the net reactance equals the resistance, the angle is always 45°.' },
+    { id: 'ne21-m1-q40', ex: 'NEET', y: 2021, d: 'Booklet M1, question 40', les: 6,
+      q: 'A series LCR circuit has $L = 5.0$ H, $C = 80$ μF and $R = 40$ Ω, and is connected to a 230 V source of variable frequency. At which angular frequencies is the power transferred to the circuit half of the power at resonance?',
+      o: ['25 rad/s and 75 rad/s', '50 rad/s and 25 rad/s', '46 rad/s and 54 rad/s', '42 rad/s and 58 rad/s'], a: 2,
+      s: ['Resonance: $ω_0 = [1|√{LC}] = [1|√{5 × 80 × 10^{-6}}] = 50$ rad/s.', 'The power is half when the net reactance equals $R$. For a sharp resonance this is at $ω_0 ± [R|2L]$.', '$[R|2L] = [40|10] = 4$ rad/s', '$ω = 46$ and 54 rad/s'],
+      tip: 'The two half-power points sit equally far from $ω_0$. The gap between them is $[R|L]$.' },
+    { id: 'ne23-e3-q27', ex: 'NEET', y: 2023, d: 'Booklet E3, question 27', les: 8,
+      q: 'A 12 V, 60 W lamp is connected to the secondary of a step-down transformer whose primary is on 220 V ac mains. Taking the transformer as ideal, what is the current in the primary?',
+      o: ['0.27 A', '2.7 A', '3.7 A', '0.37 A'], a: 0,
+      s: ['An ideal transformer passes on all the power: input power = output power = 60 W.', '$V_pI_p = 60$', '$I_p = [60|220] = 0.27$ A'],
+      tip: 'You do not need the turns ratio. The power is the same on both sides.' },
+    { id: 'ne22-r2-q38', ex: 'NEET', y: 2022, d: 'Booklet R2, question 38', les: 6,
+      q: 'A series LCR circuit with $L = 10$ H, $C = 10$ μF and $R = 50$ Ω is connected to the ac voltage $V = 200 sin (100t)$ volts. The resonant frequency of the circuit is $ν_0$ and the frequency of the source is $ν$. What are $ν_0$ and $ν$?',
+      o: ['$[100|π]$ Hz and 100 Hz', '50 Hz and 50 Hz', '$[50|π]$ Hz and $[50|π]$ Hz', '$[50|π]$ Hz and 50 Hz'], a: 2,
+      s: ['Resonance: $ω_0 = [1|√{LC}] = [1|√{10 × 10^{-5}}] = 100$ rad/s.', '$ν_0 = [ω_0|2π] = [100|2π] = [50|π]$ Hz', 'The source has $ω = 100$ rad/s too, from $sin (100t)$. So $ν = [50|π]$ Hz as well.'],
+      tip: 'The number beside $t$ is the angular frequency $ω$, not the frequency. Divide by $2π$.' },
+    { id: 'ne24-q1-q37', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 37', les: 4,
+      q: 'A 10 μF capacitor is connected to a 210 V, 50 Hz source. What is the peak current in the circuit, nearly? Take $π = 3.14$.',
+      o: ['0.58 A', '0.93 A', '1.20 A', '0.35 A'], a: 1,
+      s: ['$X_C = [1|2πνC] = [1|2 × 3.14 × 50 × 10^{-5}] = 318.5$ Ω', '$I_{rms} = [210|318.5] = 0.66$ A', '$I_0 = √2 × 0.66 = 0.93$ A'],
+      tip: 'A mains voltage is an rms value unless the question says peak.' }
+  ];
+}
+
+/* ===== ex08.js ===== */
+/* JEE and NEET questions for chapter 8: see ex01.js for the format */
+{
+  const { AR } = EX;
+  BOOK.find(c => c.id === '8').exam = [
+    { id: 'jm26-0402s2-q37', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 37', les: 3,
+      q: 'An electromagnetic wave travels in free space along the x direction. At one point and instant its magnetic field is $2 × 10^{-7} ĵ$ T. What is its electric field there, in V/m?',
+      o: ['$60k̂$', '$−60k̂$', '$30k̂$', '$−600k̂$'], a: 1,
+      s: ['Size: $E = cB = 3 × 10^{8} × 2 × 10^{-7} = 60$ V/m.', 'Direction: $~E × ~B$ points along the travel, which is $+î$.', 'Try $−k̂$: $(−k̂) × ĵ = −(k̂ × ĵ) = +î$. It works, and $+k̂$ would give $−î$.', '$~E = −60k̂$ V/m'],
+      tip: 'Learn the cycle $î → ĵ → k̂$. Forward along it gives a plus sign, backward gives a minus sign.' },
+    { id: 'jm26-0402s1-q43', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 43', les: 3,
+      q: 'The electric field of an electromagnetic wave is $E_y = 300 sin ω(t − [x|c])$ V/m. An electron in the wave moves along the y direction at $1.5 × 10^{6}$ m/s. What is the ratio of the greatest electric force to the greatest magnetic force on it? Take $c = 3 × 10^{8}$ m/s.',
+      o: ['200', '150', '400', '300'], a: 0,
+      s: ['Greatest electric force: $F_E = eE_0$.', 'The magnetic field is along z, at right angles to the velocity. Greatest magnetic force: $F_B = evB_0$, with $B_0 = [E_0|c]$.', '$[F_E|F_B] = [eE_0|evE_0/c] = [c|v]$', '$[3 × 10^{8}|1.5 × 10^{6}] = 200$'],
+      tip: 'The 300 V/m cancels. For slow charges the electric part of light always wins by $c/v$.' },
+    { id: 'jm26-0408s2-q38', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 38', les: 6,
+      q: 'A source of electromagnetic radiation has a power of 15 kW and gives out $2.5 × 10^{22}$ photons each second. To which part of the spectrum does the radiation belong? Take $h = 6.6 × 10^{-34}$ J s and $c = 3 × 10^{8}$ m/s.',
+      o: ['Microwaves', 'Infrared', 'Visible light', 'Ultraviolet'], a: 3,
+      s: ['Energy of one photon: $[15 × 10^{3}|2.5 × 10^{22}] = 6 × 10^{-19}$ J.', 'Wavelength: $λ = [hc|E] = [6.6 × 10^{-34} × 3 × 10^{8}|6 × 10^{-19}] = 3.3 × 10^{-7}$ m.', 'This is 330 nm. Visible light runs from about 400 nm to 700 nm, so it is just beyond violet: ultraviolet.'],
+      tip: 'In electronvolts the photon has 3.75 eV. Anything a little above 3.1 eV is ultraviolet.' },
+    { id: 'jm26-0405s1-q37', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 37', les: 0,
+      q: 'The displacement current through a parallel plate capacitor of 6 μF is 4.0 A. The potential difference between its plates is changing at $α × 10^{6}$ V/s. What is $α$?',
+      o: ['0.58', '0.67', '0.82', '0.75'], a: 1,
+      s: ['The displacement current is $i_d = ε_0 [dφ_E|dt]$. With $φ_E = EA = [V|d]A$ this becomes $i_d = [ε_0A|d] [dV|dt] = C [dV|dt]$.', '$[dV|dt] = [4.0|6 × 10^{-6}] = 0.67 × 10^{6}$ V/s', '$α = 0.67$'],
+      tip: 'Between the plates the displacement current equals the current in the wires, so $i = C [dV|dt]$ is all you need.' },
+    { id: 'jm26-0405s2-q39', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 39', les: 3,
+      q: ['Assertion (A): An electromagnetic wave exerts pressure on the surface it falls on.', 'Reason (R): There is no mass associated with electromagnetic waves.', 'Choose the correct answer.'],
+      o: AR, a: 1,
+      s: ['An electromagnetic wave carries energy $U$ and also momentum $p = [U|c]$. When a surface stops or turns back the wave, it takes up momentum, and that is a pressure. So A is true.', 'Light has no rest mass, so R is true as well.', 'But the pressure comes from the momentum of the wave, not from its lack of mass. R does not explain A.'],
+      tip: 'In such questions ask three things in order: is A true, is R true, and does R answer “why A”?' },
+    { id: 'ne25-c47-q2', ex: 'NEET', y: 2025, d: 'Booklet 47, question 2', les: 3,
+      q: 'The electric field in a plane electromagnetic wave is $E_z = 60 cos (5x + 1.5 × 10^{9}t)$ V/m. Which expression gives its magnetic field?',
+      o: ['$B_y = 60 sin (5x + 1.5 × 10^{9}t)$ T', '$B_y = 2 × 10^{-7} cos (5x + 1.5 × 10^{9}t)$ T', '$B_x = 2 × 10^{-7} cos (5x + 1.5 × 10^{9}t)$ T', '$B_z = 60 cos (5x + 1.5 × 10^{9}t)$ T'], a: 1,
+      s: ['Size: $B_0 = [E_0|c] = [60|3 × 10^{8}] = 2 × 10^{-7}$ T. That removes the options with 60.', 'The plus sign between $5x$ and the time term means that the wave travels along $−x$.', '$~B$ is at right angles both to the travel (x) and to $~E$ (z), so it is along y.', 'Check: $k̂ × ĵ = −î$, which is the direction of travel. The two fields are in step, so both are cosines.'],
+      tip: '$kx + ωt$ travels towards $−x$ and $kx − ωt$ towards $+x$.' },
+    { id: 'ne24-q1-q41', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 41', les: 2,
+      q: 'Which of these is not a property of an electromagnetic wave travelling in free space?',
+      o: ['It is transverse', 'The energy densities of its electric and magnetic fields are equal', 'It travels with a speed of $[1|√{μ_0ε_0}]$', 'It comes from charges moving with uniform speed'], a: 3,
+      s: ['The fields are at right angles to the travel, so the wave is transverse.', '$[1|2]ε_0E^2 = [B^2|2μ_0]$ when $E = cB$, so the energy densities are equal.', 'Its speed is $c = [1|√{μ_0ε_0}]$.', 'A charge in uniform motion does not radiate. The source is an accelerated charge, such as an oscillating one. So the last statement is not true.'],
+      tip: 'A charge at rest makes $~E$. In steady motion it makes $~E$ and $~B$. Only when it accelerates does it send out waves.' },
+    { id: 'ne23-e3-q20', ex: 'NEET', y: 2023, d: 'Booklet E3, question 20', les: 3,
+      q: 'In a plane electromagnetic wave in free space, the electric field oscillates at $2.0 × 10^{10}$ Hz with an amplitude of 48 V/m. What is the amplitude of the oscillating magnetic field? Take $c = 3 × 10^{8}$ m/s.',
+      o: ['$1.6 × 10^{-9}$ T', '$1.6 × 10^{-8}$ T', '$1.6 × 10^{-7}$ T', '$1.6 × 10^{-6}$ T'], a: 2,
+      s: ['In free space the amplitudes are linked by $E_0 = cB_0$.', '$B_0 = [48|3 × 10^{8}] = 1.6 × 10^{-7}$ T'],
+      tip: 'The frequency is extra data. The link between the amplitudes is the same for every wave.' },
+    { id: 'ne22-r2-q22', ex: 'NEET', y: 2022, d: 'Booklet R2, question 22', les: 4,
+      q: ['Match each wave with its wavelength.', '**(a)** AM radio waves. **(b)** Microwaves. **(c)** Infrared radiation. **(d)** X-rays.', '**(i)** $10^{-10}$ m. **(ii)** $10^{2}$ m. **(iii)** $10^{-2}$ m. **(iv)** $10^{-4}$ m.'],
+      o: ['a-ii, b-iii, c-iv, d-i', 'a-iv, b-iii, c-ii, d-i', 'a-iii, b-ii, c-i, d-iv', 'a-iii, b-iv, c-ii, d-i'], a: 0,
+      s: ['Put the waves in order from long to short: radio, microwave, infrared, X-ray.', 'Put the wavelengths in the same order: $10^{2}$, $10^{-2}$, $10^{-4}$, $10^{-10}$ m.', 'Pair them off: a-ii, b-iii, c-iv, d-i.'],
+      tip: 'You need only the order of the spectrum, not the exact values.' },
+    { id: 'ne21-m1-q17', ex: 'NEET', y: 2021, d: 'Booklet M1, question 17', les: 3,
+      q: 'A plane electromagnetic wave travels along the x direction. Which pair of directions can its electric field $~E$ and magnetic field $~B$ have, in that order?',
+      o: ['$ĵ + k̂$ and $ĵ + k̂$', '$−ĵ + k̂$ and $−ĵ − k̂$', '$ĵ + k̂$ and $−ĵ − k̂$', '$−ĵ + k̂$ and $−ĵ + k̂$'], a: 1,
+      s: ['$~E$ and $~B$ must be at right angles, so $~E · ~B = 0$.', 'First: $1 + 1 = 2$. Third: $−1 − 1 = −2$. Fourth: $1 + 1 = 2$. None of these is zero.', 'Second: $(−1)(−1) + (1)(−1) = 0$. It passes.', 'Check the travel: $(−ĵ + k̂) × (−ĵ − k̂) = 2î$, which is along $+x$.'],
+      tip: 'Do the dot product first. It is quick, and here it settles the question.' }
+  ];
+}
+
+/* ===== ex09.js ===== */
+/* JEE and NEET questions for chapter 9: see ex01.js for the format */
+{
+  const { S, w, t } = EX, d = G.dash;
+  const surf = f => S(G.pa('M250 14Q306 100 250 186H350V14Z', 'blue2', 'none', 0) + G.pa('M250 14Q306 100 250 186', 'none', 'blue', 3) + G.ln(10, 100, 350, 100, 'soft', 1.5) + G.ar(38, 100, 38, 50, 'red', 4, 11) + G.dot(158, 100, 'ink', 4) + t(158, 122, 'C') + t(48, 124, 'object, 2 cm') + t(100, 30, 'n = 1') + t(318, 40, 'n = 1.54') + G.ar(132, 150, 38, 150, 'soft', 1.5, 7) + G.ar(188, 150, 276, 150, 'soft', 1.5, 7) + t(160, 155, '40 cm', 'soft') + G.ar(192, 84, 160, 84, 'soft', 1.5, 7) + G.ar(246, 84, 276, 84, 'soft', 1.5, 7) + t(219, 89, '20 cm', 'soft') + (f ? G.ar(100, 100, 100, 76, 'green', 4, 9) + t(100, 68, 'image', 'green') : ''), 'An object in air, 40 cm from a curved surface of glass whose centre of curvature C is 20 cm away on the side of the object', 200);
+  const refr = S(G.re(20, 100, 320, 90, 'blue2', 'none', 0) + G.ln(20, 100, 340, 100, 'blue', 3) + G.ln(180, 14, 180, 190, 'soft', 1.5, d) + G.ar(124, 16, 180, 100, 'sun', 3.5, 11) + G.ar(180, 100, 214, 185, 'red', 3.5, 11) + G.arc(180, 100, 34, 90, 124, 'ink', 2) + G.arc(180, 100, 34, 270, 292, 'ink', 2) + t(160, 52, 'i') + t(192, 156, 'r') + t(78, 40, 'air') + t(78, 160, 'μ = 1.5') + t(60, 78, '2î − 3ĵ', 'sun') + t(262, 160, 'C î − 4ĵ', 'red'), 'A ray in air meets a flat surface and bends towards the normal in the medium', 200);
+  const silver = S(G.pa('M180 20Q222 100 180 180Q138 100 180 20Z', 'blue2', 'blue', 2.5) + G.pa('M180 20Q138 100 180 180', 'none', 'ink', 6) + G.ln(20, 100, 340, 100, 'soft', 1.5) + G.dot(280, 100, 'red', 5) + t(280, 124, 'O', 'red') + G.ln(280, 100, 194, 58, 'sun', 2.5) + G.ln(280, 100, 194, 142, 'sun', 2.5) + G.ar(280, 100, 240, 80.5, 'sun', 2.5, 9) + G.ar(280, 100, 240, 119.5, 'sun', 2.5, 9) + G.ln(194, 58, 166, 52, 'sun', 2.5) + G.ln(194, 142, 166, 148, 'sun', 2.5) + t(110, 60, 'silvered', 'ink') + t(300, 60, 'μ = 1.5', 'blue'), 'A biconvex lens with its left face silvered. Light from O enters the right face, meets the silvered face head-on and returns to O', 200);
+  const pair = S([-26, 26].map(q => G.ar(16, 100 + q, 60, 100 + q, 'sun', 2.5, 9) + G.ln(60, 100 + q, 110, 100 + q, 'sun', 2.5) + G.ln(110, 100 + q, 242, 100 + q * .25, 'sun', 2.5) + G.ar(242, 100 + q * .25, 330, 100 + q * .25, 'sun', 2.5, 9) + G.ln(242, 100 + q * .25, 286, 100, 'soft', 1.5, d)).join('') + G.lens(110, 100, 60, 1) + G.lens(242, 100, 40, 0) + G.dot(286, 100, 'red', 5) + t(288, 128, 'F', 'red') + t(110, 30, 'f = 20 cm') + t(242, 48, 'f = −5 cm') + G.ar(166, 180, 110, 180, 'soft', 1.5, 7) + G.ar(188, 180, 242, 180, 'soft', 1.5, 7) + t(177, 185, 'd', 'soft'), 'Parallel light passes a convex lens and then a concave lens and leaves parallel again. Both focal points are at F', 200);
+  BOOK.find(c => c.id === '9').exam = [
+    { id: 'jm26-0402s2-q49', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 49', les: 7,
+      q: 'Sunlight is focused at a distance of 30 cm by a convex lens whose two faces each have a radius of curvature of 60 cm. The refractive index of the lens is $α/10$. Find $α$.',
+      n: 20, tol: .11, ans: '20',
+      s: ['Sunlight comes in as parallel rays, so it is focused at the focal length: $f = 30$ cm.', 'Lens maker’s formula for two equal faces: $[1|f] = (n − 1) [2|R]$.', '$[1|30] = (n − 1) [2|60]$, so $n − 1 = 1$.', '$n = 2 = [20|10]$, so $α = 20$.'],
+      tip: 'For equal faces, $f = R$ means $n = 1.5$. A shorter $f$ needs a higher index.' },
+    { id: 'jm26-0402s1-q40', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 40', les: 10,
+      q: 'For a thin symmetric prism of glass with refractive index 1.5, what is the ratio of the angle of incidence to the angle of minimum deviation?',
+      o: ['3 : 4', '3 : 2', '2 : 1', '1 : 2'], a: 1,
+      s: ['For a thin prism of angle $A$, the deviation is $D = (n − 1)A = 0.5A$.', 'At minimum deviation $i = [A + D|2] = [1.5A|2] = 0.75A$.', '$i : D = 0.75 : 0.5 = 3 : 2$'],
+      tip: 'In general $i : D = n : 2(n − 1)$ for a thin prism.' },
+    { id: 'jm26-0402s1-q41', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 41', les: 6,
+      q: 'An object 2 cm tall stands in air, 40 cm from the curved surface of a medium of refractive index 1.54. The centre of curvature C is 20 cm from the surface, on the same side as the object. What is the height of the image, to the nearest option?', v: surf(0),
+      o: ['1 cm', '0.5 cm', '1.2 cm', '0.25 cm'], a: 0, sv: surf(1),
+      s: ['Use $[n_2|v] − [n_1|u] = [n_2 − n_1|R]$ with $u = −40$ cm and $R = −20$ cm.', '$[1.54|v] = [0.54|−20] − [1|40] = −0.052$, so $v = −29.6$ cm. The image is virtual, on the side of the object.', 'Magnification at a curved surface: $m = [n_1v|n_2u] = [−29.6|1.54 × (−40)] = 0.48$.', 'Height: $0.48 × 2 = 0.96$ cm, which is about 1 cm.'],
+      tip: 'The magnification of a surface has the indices in it. It is not just $v/u$.' },
+    { id: 'jm26-0408s2-q30', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 30', les: 8,
+      q: 'A biconvex lens of refractive index 1.5 has faces of radius of curvature 20 cm, and its left face is silvered. At what distance from the lens, on the other side, must a small object be placed so that its image forms at the same place?', v: silver,
+      o: ['10 cm', '12.5 cm', '13 cm', '13.5 cm'], a: 0,
+      s: ['The image falls on the object when the light goes back along its own path. For that it must meet the silvered face head-on, as if it came from the centre of curvature of that face.', 'The centre of the left face is 20 cm to the right of the lens, on the side of the object. So after the first face the light must seem to come from 20 cm away.', 'At the right face, with distances measured along the light: $[1.5|v] − [1|u] = [0.5|R]$, with $R = +20$ cm and $v = −20$ cm.', '$[1|u] = −[1.5|20] − [0.5|20] = −[1|10]$, so $u = −10$ cm.', 'The object must be 10 cm from the lens.'],
+      tip: 'A short cut: the silvered lens acts as a mirror with $[1|F] = [2|f_{lens}] + [1|f_{mirror}] = [1|10] + [1|10]$. So $F = 5$ cm, and the object must be at $2F$.' },
+    { id: 'jm26-0408s2-q42', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 42', les: 2,
+      q: 'A ray of light along $2î − 3ĵ$ in air meets the flat surface of a medium of refractive index 1.5, as shown. Inside the medium it goes along $Cî − 4ĵ$. What is $C$?', v: refr,
+      o: ['1.6', '0.16', '11.6', '16'], a: 0,
+      s: ['The surface is along $î$ and the normal is along $ĵ$. So the sine of an angle with the normal is the x part of the vector over its length.', 'In air: $sin i = [2|√{4 + 9}] = [2|√13] = 0.555$.', 'Snell’s law: $sin r = [0.555|1.5] = 0.370$.', 'In the medium $tan r = [C|4]$. For $sin r = 0.370$, $tan r = 0.398$.', '$C = 4 × 0.398 = 1.6$'],
+      tip: 'Use sines in Snell’s law, but the ratio of the two parts of the vector is a tangent.' },
+    { id: 'ne25-c47-q22', ex: 'NEET', y: 2025, d: 'Booklet 47, question 22', les: 11,
+      q: 'A compound microscope has an objective of focal length 2 cm, an eyepiece of focal length 4 cm and a tube length of 40 cm. The distance of distinct vision is 25 cm. What is its magnification?',
+      o: ['250', '100', '125', '150'], a: 2,
+      s: ['With the final image at infinity, $m = [L|f_o] × [D|f_e]$.', '$m = [40|2] × [25|4] = 20 × 6.25$', '$m = 125$'],
+      tip: 'The first factor is the work of the objective, the second that of a simple magnifier.' },
+    { id: 'ne22-r2-q37', ex: 'NEET', y: 2022, d: 'Booklet R2, question 37', les: 4,
+      q: 'Light travels at $1.5 × 10^{8}$ m/s in one medium and at $2.0 × 10^{8}$ m/s in another. What is the critical angle between them?',
+      o: ['$tan^{-1} (0.750)$', '$sin^{-1} (0.500)$', '$sin^{-1} (0.750)$', '$tan^{-1} (0.500)$'], a: 2,
+      s: ['The index is $n = [c|v]$, so the slower medium is the denser one. Total internal reflection starts from there.', 'At the critical angle $n_1 sin C = n_2 sin 90°$, so $sin C = [n_2|n_1] = [v_1|v_2]$.', '$sin C = [1.5|2.0] = 0.750$, so $C = sin^{-1} (0.750)$, about 49°.'],
+      tip: 'The sine of the critical angle is the smaller speed over the larger one.' },
+    { id: 'ne22-r2-q28', ex: 'NEET', y: 2022, d: 'Booklet R2, question 28', les: 9,
+      q: 'A biconvex lens has radii of curvature of 20 cm each, and its material has a refractive index of 1.5. What is its power?',
+      o: ['Infinite', '+2 D', '+20 D', '+5 D'], a: 3,
+      s: ['Lens maker’s formula: $[1|f] = (n − 1) ([1|R_1] − [1|R_2])$, with $R_1 = +0.2$ m and $R_2 = −0.2$ m.', '$[1|f] = 0.5 × (5 + 5) = 5$ per metre', 'The power is $P = [1|f] = +5$ D.'],
+      tip: 'Put the radii in metres from the start. The answer then comes out in dioptres.' },
+    { id: 'ne21-m1-q11', ex: 'NEET', y: 2021, d: 'Booklet M1, question 11', les: 9,
+      q: 'A convex lens A of focal length 20 cm and a concave lens B of focal length 5 cm are on the same axis, a distance $d$ apart. A parallel beam that falls on A leaves B as a parallel beam. What is $d$?',
+      o: ['25 cm', '15 cm', '50 cm', '30 cm'], a: 1, sv: pair,
+      s: ['Lens A brings the parallel beam towards its focus F, 20 cm behind it.', 'A concave lens turns light that heads for its far focus into a parallel beam. So F must be 5 cm behind B.', '$d = 20 − 5 = 15$ cm'],
+      tip: 'Parallel in and parallel out means that the two focal points coincide. For a convex pair, $d$ is the sum instead.' },
+    { id: 'ne24-q1-q49', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 49', les: 12,
+      q: 'A small telescope has an objective of focal length 140 cm and an eyepiece of focal length 5.0 cm. What is its magnifying power for viewing a distant object?',
+      o: ['34', '28', '17', '32'], a: 1,
+      s: ['For a distant object, with the final image at infinity, $m = [f_o|f_e]$.', '$m = [140|5.0] = 28$'],
+      tip: 'With the final image at 25 cm the power would be $28 (1 + [5|25]) = 33.6$. That is where the first option comes from.' }
+  ];
+}
+
+/* ===== ex10.js ===== */
+/* JEE and NEET questions for chapter 10: see ex01.js for the format */
+{
+  const { S, t } = EX, rad = a => a * Math.PI / 180;
+  const pol = (L, l) => S(G.ar(8, 100, 348, 100, 'sun', 2.5, 10) + L.map(([x, a, n]) => `<ellipse cx="${x}" cy="100" rx="22" ry="50" fill="var(--blue2)" stroke="var(--blue)" stroke-width="2.500"/>` + G.ln(x - 40 * Math.cos(rad(a)) * .44, 100 + 40 * Math.sin(rad(a)), x + 40 * Math.cos(rad(a)) * .44, 100 - 40 * Math.sin(rad(a)), 'red', 4) + t(x, 36, n)).join(''), l, 164);
+  const slits = S(G.ln(60, 14, 60, 56, 'ink', 5) + G.ln(60, 66, 60, 134, 'ink', 5) + G.ln(60, 144, 60, 186, 'ink', 5) + G.ln(300, 14, 300, 186, 'soft', 4) + G.ln(60, 100, 300, 100, 'soft', 1.5, G.dash) + G.ln(60, 61, 300, 61, 'sun', 2.5) + G.ln(60, 139, 300, 61, 'sun', 2.5) + G.dot(300, 61, 'red', 6) + t(318, 66, 'P', 'red') + G.ar(36, 90, 36, 61, 'soft', 1.5, 7) + G.ar(36, 110, 36, 139, 'soft', 1.5, 7) + t(36, 105, 'd') + G.ar(180, 172, 60, 172, 'soft', 1.5, 7) + G.ar(180, 172, 300, 172, 'soft', 1.5, 7) + t(180, 192, 'D = 10d', 'soft') + t(322, 86, 'd/2', 'soft'), 'Two slits a distance d apart. The point P on the screen is straight in front of the upper slit', 204);
+  BOOK.find(c => c.id === '10').exam = [
+    { id: 'jm26-0402s2-q46', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 46', les: 5,
+      q: 'In a Young’s double slit experiment, the intensity at a point is $[3|4]$ of the greatest intensity. The least path difference between the two waves there is $λ/x$. Find $x$.',
+      n: 6, tol: .03, ans: '6',
+      s: ['The intensity for a phase difference $φ$ is $I = I_{max} cos^2 [φ|2]$.', '$cos^2 [φ|2] = [3|4]$, so $cos [φ|2] = [√3|2]$ and $[φ|2] = 30°$.', '$φ = 60°$. A full wave, 360°, is a path of $λ$.', 'The path difference is $[60|360]λ = [λ|6]$, so $x = 6$.'],
+      tip: 'Three points are worth knowing: at $λ/6$ the intensity is ¾, at $λ/4$ it is ½ and at $λ/3$ it is ¼.' },
+    { id: 'jm26-0402s1-q46', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 46', les: 7,
+      q: 'Light of wavelength 628 nm falls on a single slit of width 0.2 mm. The angular width of the central maximum is $α × 10^{-2}$ degrees. Find $α$. Take $π = 3.14$.',
+      n: 36, tol: .3, ans: '36',
+      s: ['The first dark fringes are at $sin θ = ± [λ|a]$. For small angles the central maximum is $[2λ|a]$ wide.', '$[2λ|a] = [2 × 628 × 10^{-9}|0.2 × 10^{-3}] = 6.28 × 10^{-3}$ rad', 'In degrees: $6.28 × 10^{-3} × [180|3.14] = 0.36°$.', 'This is $36 × 10^{-2}$ degrees, so $α = 36$.'],
+      tip: 'The central maximum is twice as wide as the others. Do not leave out the 2.' },
+    { id: 'jm26-0405s2-q42', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 42', les: 6,
+      q: 'In a Young’s double slit experiment the greatest intensity is $I_0$. The slits are $d = 5λ$ apart, and the screen is at $D = 10d$. What is the intensity on the screen exactly in front of one of the slits?', 
+      o: ['$[I_0|4]$', '$[I_0|2]$', '$I_0$', '$[3I_0|4]$'], a: 1, sv: slits,
+      s: ['The point in front of a slit is $y = [d|2]$ from the centre of the screen.', 'Path difference: $Δ = [yd|D] = [d/2 × d|10d] = [d|20]$.', 'With $d = 5λ$, $Δ = [5λ|20] = [λ|4]$.', 'The phase difference is $[2π|λ] × [λ|4] = [π|2]$.', '$I = I_0 cos^2 [π|4] = [I_0|2]$'],
+      tip: 'Turn every length into $d$ first and into $λ$ at the end.' },
+    { id: 'jm26-0404s2-q42', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 42', les: 10,
+      q: 'Unpolarised light passes through two polarisers whose axes are at 30° and 90° to the horizontal. A third polariser, with its axis at 60°, is then put between them. What is the ratio of the output intensities with and without the third polariser?', v: pol([[80, 30, '30°'], [180, 60, '60°'], [280, 90, '90°']], 'Three polarisers in a row, with axes at 30, 60 and 90 degrees to the horizontal'),
+      o: ['$[3|4]$', '$[4|3]$', '$[9|4]$', '$[4|9]$'], a: 2,
+      s: ['Let $I_1$ be the intensity after the first polariser. Then use Malus’s law, $I = I_1 cos^2 θ$, at each step.', 'Without the third: the axes differ by 60°, so $I_1 cos^2 60° = [I_1|4]$.', 'With it: two steps of 30°, so $I_1 cos^2 30° × cos^2 30° = [3|4] × [3|4] I_1 = [9I_1|16]$.', 'Ratio: $[9|16] ÷ [1|4] = [9|4]$.'],
+      tip: 'An extra polariser in between lets more light through, because it turns the light in smaller steps.' },
+    { id: 'jm26-0405s1-q39', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 39', les: 6,
+      q: 'The fringe width in a Young’s double slit experiment in air is 2.4 μm. The whole arrangement is put in a liquid of refractive index 1.2. What is the fringe width now?',
+      o: ['1.2 μm', '2 μm', '2.4 μm', '2.88 μm'], a: 1,
+      s: ['The fringe width is $β = [λD|d]$.', 'In the liquid the wavelength shrinks to $[λ|n]$, and $D$ and $d$ stay the same.', '$β’ = [β|n] = [2.4|1.2] = 2$ μm'],
+      tip: 'In any medium the fringes move closer together, never apart.' },
+    { id: 'ne25-c47-q39', ex: 'NEET', y: 2025, d: 'Booklet 47, question 39', les: 10,
+      q: 'Two polaroids are crossed. A third one is put between them, with its axis at 22.5° to that of the first. The light has the intensity $I_0$ after the first polaroid. What is the intensity after the last one?', v: pol([[80, 90, '0°'], [180, 67.5, '22.5°'], [280, 0, '90°']], 'Three polaroids in a row. The middle axis is turned by 22.5 degrees and the last by 90 degrees from the first'),
+      o: ['$[I_0|16]$', '$[I_0|2]$', '$[I_0|4]$', '$[I_0|8]$'], a: 3,
+      s: ['After the middle polaroid: $I_0 cos^2 22.5°$.', 'The last axis is at $90° − 22.5° = 67.5°$ to the middle one, and $cos 67.5° = sin 22.5°$.', '$I = I_0 cos^2 22.5° sin^2 22.5° = [I_0|4] sin^2 45°$, because $2 sin θ cos θ = sin 2θ$.', '$I = [I_0|4] × [1|2] = [I_0|8]$'],
+      tip: 'Between crossed polaroids the result is always $[I_0|4] sin^2 2θ$. It is greatest at 45°.' },
+    { id: 'ne24-q1-q24', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 24', les: 6,
+      q: 'The monochromatic source in a Young’s double slit experiment is replaced by a source of white light. What happens?',
+      o: ['The interference pattern disappears', 'There is a central dark fringe with a few coloured fringes around it', 'There is a central bright white fringe with a few coloured fringes around it', 'All the bright fringes have the same width'], a: 2,
+      s: ['At the centre the path difference is zero for every colour. All colours are bright there, and together they make white.', 'Away from the centre the fringe width $[λD|d]$ is different for each colour, so the bright fringes of different colours separate.', 'After a few coloured fringes they overlap so much that the pattern is lost.'],
+      tip: 'On each side of the white fringe violet comes first, because its fringes are the narrowest.' },
+    { id: 'ne23-e3-q18', ex: 'NEET', y: 2023, d: 'Booklet E3, question 18', les: 6,
+      q: ['Statement I: If the screen is moved away from the plane of the slits, the angular separation of the fringes stays constant.', 'Statement II: If the monochromatic source is replaced by another one of larger wavelength, the angular separation of the fringes decreases.', 'Which is correct for a Young’s double slit experiment?'],
+      o: ['Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false', 'Statement I is false but Statement II is true'], a: 2,
+      s: ['The angular separation of the fringes is $θ = [β|D] = [λ|d]$.', '$D$ is not in it. Moving the screen makes the fringes wider but keeps the angle, so I is true.', 'A larger $λ$ makes $θ$ larger, not smaller, so II is false.'],
+      tip: 'Keep the two apart: fringe width is $[λD|d]$ in metres, angular width is $[λ|d]$ in radians.' },
+    { id: 'ne22-r2-q8', ex: 'NEET', y: 2022, d: 'Booklet R2, question 8', les: 6,
+      q: 'In a Young’s double slit experiment, a student sees 8 fringes in a certain segment of the screen with light of 600 nm. How many fringes would there be in the same segment with light of 400 nm?',
+      o: ['12', '6', '8', '9'], a: 0,
+      s: ['The segment has a fixed length, and it holds $n$ fringes of width $β = [λD|d]$.', 'So $n λ$ is the same in both cases: $8 × 600 = n × 400$.', '$n = 12$'],
+      tip: 'Shorter waves make narrower fringes, so more of them fit in.' },
+    { id: 'ne25-c47-q41', ex: 'NEET', y: 2025, d: 'Booklet 47, question 41', les: 9,
+      q: 'Unpolarised light in air falls on a medium of refractive index 1.73 at Brewster’s angle. Which statement is correct?',
+      o: ['The transmitted light is completely polarised, and the angle of refraction is close to 30°', 'The reflected light is completely polarised, and the angle of reflection is close to 60°', 'The reflected light is partly polarised, and the angle of reflection is close to 30°', 'Both the reflected and the transmitted light are perfectly polarised, with angles close to 60° and 30°'], a: 1,
+      s: ['Brewster’s law: $tan i_B = n = 1.73$, so $i_B$ is about 60°.', 'The angle of reflection equals the angle of incidence, 60°. The angle of refraction is $90° − 60° = 30°$.', 'At this angle the reflected light is completely polarised. The transmitted light is only partly polarised.'],
+      tip: 'Both angles in the first and last options are right. The polarisation is what is wrong there.' }
+  ];
+}
+
+/* ===== ex11.js ===== */
+/* JEE and NEET questions for chapter 11: see ex01.js for the format */
+{
+  BOOK.find(c => c.id === '11').exam = [
+    { id: 'jm26-0402s1-q42', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 42', les: 7,
+      q: 'Light of wavelength $λ$ falls on a metal and the stopping potential is $3V_0$. With light of wavelength $2λ$ it is $V_0$. The threshold wavelength of the metal is $αλ$. What is $α$?',
+      o: ['1', '4', '2', '3'], a: 1,
+      s: ['Einstein’s equation: $eV_s = [hc|λ] − φ$.', 'First light: $3eV_0 = [hc|λ] − φ$. Second light: $eV_0 = [hc|2λ] − φ$.', 'Three times the second equals the first: $[3hc|2λ] − 3φ = [hc|λ] − φ$.', '$2φ = [hc|2λ]$, so $φ = [hc|4λ]$.', 'At the threshold $φ = [hc|λ_0]$, so $λ_0 = 4λ$ and $α = 4$.'],
+      tip: 'Two equations, two unknowns. Remove $V_0$ first, because the question asks about $φ$.' },
+    { id: 'jm26-0408s2-q43', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 43', les: 7,
+      q: 'The greatest kinetic energies of photoelectrons from a metal are $K_1$ and $K_2$ for light of wavelengths $λ_1$ and $λ_2$. If $λ_1 = 2λ_2$, what is the work function of the metal?',
+      o: ['$K_2 + 2K_1$', '$2K_2 − K_1$', '$K_1 − 2K_2$', '$K_2 − 2K_1$'], a: 3,
+      s: ['The first light has the longer wave, so its photons have half the energy. Call the photon energies $E$ and $2E$.', '$K_1 = E − φ$ and $K_2 = 2E − φ$.', 'From the first, $E = K_1 + φ$. Put it in the second: $K_2 = 2K_1 + 2φ − φ$.', '$φ = K_2 − 2K_1$'],
+      tip: 'The work function must be positive. Since $K_2 > 2K_1$, the third option would come out negative.' },
+    { id: 'jm26-0405s1-q35', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 35', les: 9,
+      q: 'An electron of mass $m$ enters the electric field $~E = −2E_0 î$ with the velocity $~v = v_0 î$. Here $E_0$ and $v_0$ are positive constants, and $λ_0 = [h|4mv_0]$. What is the de Broglie wavelength of the electron at a time $t$?',
+      o: ['$[4λ_0|1 − E_0et/(2mv_0)]$', '$[4λ_0|1 + E_0et/(2mv_0)]$', '$[4λ_0|1 + 2E_0et/(mv_0)]$', '$[4λ_0|1 − 2E_0et/(mv_0)]$'], a: 2,
+      s: ['The charge is $−e$, so the force is $(−e)(−2E_0) î = +2eE_0 î$. It speeds the electron up.', '$v = v_0 + [2eE_0|m]t = v_0 (1 + [2eE_0t|mv_0])$', '$λ = [h|mv] = [h|mv_0] × [1|1 + 2E_0et/(mv_0)]$', 'From the given relation $[h|mv_0] = 4λ_0$, so $λ = [4λ_0|1 + 2E_0et/(mv_0)]$.'],
+      tip: 'An electron is pushed against the field. Faster means a shorter wavelength, so the sign below must be plus.' },
+    { id: 'jm26-0405s1-q41', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 41', les: 7,
+      q: 'Light of wavelength 331 nm falls on a metal, and a stopping potential of 0.2 V is needed. The work function of the metal is $α × 10^{-19}$ J. What is $α$? Take $h = 6.62 × 10^{-34}$ J s, $c = 3 × 10^{8}$ m/s and $e = 1.6 × 10^{-19}$ C.',
+      o: ['3.68', '4.68', '5.68', '2.68'], a: 2,
+      s: ['Photon energy: $[hc|λ] = [6.62 × 10^{-34} × 3 × 10^{8}|331 × 10^{-9}] = 6.0 × 10^{-19}$ J.', 'Greatest kinetic energy: $eV_s = 1.6 × 10^{-19} × 0.2 = 0.32 × 10^{-19}$ J.', '$φ = [hc|λ] − eV_s = (6.0 − 0.32) × 10^{-19} = 5.68 × 10^{-19}$ J', '$α = 5.68$'],
+      tip: '$6.62$ and 331 are chosen to divide: $662 = 2 × 331$.' },
+    { id: 'jm26-0404s2-q44', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 44', les: 9,
+      q: 'An electron and a proton are each accelerated through the same potential difference $V$. Their masses are $m_e$ and $m_p$. What is the ratio of their de Broglie wavelengths, $λ_e/λ_p$?',
+      o: ['$√{[m_p|m_e]}$', '$√{[m_e|m_p]}$', '$[m_p|m_e]$', '$([m_p|m_e])^2$'], a: 0,
+      s: ['Both have a charge of size $e$, so both gain the kinetic energy $K = eV$.', '$p = √{2mK}$, so $λ = [h|p] = [h|√{2meV}]$.', 'With the same $V$, $λ ∝ [1|√m]$. So $[λ_e|λ_p] = √{[m_p|m_e]}$.'],
+      tip: 'At equal energy the lighter particle has the smaller momentum and so the longer wave.' },
+    { id: 'ne20-e1-q175', ex: 'NEET', y: 2020, d: 'Booklet E1, question 175', les: 9,
+      q: 'An electron is accelerated from rest through a potential difference of $V$ volts. If its de Broglie wavelength is $1.227 × 10^{-2}$ nm, what is the potential difference?',
+      o: ['10 V', '$10^{2}$ V', '$10^{3}$ V', '$10^{4}$ V'], a: 3,
+      s: ['For an electron accelerated through $V$ volts, $λ = [1.227|√V]$ nm.', '$√V = [1.227|1.227 × 10^{-2}] = 100$', '$V = 10^{4}$ V'],
+      tip: 'The formula comes from $λ = [h|√{2meV}]$ with the numbers put in. Keep the wavelength in nanometres.' },
+    { id: 'ne24-q1-q25', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 25', les: 8,
+      q: ['Which of these statements about photons are correct?', 'A. The energy of a photon is $E = hν$.', 'B. The velocity of a photon is $c$.', 'C. The momentum of a photon is $p = [hν|c]$.', 'D. In a photon-electron collision, both the total energy and the total momentum are conserved.', 'E. A photon has a positive charge.'],
+      o: ['A and B only', 'A, B, C and D only', 'A, C and D only', 'A, B, D and E only'], a: 1,
+      s: ['A is the basic rule of quanta, $E = hν$.', 'B is true: every photon travels at $c$ in free space.', 'C follows from $p = [E|c]$.', 'D is true: a photon behaves like a particle in collisions, and both quantities are conserved.', 'E is false. Electric and magnetic fields do not bend light, because photons have no charge.'],
+      tip: 'The number of photons may change in a collision. Total energy and momentum may not.' },
+    { id: 'ne23-e3-q26', ex: 'NEET', y: 2023, d: 'Booklet E3, question 26', les: 2,
+      q: 'The work functions of caesium (Cs), potassium (K) and sodium (Na) are 2.14 eV, 2.30 eV and 2.75 eV. Light with photons of 2.20 eV falls on each of them. Which of these surfaces may emit photoelectrons?',
+      o: ['Cs only', 'Both Na and K', 'K only', 'Na only'], a: 0,
+      s: ['An electron comes out only if the photon energy is at least equal to the work function.', '2.20 eV is more than 2.14 eV, so caesium emits.', '2.20 eV is less than 2.30 eV and 2.75 eV, so potassium and sodium do not.'],
+      tip: 'Brighter light of the same colour would not help potassium. Only the energy of one photon counts.' },
+    { id: 'ne21-m1-q16', ex: 'NEET', y: 2021, d: 'Booklet M1, question 16', les: 8,
+      q: 'A source gives out monochromatic light of wavelength 600 nm with a power of $3.3 × 10^{-3}$ W. How many photons does it emit each second, on average? Take $h = 6.6 × 10^{-34}$ J s.',
+      o: ['$10^{18}$', '$10^{17}$', '$10^{16}$', '$10^{15}$'], a: 2,
+      s: ['Energy of one photon: $[hc|λ] = [6.6 × 10^{-34} × 3 × 10^{8}|600 × 10^{-9}] = 3.3 × 10^{-19}$ J.', 'Number each second: $[3.3 × 10^{-3}|3.3 × 10^{-19}] = 10^{16}$.'],
+      tip: 'Power is energy per second, so it is simply the number per second times the energy of one.' },
+    { id: 'ne20-e1-q157', ex: 'NEET', y: 2020, d: 'Booklet E1, question 157', les: 5,
+      q: 'Light of 1.5 times the threshold frequency falls on a photosensitive material. What is the photoelectric current if the frequency is halved and the intensity is doubled?',
+      o: ['Doubled', 'Four times as large', 'One-fourth as large', 'Zero'], a: 3,
+      s: ['Half of $1.5ν_0$ is $0.75ν_0$.', 'This is below the threshold frequency $ν_0$, so no photon has enough energy to free an electron.', 'More intensity means more photons, but each is still too weak. The current is zero.'],
+      tip: 'Check the frequency before anything else. Below the threshold the intensity makes no difference.' }
+  ];
+}
+
+/* ===== ex12.js ===== */
+/* JEE and NEET questions for chapter 12: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  const Y = n => [0, 170, 104, 62, 28][n];
+  const lev = (J, l) => S([1, 2, 3, 4].map(n => G.ln(70, Y(n), 320, Y(n), 'ink', 2.5) + t(48, Y(n) + 5, `n = ${n}`)).join('') + J.map(([a, b, x, c, s]) => G.ar(x, Y(a), x, Y(b) - 1, c, 3.5, 10) + t(x + 15, (Y(a) + Y(b)) / 2 + 14, s, c, 'start')).join(''), l, 190);
+  BOOK.find(c => c.id === '12').exam = [
+    { id: 'jm26-0402s2-q47', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 47', les: 5,
+      q: 'What is the ratio of the magnetic field at the nucleus of a hydrogen atom due to an electron moving in the second Bohr orbit to that due to an electron in the fourth orbit?',
+      n: 32, tol: .15, ans: '32',
+      s: ['The electron going round is a current loop: $i = [ev|2πr]$, and $B = [μ_0i|2r] = [μ_0ev|4πr^2]$.', 'In Bohr’s model $v ∝ [1|n]$ and $r ∝ n^2$.', 'So $B ∝ [1/n|n^4] = [1|n^5]$.', '$[B_2|B_4] = ([4|2])^5 = 32$'],
+      tip: 'Write every quantity as a power of $n$. Then no constants are needed.' },
+    { id: 'jm26-0402s1-q44', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 44', les: 6,
+      q: 'The electron in a hydrogen atom has an angular momentum of $[3h|π]$. What is its energy?',
+      o: ['−1.51 eV', '−0.85 eV', '−0.38 eV', '−0.28 eV'], a: 2,
+      s: ['Bohr’s rule: $L = [nh|2π]$.', '$[nh|2π] = [3h|π]$, so $n = 6$.', '$E = −[13.6|n^2] = −[13.6|36] = −0.38$ eV'],
+      tip: 'The 3 is not $n$. There is a 2 in Bohr’s rule, and −1.51 eV waits for those who miss it.' },
+    { id: 'jm26-0405s1-q36', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 36', les: 7,
+      q: 'An electron in a hydrogen atom jumps from an orbit of radius $r_i$ to one of radius $r_f$, with $r_i : r_f = 16 : 4$. What is the wavelength of the light? Take the Rydberg constant as $1.0973 × 10^{7}$ per metre.',
+      o: ['121 nm', '242 nm', '486 nm', '974 nm'], a: 2, sv: lev([[4, 2, 190, 'blue', '486 nm']], 'Energy levels of hydrogen with a jump from n = 4 to n = 2'),
+      s: ['The radius goes as $n^2$. The radii $16r_1$ and $4r_1$ belong to $n = 4$ and $n = 2$.', '$[1|λ] = R ([1|n_f^2] − [1|n_i^2]) = R ([1|4] − [1|16]) = [3R|16]$', '$λ = [16|3 × 1.0973 × 10^{7}] = 4.86 × 10^{-7}$ m, which is 486 nm.'],
+      tip: '486 nm is the blue-green line of the Balmer series. Knowing 656, 486, 434 and 410 nm saves time.' },
+    { id: 'jm26-0404s2-q43', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 43', les: 2,
+      q: ['In Rutherford’s alpha-particle scattering experiment only a few alpha particles rebound. Which of these are the reasons?', 'A. The gold nucleus is very small compared with the gold atom.', 'B. The alpha particle and the gold nucleus have equal charge.', 'C. The impact parameter is minimum for a few alpha particles.', 'D. A few alpha particles have very high kinetic energy.', 'E. Only a few alpha particles collide head-on with the nuclei.'],
+      o: ['A and B only', 'B and E only', 'C and D only', 'A, C and E only'], a: 3,
+      s: ['To turn back, an alpha particle must head almost straight for a nucleus. Then the impact parameter is close to zero, so C is right.', 'That is a head-on collision, so E is right.', 'It happens to only a few, because the nucleus is a tiny target in the atom. So A is right.', 'B is wrong: the charges are $2e$ and $79e$. D is wrong too: a faster particle is turned less, not more.'],
+      tip: 'Few rebounds means a small target. Strong rebounds mean that its mass and charge are concentrated.' },
+    { id: 'jm26-0406s1-q44', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 44', les: 7,
+      q: 'The momenta of the photons of the first and the second line of the Balmer series of hydrogen are in the ratio $α/β$. What are possible values of $α$ and $β$?',
+      o: ['27 and 20', '3 and 16', '5 and 36', '20 and 27'], a: 3,
+      s: ['The momentum of a photon is $p = [h|λ]$, so it goes as $[1|λ]$.', 'First line, from 3 to 2: $[1|λ_1] = R ([1|4] − [1|9]) = [5R|36]$.', 'Second line, from 4 to 2: $[1|λ_2] = R ([1|4] − [1|16]) = [3R|16]$.', '$[p_1|p_2] = [5|36] × [16|3] = [20|27]$'],
+      tip: 'The first line has the smallest jump, so its photon has less momentum. The ratio must be below 1.' },
+    { id: 'ne25-c47-q27', ex: 'NEET', y: 2025, d: 'Booklet 47, question 27', les: 8,
+      q: 'The radius of the first orbit in the Bohr model is about 0.052 nm. What is, nearly, the de Broglie wavelength of the electron in the $n = 2$ state of hydrogen?',
+      o: ['2.67 nm', '0.067 nm', '0.67 nm', '1.67 nm'], a: 2,
+      s: ['In the orbit $n$, exactly $n$ waves fit round the circle: $2πr_n = nλ$.', '$r_2 = 2^2 × 0.052 = 0.208$ nm', '$λ = [2π × 0.208|2] = 0.65$ nm. The nearest option is 0.67 nm.'],
+      tip: 'In short, $λ = 2πna_0$. It grows in step with $n$.' },
+    { id: 'ne24-q1-q27', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 27', les: 7,
+      q: ['Match the spectral lines of hydrogen for jumps to $n = 2$ with their wavelengths.', '**A.** From $n = 3$. **B.** From $n = 4$. **C.** From $n = 5$. **D.** From $n = 6$.', '**I.** 410.2 nm. **II.** 434.1 nm. **III.** 656.3 nm. **IV.** 486.1 nm.'],
+      o: ['A-II, B-I, C-IV, D-III', 'A-III, B-IV, C-II, D-I', 'A-IV, B-III, C-I, D-II', 'A-I, B-II, C-III, D-IV'], a: 1,
+      s: ['A jump from a higher level gives a photon of more energy, and so of a shorter wavelength.', 'So the wavelengths fall in the order $n = 3, 4, 5, 6$.', 'From long to short they are 656.3, 486.1, 434.1 and 410.2 nm: A-III, B-IV, C-II, D-I.'],
+      tip: 'You need no formula here, only the order.' },
+    { id: 'ne23-e3-q33', ex: 'NEET', y: 2023, d: 'Booklet E3, question 33', les: 7,
+      q: 'In the hydrogen spectrum the shortest wavelength of the Balmer series is $λ$. What is the shortest wavelength of the Brackett series?',
+      o: ['$2λ$', '$4λ$', '$9λ$', '$16λ$'], a: 1,
+      s: ['The shortest wavelength of a series comes from the jump from $n = ∞$: $[1|λ] = [R|n_f^2]$.', 'Balmer ends at $n = 2$: $λ = [4|R]$.', 'Brackett ends at $n = 4$: $λ’ = [16|R] = 4λ$.'],
+      tip: 'The series limits are as the squares of 1, 2, 3, 4, 5: Lyman, Balmer, Paschen, Brackett, Pfund.' },
+    { id: 'ne23-e3-q38', ex: 'NEET', y: 2023, d: 'Booklet E3, question 38', les: 5,
+      q: 'The radius of the innermost electron orbit of a hydrogen atom is $5.3 × 10^{-11}$ m. What is the radius of the third allowed orbit?',
+      o: ['0.53 Å', '1.06 Å', '1.59 Å', '4.77 Å'], a: 3,
+      s: ['The radius of the $n$th orbit is $r_n = n^2r_1$.', '$r_3 = 9 × 5.3 × 10^{-11} = 47.7 × 10^{-11}$ m', 'Since 1 Å is $10^{-10}$ m, this is 4.77 Å.'],
+      tip: 'The third option is 3 times $r_1$. The radius goes as the square of $n$.' },
+    { id: 'ne22-r2-q33', ex: 'NEET', y: 2022, d: 'Booklet R2, question 33', les: 6,
+      q: 'Let $T_1$ and $T_2$ be the energies of an electron in the first and second excited states of the hydrogen atom. What is the ratio $T_1 : T_2$, according to Bohr’s model?',
+      o: ['9 : 4', '1 : 4', '4 : 1', '4 : 9'], a: 0,
+      s: ['The ground state is $n = 1$. The first excited state is $n = 2$ and the second is $n = 3$.', '$E ∝ [1|n^2]$, so $T_1 : T_2 = [1|4] : [1|9]$.', '$T_1 : T_2 = 9 : 4$'],
+      tip: 'The $k$th excited state has $n = k + 1$. This step is where most marks are lost.' }
+  ];
+}
+
+/* ===== ex13.js ===== */
+/* JEE and NEET questions for chapter 13: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  const chain = S([['X', '82', '290'], ['Y', '80', '286'], ['Z', '79', '286'], ['P', '80', '286'], ['Q', '81', '286']].map(([n, z, a], i) => { const x = 36 + i * 72; return G.ci(x, 60, 21, 'blue2', 'blue', 2.5) + t(x, 65, n) + t(x, 102, 'A = ' + a, 'soft') + t(x, 122, 'Z = ' + z, 'red') + (i < 4 ? G.ar(x + 24, 60, x + 48, 60, 'ink', 2.5, 8) + t(x + 36, 28, ['α', 'e⁺', 'β⁻', 'e⁻'][i], 'sun') : ''); }).join(''), 'The chain X to Q with the mass number and the atomic number after each step', 138);
+  BOOK.find(c => c.id === '13').exam = [
+    { id: 'jm26-0402s2-q44', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 44', les: 5,
+      q: 'What is the binding energy per nucleon of $^{209}_{83}"Bi"$, in MeV? Its atomic mass is 208.980388 u. Take the mass of a hydrogen atom as 1.007825 u, that of a neutron as 1.008665 u and 1 u as 931 MeV.',
+      o: ['7.48', '7.84', '8.79', '6.94'], a: 1,
+      s: ['There are 83 protons and $209 − 83 = 126$ neutrons.', 'Mass of the parts: $83 × 1.007825 + 126 × 1.008665 = 210.741265$ u.', 'Mass defect: $210.741265 − 208.980388 = 1.760877$ u.', 'Binding energy: $1.760877 × 931 = 1639.4$ MeV.', 'For each nucleon: $[1639.4|209] = 7.84$ MeV.'],
+      tip: 'Keep all the decimals until the subtraction. The answer lives in the last few digits.' },
+    { id: 'jm26-0408s2-q44', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 44', les: 7,
+      q: 'Two nuclei of mass numbers 200 and 212 decay by giving out an alpha particle, and both release the same energy, $Q = 1$ MeV. What is the ratio of the kinetic energies of the two alpha particles?',
+      o: ['$[2548|2650]$', '$[2706|2646]$', '$[2597|2600]$', '$[2862|2499]$'], a: 2,
+      s: ['The nucleus is at rest at first, so the alpha particle and the daughter fly apart with equal momenta.', '$K = [p^2|2m]$, so the energies are shared in the inverse ratio of the masses, 4 and $A − 4$: $K_α = [A − 4|A] Q$.', 'For $A = 200$: $K_α = [196|200]Q$. For $A = 212$: $K_α = [208|212]Q$.', 'Ratio: $[196|200] × [212|208] = [49|50] × [53|52] = [2597|2600]$.'],
+      tip: 'The light alpha particle takes nearly all the energy. A ratio very close to 1 is what you should expect.' },
+    { id: 'jm26-0405s2-q44', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 44', les: 3,
+      q: 'Take the mass of $^{12}_{6}"C"$ as 12 u. What is its mass defect, in MeV/c²? The mass of a proton is 1.00727 u, that of a neutron is 1.00866 u and 1 u is 931.5 MeV/c².',
+      o: ['127.5', '89.03', '272.0', '92.0'], a: 1,
+      s: ['Carbon-12 has 6 protons and 6 neutrons.', 'Mass of the parts: $6 × 1.00727 + 6 × 1.00866 = 12.09558$ u.', 'Mass defect: $12.09558 − 12 = 0.09558$ u.', '$0.09558 × 931.5 = 89.03$ MeV/c²'],
+      tip: 'The tabulated value is a little larger, because it also counts the six electrons. Use the data the question gives.' },
+    { id: 'jm26-0406s1-q48', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 48', les: 3,
+      q: 'The energy released when $[7|17.13]$ kg of $^{7}_{3}"Li"$ is turned into $^{4}_{2}"He"$ by bombarding it with protons is $α × 10^{32}$ eV. Find $α$, to the nearest integer. The masses are 7.0183 u for lithium, 4.004 u for helium and 1.008 u for the proton. Take 1 u as 931 MeV and Avogadro’s number as $6.0 × 10^{23}$.',
+      n: 6, tol: .06, ans: '6',
+      s: ['The reaction is $^{7}_{3}"Li" + ^{1}_{1}"H" → 2 ^{4}_{2}"He"$.', 'Mass lost: $7.0183 + 1.008 − 2 × 4.004 = 0.0183$ u.', 'Energy of one reaction: $0.0183 × 931 = 17.04$ MeV.', 'Number of lithium atoms: $[7000|17.13] × [1|7] × 6.0 × 10^{23} = 3.5 × 10^{25}$.', 'Total: $3.5 × 10^{25} × 17.04 × 10^{6} = 5.97 × 10^{32}$ eV, so $α = 6$.'],
+      tip: 'Write the reaction first. One lithium and one proton make two helium nuclei, not one.' },
+    { id: 'jm26-0406s2-q41', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 41', les: 9,
+      q: 'Heavy hydrogen nuclei $^{2}_{1}"H"$ combine to form $^{4}_{2}"He"$. How much energy is released, in MeV? The binding energies per nucleon of $^{2}_{1}"H"$ and $^{4}_{2}"He"$ are 1.1 MeV and 7.2 MeV.',
+      o: ['6.1', '24.4', '26.6', '5'], a: 1,
+      s: ['Two nuclei of $^{2}_{1}"H"$ make one $^{4}_{2}"He"$.', 'Binding energy before: $4 × 1.1 = 4.4$ MeV.', 'Binding energy after: $4 × 7.2 = 28.8$ MeV.', 'Energy released: $28.8 − 4.4 = 24.4$ MeV.'],
+      tip: 'The data are per nucleon. Multiply by 4 on both sides before you subtract.' },
+    { id: 'ne21-m1-q7', ex: 'NEET', y: 2021, d: 'Booklet M1, question 7', les: 8,
+      q: 'A nucleus of mass number 240 breaks into two fragments, each of mass number 120. The binding energy per nucleon is 7.6 MeV before and 8.5 MeV in the fragments. What is the total gain in binding energy?',
+      o: ['0.9 MeV', '9.4 MeV', '804 MeV', '216 MeV'], a: 3,
+      s: ['Before: $240 × 7.6 = 1824$ MeV.', 'After: $2 × 120 × 8.5 = 2040$ MeV.', 'Gain: $2040 − 1824 = 216$ MeV.'],
+      tip: 'Quicker: each of the 240 nucleons gains 0.9 MeV.' },
+    { id: 'ne22-r2-q47', ex: 'NEET', y: 2022, d: 'Booklet R2, question 47', les: 2,
+      q: 'A nucleus of mass number 189 splits into two nuclei of mass numbers 125 and 64. What is the ratio of the radii of the two daughter nuclei?',
+      o: ['25 : 16', '1 : 1', '4 : 5', '5 : 4'], a: 3,
+      s: ['The radius of a nucleus is $R = R_0A^{1/3}$.', '$[R_1|R_2] = ([125|64])^{1/3} = [5|4]$'],
+      tip: 'Mass numbers that are perfect cubes are a sign that the $A^{1/3}$ law is wanted.' },
+    { id: 'ne20-e1-q142', ex: 'NEET', y: 2020, d: 'Booklet E1, question 142', les: 3,
+      q: 'What is the energy equivalent of 0.5 g of a substance?',
+      o: ['$4.5 × 10^{16}$ J', '$4.5 × 10^{13}$ J', '$1.5 × 10^{13}$ J', '$0.5 × 10^{13}$ J'], a: 1,
+      s: ['$E = mc^2$, with the mass in kilograms: $0.5$ g $= 5 × 10^{-4}$ kg.', '$E = 5 × 10^{-4} × (3 × 10^{8})^2 = 5 × 10^{-4} × 9 × 10^{16}$', '$E = 4.5 × 10^{13}$ J'],
+      tip: 'The first option is what you get if the grams are left as they are.' },
+    { id: 'ne20-e1-q158', ex: 'NEET', y: 2020, d: 'Booklet E1, question 158', les: 8,
+      q: 'When the uranium isotope $^{235}_{92}"U"$ is bombarded with a neutron, it gives $^{89}_{36}"Kr"$, three neutrons and which other nucleus?',
+      o: ['$^{144}_{56}"Ba"$', '$^{91}_{40}"Zr"$', '$^{101}_{36}"Kr"$', '$^{103}_{36}"Kr"$'], a: 0,
+      s: ['Mass numbers balance: $235 + 1 = 89 + 3 + A$, so $A = 144$.', 'Charges balance: $92 = 36 + Z$, so $Z = 56$.', 'The nucleus is $^{144}_{56}"Ba"$.'],
+      tip: 'Balance the top numbers and the bottom numbers separately. Neutrons add 1 on top and 0 below.' },
+    { id: 'ne24-q1-q20', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 20', les: 7,
+      q: ['A nucleus $^{290}_{82}"X"$ decays in steps: it gives out α and becomes Y, Y gives out $e^{+}$ and becomes Z, Z gives out $β^{−}$ and becomes P, and P gives out $e^{−}$ and becomes Q.', 'What are the mass number and the atomic number of Q?'],
+      o: ['280, 81', '286, 80', '288, 82', '286, 81'], a: 3, sv: chain,
+      s: ['An α takes away 4 from the mass number and 2 from the atomic number: Y is 286, 80.', 'A positron $e^{+}$ lowers the atomic number by 1: Z is 286, 79.', 'A $β^{−}$ raises it by 1: P is 286, 80.', 'An electron $e^{−}$ is a $β^{−}$ too: Q is 286, 81.'],
+      tip: 'Only the α changes the mass number. All beta decays leave it as it is.' }
+  ];
+}
+
+/* ===== ex14.js ===== */
+/* JEE and NEET questions for chapter 14: see ex01.js for the format */
+{
+  const { S, w, t, and } = EX;
+  const rc = f => S(G.part('E', 50, 150, 50, 60) + w([50, 60], [50, 30], [80, 30]) + G.part('C', 80, 30, 160, 30) + w([160, 30], [250, 30], [250, 40]) + G.part('R', 250, 40, 250, 100) + w([210, 112], [210, 100], [290, 100], [290, 112]) + G.part('D', 210, 112, 210, 156, f ? 'red' : 'ink') + G.part('D', 290, 156, 290, 112, f ? 'line' : 'ink') + w([210, 156], [210, 168], [290, 168], [290, 156]) + w([250, 168], [250, 190], [50, 190], [50, 150]) + t(120, 62, '20 μF') + t(270, 75, '100 Ω', 'ink', 'start') + t(28, 110, 'V') + (f ? t(180, 140, '10 Ω', 'red') : ''), 'A battery, a 20 microfarad capacitor and a 100 ohm resistor in series with two diodes side by side that point opposite ways', 204);
+  const led = S(G.part('E', 40, 160, 40, 60) + w([40, 60], [40, 30], [80, 30]) + G.part('R', 80, 30, 160, 30) + w([160, 30], [290, 30], [290, 80]) + w([200, 30], [200, 40]) + G.part('R', 200, 40, 200, 100) + G.part('D', 200, 150, 200, 100) + w([200, 150], [200, 190]) + G.part('D', 290, 80, 290, 130) + G.ar(304, 98, 324, 84, 'sun', 2.5, 8) + G.ar(306, 112, 326, 98, 'sun', 2.5, 8) + w([290, 130], [290, 190], [40, 190], [40, 160]) + t(120, 16, 'R_s') + t(20, 92, '5 V') + t(180, 75, '1 kΩ', 'ink', 'end') + t(300, 146, 'LED', 'ink', 'start') + t(300, 164, '2 mW', 'ink', 'start'), 'A 5 volt battery and the resistor R s feed an LED. A 1 kilo-ohm resistor with a diode pointing the other way is beside the LED', 204);
+  const nor = f => S(w([20, 40], [60, 40]) + w([44, 40], [44, 56], [60, 56]) + and(60, 48, 1) + w([20, 130], [60, 130]) + w([44, 130], [44, 146], [60, 146]) + and(60, 138, 1) + w([102, 48], [130, 48], [130, 84], [150, 84]) + w([102, 138], [130, 138], [130, 102], [150, 102]) + and(150, 93, 1) + w([192, 93], [226, 93]) + w([212, 93], [212, 109], [240, 109]) + w([226, 93], [240, 93]) + and(240, 101, 1) + w([282, 101], [330, 101]) + G.dot(44, 40, 'ink', 3.5) + G.dot(44, 130, 'ink', 3.5) + G.dot(212, 93, 'ink', 3.5) + t(10, 45, 'X') + t(10, 135, 'Y') + t(344, 106, 'Z') + (f ? t(136, 36, 'not X', 'red') + t(136, 168, 'not Y', 'red') + t(204, 76, 'X or Y', 'red') : ''), 'X and Y each go to both inputs of a NAND gate. The two outputs meet in a third NAND gate, and its output goes to both inputs of a fourth', 184);
+  const dep = S(G.re(40, 40, 170, 90, 'red2', 'red', 2) + G.re(210, 40, 110, 90, 'blue2', 'blue', 2) + G.re(120, 40, 90, 90, 'panel', 'soft', 1.5) + G.re(210, 40, 16, 90, 'panel', 'soft', 1.5) + G.ln(210, 34, 210, 136, 'ink', 3) + t(80, 90, 'p') + t(276, 90, 'n') + t(165, 90, 'wide') + t(80, 156, '10¹⁵ per cm³', 'red') + t(276, 156, '10¹⁸ per cm³', 'blue') + t(170, 26, 'depletion region', 'soft'), 'The depletion region of a p-n junction reaches far into the lightly doped p-side and only a little into the n-side', 170);
+  const truth = S([['A', 'B', 'Y'], ['0', '0', '1'], ['0', '1', '0'], ['1', '0', '1'], ['1', '1', '0']].map((r, i) => r.map((v, j) => G.re(105 + j * 50, 12 + i * 28, 50, 28, i ? 'panel' : 'blue2', 'soft', 1.5) + t(130 + j * 50, 31 + i * 28, v)).join('')).join(''), 'Truth table. A and B are 0 0: Y is 1. 0 1: Y is 0. 1 0: Y is 1. 1 1: Y is 0', 166);
+  BOOK.find(c => c.id === '14').exam = [
+    { id: 'jm26-0404s1-q42', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 42', les: 7,
+      q: 'The circuit has a 20 μF capacitor, a 100 Ω resistor and two identical diodes. A diode has a resistance of 10 Ω when it is forward biased. The time constant of the circuit is $α × 10^{-3}$ s. What is $α$?', v: rc(0),
+      o: ['2.2', '2.0', '2.1', '2.4'], a: 0, sv: rc(1),
+      s: ['The diodes point opposite ways, so for a current in one direction only one of them conducts. The other is reverse biased and acts as a break.', 'Resistance in the path: $100 + 10 = 110$ Ω.', 'Time constant: $τ = RC = 110 × 20 × 10^{-6} = 2.2 × 10^{-3}$ s.', '$α = 2.2$'],
+      tip: 'Do not halve the 10 Ω. Two diodes share a current only when they point the same way.' },
+    { id: 'jm26-0404s2-q46', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 46', les: 9,
+      q: 'A diode has a Zener voltage of 10 V and can safely use up to 0.5 W. It is connected to a 25 V supply. What is the smallest resistance, in ohms, to put in series with it for safety?',
+      n: 300, tol: 1.5, ans: '300 Ω',
+      s: ['A Zener diode works in reverse breakdown and keeps 10 V across itself.', 'The largest safe current is $I = [P|V] = [0.5|10] = 0.05$ A.', 'The resistor takes the rest of the voltage: $25 − 10 = 15$ V.', '$R = [15|0.05] = 300$ Ω. A smaller resistor would let too much current through.'],
+      tip: 'The smallest resistance goes with the largest current. Take the current from the power limit.' },
+    { id: 'jm26-0405s2-q45', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 45', les: 6,
+      q: 'In a p-n diode the doping concentrations on the p-side and the n-side are $10^{15}$ and $10^{18}$ atoms per cm³. Which statement is true?',
+      o: ['The depletion region is equally wide on both sides', 'The depletion region is wider on the p-side than on the n-side', 'The depletion region is wider on the n-side than on the p-side', 'No depletion region forms, because the doping is unequal'], a: 1, sv: dep,
+      s: ['Each electron that crosses the junction leaves one positive ion on the n-side and makes one negative ion on the p-side. So both sides hold the same amount of charge.', 'The charge on a side is doping times width: $N_px_p = N_nx_n$.', 'The p-side has 1000 times fewer doping atoms, so its part must be 1000 times wider.'],
+      tip: 'The depletion region always spreads into the side with less doping.' },
+    { id: 'jm26-0406s1-q39', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 39', les: 7,
+      q: 'An LED with a greatest rated power of 2 mW is in this circuit with a 5 V supply. The current through $R_s$ is 0.5 mA. What is the smallest value of $R_s$, in kΩ, for which the LED is not damaged?', v: led,
+      o: ['6', '2', '4', '5'], a: 1,
+      s: ['The diode beside the LED points against the current. It is reverse biased, so no current flows in the 1 kΩ branch.', 'All of the 0.5 mA goes through the LED. At its rated power the voltage across it is $[2 "mW"|0.5 "mA"] = 4$ V.', 'The rest is across $R_s$: $5 − 4 = 1$ V.', '$R_s = [1 "V"|0.5 "mA"] = 2$ kΩ'],
+      tip: 'Look at the direction of every diode first. A blocked branch can be crossed out.' },
+    { id: 'jm26-0402s2-q30', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 30', les: 0,
+      q: 'Four NAND gates are joined as shown, with inputs X and Y. Which single gate does the circuit act as?', v: nor(0),
+      o: ['OR gate', 'AND gate', 'NAND gate', 'NOR gate'], a: 3, sv: nor(1),
+      s: ['A NAND gate gives 0 only when both its inputs are 1. With its inputs joined together it turns a signal over: 0 becomes 1 and 1 becomes 0. It is a NOT gate.', 'So the first two gates give “not X” and “not Y”.', 'The third gate gives 0 only when “not X” and “not Y” are both 1, that is, when X and Y are both 0. Its output is X or Y.', 'The last gate turns this over: Z is 1 only when X and Y are both 0. That is a NOR gate.'],
+      tip: 'Test with X = 0 and Y = 0: the output is 1. Then try X = 1 and Y = 0: it is 0. Of the four gates only NOR does both.' },
+    { id: 'ne22-r2-q1', ex: 'NEET', y: 2022, d: 'Booklet R2, question 1', les: 10,
+      q: 'In half-wave rectification the input frequency is 60 Hz. What is the output frequency?',
+      o: ['120 Hz', 'Zero', '30 Hz', '60 Hz'], a: 3,
+      s: ['A half-wave rectifier lets through one half of each cycle and blocks the other half.', 'So there is one pulse for each cycle of the input.', '60 cycles a second give 60 pulses a second: 60 Hz.'],
+      tip: 'A full-wave rectifier uses both halves, so its output has twice the input frequency.' },
+    { id: 'ne21-m1-q13', ex: 'NEET', y: 2021, d: 'Booklet M1, question 13', les: 4,
+      q: 'The electron concentration in an n-type semiconductor is the same as the hole concentration in a p-type semiconductor. The same external electric field is applied across each of them. How do the currents compare?',
+      o: ['The current is the same in both', 'The current in the p-type is greater', 'The current in the n-type is greater', 'No current flows in the p-type, only in the n-type'], a: 2,
+      s: ['The current in a piece of area $A$ is $I = neAv_d$, and the drift speed is $v_d = μE$.', 'Here $n$, $A$ and $E$ are the same for both. Only the mobility $μ$ is different.', 'Free electrons in the conduction band move more easily than holes in the valence band, so $μ_e > μ_h$.', 'The n-type carries the greater current.'],
+      tip: 'A hole moves only when bound electrons hop from bond to bond. That is why it is slower.' },
+    { id: 'ne23-e3-q13', ex: 'NEET', y: 2023, d: 'Booklet E3, question 13', les: 12,
+      q: 'A full-wave rectifier circuit has two p-n diodes, a centre-tapped transformer, a capacitor and a load resistance. Which part removes the ac ripple from the rectified output?',
+      o: ['The centre-tapped transformer', 'The p-n diodes', 'The capacitor', 'The load resistance'], a: 2,
+      s: ['The transformer sets the size of the voltage, and the diodes turn both halves of the wave the same way up. The output still rises and falls.', 'The capacitor, joined across the load, charges at each peak and gives back its charge when the voltage falls.', 'So the output stays nearly steady. The capacitor removes the ripple.'],
+      tip: 'A bigger capacitor or a bigger load resistance makes $RC$ longer and the output smoother.' },
+    { id: 'ne20-e1-q153', ex: 'NEET', y: 2020, d: 'Booklet E1, question 153', les: 8,
+      q: 'What makes the depletion region of a p-n junction diode wider?',
+      o: ['Forward bias only', 'Reverse bias only', 'Both forward and reverse bias', 'An increase in the forward current'], a: 1,
+      s: ['In reverse bias the p-side is joined to the negative terminal and the n-side to the positive one.', 'Holes and electrons are pulled away from the junction and leave more bare ions behind, so the region becomes wider.', 'Forward bias pushes the carriers towards the junction and makes the region narrower.'],
+      tip: 'Wider region, higher barrier, almost no current: these three always go together.' },
+    { id: 'ne24-q1-q1', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 1', les: 0,
+      q: 'A logic circuit gives the output Y shown in this truth table. Which expression gives Y? “Not A” means the opposite of A, written as A with a bar over it.', v: truth,
+      o: ['A·B + not A', 'A·(not B) + not A', 'not B', 'B'], a: 2,
+      s: ['Compare Y with each input, row by row.', 'With A: Y is 1, 0 when A is 0, and 1, 0 when A is 1. So Y does not depend on A.', 'With B: whenever B is 0, Y is 1, and whenever B is 1, Y is 0.', 'So Y is the opposite of B: Y = not B.'],
+      tip: 'Check the first option with A = 0, B = 1. It gives 1, but the table says 0.' }
+  ];
+}
+
 /* ===== app ===== */
 /* ---------- self check: plays the whole app by touch, in a phone-sized copy with its own store ----------
    work(win, o) drives a copy of the app the way a finger does and returns { log, bad }. o.wait(seconds) lets time pass; o.real is false in the stand-in used by the tests. */
 async function work(win, o) {
-  const d = win.document, did = new Set(), log = [], bad = [], n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|null|Infinity|\[object|\$|\^/;
+  const d = win.document, did = new Set(), log = [], bad = [], n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0, exam: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|null|Infinity|\[object|\$|\^/;
   let at = '', errs = 0; const no = (...a) => { const t = at + ': ' + a.join(' '); if (bad.includes(t)) return; bad.push(t); o.note && o.note(t, true); }, ok = (c, ...a) => { if (!c) no(...a); return c; }, say1 = t => { log.push(t); o.note && o.note(t); };
   const X = () => win.trial(), $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
   win.onerror = m => { errs++; no('error', m); };
@@ -2520,12 +3399,15 @@ async function work(win, o) {
     if (real) { const r = h.getBoundingClientRect(); ok(r.width >= 38, 'small handle', id, Math.round(r.width)); el = d.elementFromPoint(a, b); if (!ok(el && el.closest('.hd'), 'handle covered', id)) return; }
     ev(el, 'pointerdown', a, b); for (let i = 1; i <= 8; i++) { ev($('#wid .pic'), 'pointermove', a + (p - a) * i / 8, b + (q - b) * i / 8); if (real) await wait(.016); } ev($('#wid .pic'), 'pointerup', p, q);
   };
-  const go = async h => { if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
+  /* a browser drops page changes after about 200 in ten seconds, so the check stays well under that */
+  const nav = []; if (real) win.addEventListener('hashchange', () => nav.push(Date.now()));
+  const calm = async () => { while (real && nav.filter(t => t > Date.now() - 1e4).length > 110) await wait(.25); };
+  const go = async h => { await calm(); if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
   const clean = what => {
     const t = $('#app').textContent; ok(!JUNK.test(t), 'junk text', what, (t.match(/.{0,30}([^A-Za-z]NaN(?![a-zO])|undefined|null|Infinity|\[object|\$|\^).{0,20}/) || [''])[0]); if (!real) return;
     const W = win.innerWidth; ok(d.documentElement.scrollWidth <= W, 'page wider than the screen', what, d.documentElement.scrollWidth, W);
     for (const s of $$('#app .pic svg, #app .fig svg')) { const r = s.getBoundingClientRect(); for (const e of s.querySelectorAll('text')) { const q = e.getBoundingClientRect(); if (q.width && (q.left < r.left - 3 || q.right > r.right + 3 || q.top < r.top - 4 || q.bottom > r.bottom + 4)) no('label outside its picture', what, e.textContent); } }
-    for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .ord button, #app .out dd, #app .out dt')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
+    for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .ord button, #app .tabs a, #app .kinds a, #app .nums a, #app .out dd, #app .out dt')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
   };
   const pic = () => ($('#wid .pic')?.innerHTML || '') + ($('#wid .out')?.innerHTML || '');
   const ctl = () => X().cur.controls(), ctlEl = (i, k) => $(k == null ? `#wid .ctl [data-i="${i}"]` : `#wid .ctl button[data-i="${i}"][data-k="${k}"]`);
@@ -2563,7 +3445,7 @@ async function work(win, o) {
     if (q.kind === 'order') { const bs = [...root.querySelectorAll('.ord button')], L = q.order.map(norm), seq = right ? L : [L[1], L[0], ...L.slice(2)]; await tap(bs[0], 'order item'); await tap(bs[0], 'order item again'); ok(bs.every(b => b.getAttribute('aria-pressed') === 'false'), 'order cannot be undone'); for (const t of seq) await tap(bs.find(b => b.lastElementChild.textContent === t), 'order item ' + t); return tap(root.querySelector('[data-go]'), 'check the order'); }
     const bs = [...root.querySelectorAll('.ops button')], html = s => { const e = d.createElement('div'); e.innerHTML = T(s); return e.innerHTML; }, a = html(q.o[0]); ok(bs.length === 4, 'four options'); return tap(bs.find(b => (b.firstElementChild.innerHTML === a) === right), 'option');
   };
-  const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
+  const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'exam', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
   const PART = {
     async lessons() { for (const c of book) for (let i = 0; i < c.lessons.length; i++) {
       const l = c.lessons[i], was = bad.length; await go(`ch${c.id}-study-${i + 1}`); clean('at start'); await widget(); ok($('#wid .pic svg') || $('#wid .out')?.textContent, 'widget is empty');
@@ -2581,6 +3463,19 @@ async function work(win, o) {
       const was = bad.length; await go(`ch${c.id}-game`); at = `game ${c.id} ${mode}`; await tap($('#go') || $('#again'), 'start'); let left = 0;
       for (let k = 0; k < 13 && $('#ask'); k++) { const r = X().run, st = r.st; ok(st === Math.floor(k / 2), 'stage order'); if (k === 1) await tap($('#ask [data-hint]'), 'hint'); clean('stage ' + (st + 1)); await answer(r.q, mode === 'win'); await wait(.02); ok($('#ask .sol li'), 'no solution'); left = X().run.hearts; await tap($('#ask .fb button'), 'next'); await wait(.02); }
       const t = $('#app').textContent; ok(mode === 'win' ? /You reached the flag/.test(t) && X().P.stars[c.id] === 3 && left === 3 : /Out of hearts/.test(t) && left === 0, 'end of game'); ok($$('.res > div').length, 'accuracy list'); clean('result'); n.games++; say1(`Game ${c.id}, ${mode === 'win' ? 'all right, 3 stars' : 'all wrong, out of hearts'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
+    /* every JEE or NEET question: wrong, tried again, right, then only shown; the marks, the links and the switch between the exams */
+    async exam() { for (const c of book) { const L = c.exam; await go(`ch${c.id}-exam`); ok($$('.tabs a').length === (L ? 4 : 3), 'tabs'); if (!L) { ok($('.les'), 'no questions, so the lessons should show'); continue; }
+      const mark = i => (X().P.exam || {})[L[i].id], K = [...new Set(L.map(q => q.ex.split(' ')[0]))], of = q => q.ex.split(' ')[0]; if (X().P.exam) for (const q of L) delete X().P.exam[q.id];
+      for (let i = 0; i < L.length; i++) { const q = L[i], was = bad.length, set = L.filter(x => of(x) === of(q)); await go(`ch${c.id}-exam-${i + 1}`);
+        const give = async right => { if (q.o) return tap($$('.ops button')[right ? q.a : (q.a + 1 + i % (q.o.length - 1)) % q.o.length], 'option'); const f = $('#num'), type = async v => { f.value = v; await tap($('.typed button'), 'check'); await wait(.02); }; if (!right) { await type(''); ok(/Type a number/.test($('.typed .say').textContent) && !$('.sol'), 'an empty answer is taken'); } await type(right ? String(q.n).replace('.', i % 2 ? '.' : ',') : String(q.n * 2 + 1)); };
+        const sol = (re, what) => { ok(re.test($('.fb h3')?.textContent), what); ok($$('.fb li').length === q.s.length && q.s.length > 1, 'steps', what); ok($('.fb .tip'), 'reminder', what); ok(!$$('.ops button, .typed button, .typed input').some(b => !b.disabled), 'can still be answered', what); ok(!q.o || $$('.ops .yes').length === 1 && $$('.ops button')[q.a].classList.contains('yes'), 'right option not shown', what); clean(what); };
+        ok($('.ques h2').textContent === `${q.ex} ${q.y || 'level'}`, 'heading'); ok($('.kinds [aria-current]')?.textContent === of(q) || K.length === 1, 'exam not marked'); ok($$('.nums a').length === set.length && +$('.nums [aria-current]').textContent === set.indexOf(q) + 1, 'number strip'); ok(!q.v || $('.ques .fig svg'), 'picture missing'); clean('question');
+        await give(false); await wait(.02); sol(/^Not this time$/, 'wrong answer'); ok(mark(i) === 0 && $('.nums [aria-current]').classList.contains('no'), 'wrong answer not kept'); await tap($('[data-again]'), 'try again');
+        const xp = X().P.xp; await give(true); await wait(.02); sol(/^Correct$/, 'right answer'); ok(mark(i) === 1 && $('.nums [aria-current]').classList.contains('ok') && X().P.xp === xp + 15, 'right answer not kept'); await tap($('[data-again]'), 'try again');
+        await tap($('[data-show]'), 'show the answer'); await wait(.02); sol(/^The answer$/, 'answer shown'); ok(mark(i) === 1 && X().P.xp === xp + 15, 'looking at the answer changed the mark'); const les = $('.fb a').getAttribute('href'), to = $('#end a').getAttribute('href'); await tap($('.fb a'), 'lesson link'); await wait(.05); ok(win.location.hash === les && $('.les h2').textContent === (e => { e.innerHTML = T(c.lessons[q.les].t); return e.textContent; })(d.createElement('div')), 'lesson link', les);
+        await go(`ch${c.id}-exam-${i + 1}`); await tap($('#end a'), 'next question'); await wait(.05); ok(win.location.hash === to && ($('.ques') || to === '#home'), 'next', to); n.exam++; say1(`Exam question ${c.id}.${i + 1}, ${q.ex} ${q.y || 'level'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); }
+      const was = bad.length; at = `exam ${c.id} links`; for (const k of K.length > 1 ? K.concat(K) : []) { await go(`ch${c.id}-exam`); await tap($$('.kinds a').find(a => a.textContent === k), 'exam ' + k); await wait(.05); ok($('.kinds [aria-current]').textContent === k && $('.ques h2').textContent.startsWith(k), 'exam ' + k); await go('home'); await go(`ch${c.id}-exam`); ok($('.ques h2').textContent.startsWith(k), 'last exam not remembered', k); for (let j = 0; j < $$('.nums a').length; j++) { await tap($$('.nums a')[j], 'number ' + (j + 1)); await wait(.05); ok(+$('.nums [aria-current]').textContent === j + 1, 'number ' + (j + 1)); } }
+      await go('home'); const b = $(`a[href="#ch${c.id}-exam"]`); ok(b && b.textContent.includes(`${L.length}/${L.length}`), 'card count', b && b.textContent); clean('home'); await tap(b, 'card button'); await wait(.05); ok($('.ques'), 'card button'); say1(`Exam questions of ${c.id}: ${L.length}, links ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
     async vault() { const was = bad.length; await go('vault'); clean('vault'); const all = $$('.vault article').length, q = $('#vq'), type = async t => { q.value = t; q.dispatchEvent(o.event ? o.event('input') : new win.Event('input', { bubbles: true })); await wait(.02); }; for (const t of ['flux', 'lens', 'photon']) { await type(t); const k = $$('.vault article').length; ok(k > 0 && k < all, 'search', t, k); } await type('zzz'); ok(/Nothing/.test($('#vn').textContent), 'empty search'); await type('');
       const hrefs = $$('.vault a').map(a => a.getAttribute('href')); for (let i = 0; i < hrefs.length; i += o.every || 1) { await go('vault'); await tap($$('.vault a')[i], 'jump to lesson'); await wait(.04); ok(win.location.hash === hrefs[i] && $('.les h2'), 'vault link', hrefs[i]); n.links++; } say1(`Vault: ${all} cards, ${n.links} links ${bad.length > was ? 'PROBLEM' : 'fine'}`); },
     async arena() { for (const mode of ['all right', 'half right', 'stopped early']) { const was = bad.length; await go('arena'); at = 'arena ' + mode; if ($('#again')) { await tap($('#again'), 'again'); await wait(.03); } await tap($('#go'), 'start'); await wait(.03); const b = X().boss, N = b.qs.length; let r = 0;
@@ -2592,7 +3487,7 @@ async function work(win, o) {
   return { log, bad, n, did };
 }
 function selfCheck() {
-  app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Chapter"><span>Chapter</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
+  app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, exam question, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'exam', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Chapter"><span>Chapter</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
   const pick1 = { w: '375', p: 'everything', u: 'all' }; app.querySelector('.ctl').onclick = e => { const b = e.target.closest('button'); if (!b) return; for (const k of ['w', 'p', 'u']) if (b.dataset[k]) { pick1[k] = b.dataset[k]; app.querySelectorAll(`[data-${k}]`).forEach(x => x.setAttribute('aria-pressed', x === b)); } };
   $('#go').onclick = async () => {
     $('#go').disabled = true; $('#rep').textContent = 'Nothing found so far.'; const st = $('#st'), rep = $('#rep'), box = $('#fr'), t0 = Date.now(); try { localStorage.removeItem(KEY + '-trial'); } catch { }
@@ -2641,6 +3536,8 @@ const doneLessons = c => c.lessons.filter((_, i) => P.lessons[c.id + '-' + i]).l
 const doneMissions = c => c.lab.mis.filter((_, i) => P.missions[c.id + '-' + i]).length;
 const labDone = c => doneMissions(c) === c.lab.mis.length;
 const progress = c => (doneLessons(c) + (labDone(c) ? 1 : 0) + (P.stars[c.id] || 0)) / (c.lessons.length + 4) * 100;
+const EXAMS = ['JEE', 'NEET']; // the exams this app's subject is part of: ['JEE'] in the Maths apps, ['NEET'] in the Biology apps
+const kindOf = q => q.ex.split(' ')[0], markOf = q => (P.exam || {})[q.id], solved = c => c.exam.filter(q => markOf(q) === 1).length; // a mark is 1 once solved, 0 after a wrong answer
 const name = c => c.id[0] === 'a' ? 'Appendices' : `Chapter ${c.id}`;
 const app = document.getElementById('app'), $ = s => app.querySelector(s);
 
@@ -2699,7 +3596,7 @@ function home() {
   const go = P.last && ch(P.last.split('-')[0].slice(2)) ? P.last : `ch${BOOK[0].id}-study-1`;
   app.innerHTML = `<div class="bug roll">${['><a', ...Array(8).fill(' aria-hidden="true"><a tabindex="-1"')].map(k => `<p class="wrap"${k.replace('><a', '>For bug report and feedback please write to <a')} href="mailto:ssubash130@gmail.com?subject=Bug%20report%20or%20feedback%20on%20the%20Class%2012%20Physics%20app">ssubash130@gmail.com</a></p>`).join('')}</div><section class="hero"><div class="wrap"><div><h1>${TITLE}: Interactive Study &amp; Game Studio</h1><p>Fields, circuits, light and atoms in three steps: study each idea by moving things, test it in the lab, then win its game.</p><a class="go" href="#${go}">${P.last ? 'Carry on' : 'Start chapter 1'}</a></div>${heroPic}</div></section>
 <section class="stats" aria-label="Your progress"><div class="wrap"><div><b>${P.xp}</b><span>Total XP</span></div><div><b>${Math.round(D / L * 100)}%</b><span>Study done, ${D} of ${L} lessons</span></div><div><b>${S}/${BOOK.length * 3}</b><span>Stars earned</span></div><div><b>${rank()}</b><span>Rank, best streak ${P.best}</span></div></div></section>
-<div class="wrap"><section class="sec"><h2>Chapters</h2><p>Each card shows your lessons, lab missions and game stars.</p><div class="cards">${BOOK.map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}</div></article>`).join('')}</div>
+<div class="wrap"><section class="sec"><h2>Chapters</h2><p>Each card shows your lessons, lab missions and game stars.</p><div class="cards">${BOOK.map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}${c.exam ? `<a class="btn quiet exb" href="#ch${c.id}-exam">${EXAMS.join('/')} questions <small>${solved(c)}/${c.exam.length}</small></a>` : ''}</div></article>`).join('')}</div>
 <div class="duo"><div class="slab"><h2>Reference vault</h2><p>${sum(BOOK.map(c => c.vault.length))} laws, formulas and definitions, each linked to its lesson.</p><a class="btn" href="#vault">Search the vault</a></div><div class="slab r"><h2>Final arena</h2><p>${BOOK.length * 2} questions against the clock, two from every chapter.${P.boss ? ` Your best grade is <b>${P.boss.g}</b> (${P.boss.p}%).` : ''}</p><a class="btn" href="#arena">Enter the arena</a></div></div></section></div>
 <footer><div class="wrap row"><span>Follows NCERT Physics, Textbook for Class XII, Parts I and II (2026-27). An independent study aid, not an NCERT product. Progress is saved in this browser only.</span><a class="btn quiet" href="#check">Check it on this device</a><button type="button" class="btn quiet" id="reset">Reset progress</button></div></footer>`;
   runLine($('.bug'));
@@ -2711,7 +3608,7 @@ function confirmBox(t, p, yes, then) {
 }
 
 /* ---------- chapter ---------- */
-const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Chapter steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game']].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
+const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Chapter steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game'], ...(c.exam ? [['exam', EXAMS.join('/')]] : [])].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
 function study(c, n) {
   if (n == null) { n = c.lessons.findIndex((_, i) => !P.lessons[c.id + '-' + i]); if (n < 0) n = 0; }
   n = cl(n, 0, c.lessons.length - 1); const l = c.lessons[n], key = c.id + '-' + n;
@@ -2789,10 +3686,44 @@ function result(c, won) {
   const r = run, s = won ? r.hearts : 0, best = r.score > (P.high[c.id] || 0);
   if (s > (P.stars[c.id] || 0)) P.stars[c.id] = s; if (best) P.high[c.id] = r.score;
   const xp = Math.round(r.score / 20); save(); if (won) { Sound.play('level'); party(); } if (xp) addXP(xp, 'game score');
-  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'hop' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button><a class="btn quiet" href="#home">All chapters</a></div></div>`);
+  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'hop' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button>${c.exam ? `<a class="btn quiet" href="#ch${c.id}-exam">${EXAMS.join('/')} questions</a>` : ''}<a class="btn quiet" href="#home">All chapters</a></div></div>`);
   $('#again').onclick = () => { start(c); game(c); scrollTo(0, 0); }; scrollTo(0, 0);
 }
 const rows = a => a.map(([t, x, n, href, l]) => `<div><span>${esc(t)}</span><span>${x} of ${n}${x < n ? `, <a href="${href}">${l}</a>` : ''}</span>${track(x / n * 100)}</div>`).join('');
+
+/* ---------- exam questions ----------
+   c.exam lists a chapter's questions (src/ex*.js). A question has four options in o, with the right one at place a, or a number n to type in, right to within tol. */
+function exam(c, n) {
+  const L = c.exam, kinds = EXAMS.filter(k => L.some(q => kindOf(q) === k)), of = k => L.map((_, i) => i).filter(i => kindOf(L[i]) === k), next = k => { const s = of(k), i = s.find(i => markOf(L[i]) !== 1); return i ?? s[0]; };
+  if (n == null || !L[n]) n = next(kinds.includes(P.examOf) ? P.examOf : kinds[0]);
+  const q = L[n], kind = kindOf(q), set = of(kind), at = set.indexOf(n), href = i => `#ch${c.id}-exam-${i + 1}`, para = t => [].concat(t).map(x => `<p>${T(x)}</p>`).join('');
+  P.last = `ch${c.id}-exam-${n + 1}`; P.examOf = kind; save();
+  const chip = i => { const m = markOf(L[i]); return `<a href="${href(i)}" class="${m === 1 ? 'ok' : m === 0 ? 'no' : ''}" ${i === n ? 'aria-current="page"' : ''} aria-label="Question ${set.indexOf(i) + 1}${m === 1 ? ', solved' : m === 0 ? ', not right yet' : ''}">${set.indexOf(i) + 1}${m === 1 ? I.tick : ''}</a>`; };
+  app.innerHTML = frame(c, 'exam', `<div class="exam">${kinds.length > 1 ? `<nav class="kinds" aria-label="Exam">${kinds.map(k => `<a href="${href(k === kind ? n : next(k))}" ${k === kind ? 'aria-current="page"' : ''}>${k}</a>`).join('')}</nav>` : ''}<nav class="nums" aria-label="${kind} questions"></nav><article class="ques"><header><h2>${esc(q.ex)} ${q.y || 'level'}</h2><p>${q.y ? esc(q.d) : 'Practice question, not from a past paper'}</p></header><div id="ask"></div></article><div class="row" id="end"></div>
+<p class="note">${L.some(q => q.y) ? 'A year means that the question was asked in that exam. The numbers and options are the paper’s own; the wording is shortened a little and the pictures are redrawn. ' : ''}${L.some(q => !q.y) ? 'A question marked “level” was written for this app. ' : ''}The step by step answers are ours.</p></div>`);
+  const marks = () => { $('.nums').innerHTML = set.map(chip).join(''); }; marks();
+  const go = set[at + 1] ?? (kinds.length > 1 ? next(kinds[(kinds.indexOf(kind) + 1) % kinds.length]) : null);
+  $('#end').innerHTML = at + 1 < set.length ? `<a class="btn quiet" href="${href(go)}">Next question</a>` : go != null ? `<a class="btn quiet" href="${href(go)}">Go to ${kindOf(L[go])} questions</a>` : '<a class="btn quiet" href="#home">All chapters</a>';
+  const put = () => {
+    $('#ask').innerHTML = `<div class="q">${para(q.q)}${q.v ? `<div class="fig">${q.v}</div>` : ''}${q.o ? `<div class="ops">${q.o.map((t, i) => `<button type="button" data-i="${i}"><span>${T(t)}</span></button>`).join('')}</div>` : `<form class="typed"><label for="num">Type your answer as a number</label><div class="row"><input id="num" inputmode="decimal" autocomplete="off" enterkeyhint="go"><button type="button" class="btn">Check</button></div><p class="say no" role="alert"></p></form>`}<div class="row" id="peek"><button type="button" class="btn quiet" data-show>Show the answer</button></div><div class="fb" aria-live="polite"></div></div>`;
+    const fb = $('#ask .fb');
+    /* got: true, false, or null when only the answer was asked for */
+    const end = (got, picked) => {
+      $('#peek').remove(); app.querySelectorAll('.ops button').forEach((b, i) => { b.disabled = true; if (i === q.a) { b.classList.add('yes'); b.insertAdjacentHTML('beforeend', '<em>Correct</em>'); } else if (i === picked) { b.classList.add('nope'); b.insertAdjacentHTML('beforeend', '<em>Your pick</em>'); } });
+      app.querySelectorAll('.typed input, .typed button').forEach(b => { b.disabled = true; });
+      fb.innerHTML = `<div class="sol pop"><h3 class="${got === false ? 'b' : 'g'}">${got ? 'Correct' : got === false ? 'Not this time' : 'The answer'}</h3><p>Answer: <b>${T(q.o ? q.o[q.a] : q.ans)}</b></p>${q.sv ? `<div class="fig">${q.sv}</div>` : ''}<h4>Step by step</h4><ol>${q.s.map(x => `<li><span>${T(x)}</span></li>`).join('')}</ol><p class="tip"><b>Remember:</b> ${T(q.tip)}</p></div><div class="row"><button type="button" class="btn quiet" data-again>Try it again</button><a class="btn quiet" href="#ch${c.id}-study-${q.les + 1}">Go over the lesson</a></div>`;
+      fb.querySelector('[data-again]').onclick = () => { Sound.play('tap'); put(); $('.ques').scrollIntoView?.({ block: 'start' }); };
+      $('#end a').classList.remove('quiet');
+      Sound.play(got ? 'good' : got === false ? 'bad' : 'tap');
+      if (got != null && markOf(q) !== 1) { P.exam = P.exam || {}; P.exam[q.id] = got ? 1 : 0; save(); if (got) addXP(15, 'exam question solved'); marks(); }
+      fb.scrollIntoView?.({ block: 'nearest' });
+    };
+    $('[data-show]').onclick = () => end(null);
+    if (q.o) $('.ops').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) end(+b.dataset.i === q.a, +b.dataset.i); };
+    else { const check = () => { const t = $('#num').value.trim().replace(',', '.').replace('−', '-'), v = t === '' ? NaN : Number(t), odd = Number.isNaN(v); $('.typed .say').textContent = odd ? 'Type a number, such as 2.5' : ''; if (!odd) end(Math.abs(v - q.n) <= q.tol + 1e-9); }; $('.typed button').onclick = check; $('.typed').onsubmit = e => { e.preventDefault(); check(); }; }
+  };
+  put(); const cur = $('.nums [aria-current]'), box = $('.nums'); if (box.scrollWidth > box.clientWidth) box.scrollLeft = cur.offsetLeft - 16;
+}
 
 /* ---------- vault ---------- */
 const VF = { q: '', c: '' };
@@ -2844,8 +3775,8 @@ function refreshBar() {
   bar.querySelector('#snd').onclick = () => { Sound.on = P.sound = !Sound.on; save(); refreshBar(); Sound.play('good'); };
 }
 function route(e) {
-  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game)(?:-(\d+))?$/), c = m && ch(m[1]);
-  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else if (h === 'check' && !TRIAL) selfCheck(); else home();
+  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game|exam)(?:-(\d+))?$/), c = m && ch(m[1]), n = m && m[3] ? m[3] - 1 : null;
+  if (c) ({ study: () => study(c, n), lab: () => lab(c), game: () => game(c), exam: () => c.exam ? exam(c, n) : study(c, null) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else if (h === 'check' && !TRIAL) selfCheck(); else home();
   refreshBar(); if (e) { scrollTo(0, 0); const t = app.querySelector('h1'); if (t) { t.tabIndex = -1; t.style.outline = 'none'; t.focus({ preventScroll: true }); } }
 }
 if (TRIAL) window.trial = () => ({ P, run, boss, BOOK, cur: mount.cur, one: (c, i, j) => { const q = ch(c).game[i][j](); app.innerHTML = '<div class="wrap game"><div id="ask"></div></div>'; ask($('#ask'), q, { hint: true, done(ok, h, fb) { fb.innerHTML = solution(ok, q); } }); return q; } });
