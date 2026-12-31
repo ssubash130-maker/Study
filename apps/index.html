@@ -31,14 +31,19 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--ground);color:var(--on);font:500 16px/1.5 Bitter,Rockwell,Georgia,serif;overflow-x:hidden}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.bug{background:var(--tile);color:var(--ink)}
-.bug p{margin:0 auto;max-width:1160px;padding:8px 16px;font-size:14px;line-height:1.4}
-.bug a{color:var(--link);font-weight:800;padding-block:11px;overflow-wrap:anywhere}
-.bug a:focus-visible{padding-block:0;outline:2px solid currentColor;outline-offset:1px;border-radius:2px}
+.bug,.fb{background:var(--tile);color:var(--ink)}
+.bug p,.fb p{margin:0 auto;max-width:1160px;padding:8px 16px;font-size:14px;line-height:1.4}
+.bug a,.fb a{color:var(--link);font-weight:800;padding-block:11px;overflow-wrap:anywhere}
+.bug a:focus-visible,.fb a:focus-visible{padding-block:0;outline:2px solid currentColor;outline-offset:1px;border-radius:2px}
 .bug p[aria-hidden]{display:none}
+.fb p{padding-top:2px;padding-bottom:12px}
+.fb span{display:inline-block}
+.fb a{padding-top:4px}
+@media(max-width:410px){.fb a{padding-top:11px}}
 @media(prefers-reduced-motion:no-preference){
 .bug.run{display:flex;overflow:hidden;overflow:clip}
 .bug.run p,.bug.run p[aria-hidden]{display:block;flex:none;max-width:none;margin:0;padding:10px 64px 10px 0;font-size:15px;white-space:nowrap;animation:run 20s linear infinite}
+.bug.run+.fb p{font-size:15px}
 .bug.hold p{animation-play-state:paused!important}
 @media(hover:hover){.bug.run:hover p{animation-play-state:paused}}
 }
@@ -74,7 +79,7 @@ header{height:440px;padding-bottom:0}
 #art{width:440px;height:440px;right:max(3vw,calc(50vw - 560px))}
 .far,.lead{display:block}
 nav{display:none}
-.bug:not(.run) p{padding-inline:24px}
+.bug:not(.run) p,.fb p{padding-inline:24px}
 .in{max-width:1160px;margin:0 auto;padding:44px 24px 0;position:relative}
 h1{position:static;width:auto;max-width:calc(100% - 420px);font-size:clamp(44px,6.200vw,76px)}
 .lead{margin:16px 0 0;max-width:min(26em,calc(100% - 420px));color:var(--head);font-size:clamp(16px,1.700vw,19px);line-height:1.45}
@@ -88,6 +93,7 @@ footer{padding:4px 24px 48px}
 </head>
 <body>
 <div class="bug"><p>If you find any bug, please write to <a href="mailto:ssubash130@gmail.com?subject=Bug%20in%20the%20Class%2011%20and%2012%20apps%20page">ssubash130@gmail.com</a>. It will be much appreciated.</p></div>
+<div class="fb"><p>Write your feedback to <span><a href="mailto:ssubash130@gmail.com?subject=Feedback%20on%20the%20Class%2011%20and%2012%20apps%20page">ssubash130@gmail.com</a> as well.</span></p></div>
 <script>{const b=document.querySelector('.bug'),p=b.firstElementChild,run=()=>b.classList.add('run'),hold=()=>{clearTimeout(t);b.classList.add('hold')},go=()=>{clearTimeout(t);t=setTimeout(()=>b.classList.remove('hold'),2000)};let t;
 for(let i=0;i<6;i++){const c=p.cloneNode(true);c.setAttribute('aria-hidden','true');c.querySelector('a').tabIndex=-1;b.append(c)}
 run();b.addEventListener('pointerdown',hold);addEventListener('pointerup',go);addEventListener('pointercancel',go);document.addEventListener('visibilitychange',go);
