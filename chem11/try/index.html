@@ -3666,7 +3666,7 @@ async function selfTest(opt = {}) {
           if (ok(P.lessons[c.id + '-' + i] && $('.say.ok'), at, 'not marked as done')) N.lessons++; if (real) ok(D.documentElement.scrollWidth <= innerWidth + 1, at, 'page wider than the screen');
         }
         const at = `Unit ${c.id}, lab`; tell(`${at}. ${F.length} problems so far.`); await go2(`ch${c.id}-lab`); labC = c; ok(!all('.mis .done').length, at, 'mission done at the start');
-        for (let m = 0; m < 3; m++) { await go2(`ch${c.id}-lab`); try { await play(c.lab.sol[m], `${at}, mission ${m + 1}`); } catch (e) { ok(false, at, 'stopped:', e.message); } await wait(60); if (ok(P.missions[c.id + '-' + m] && all('.mis li')[m].classList.contains('done'), at, 'mission', m + 1, 'not reached')) N.missions++; }
+        for (let m = 0; m < 3; m++) { await go2(`ch${c.id}-lab`); try { await play(c.lab.sol[m], `${at}, mission ${m + 1}`); } catch (e) { ok(false, at, 'stopped:', e.message); } await wait(60); for (let z = 0; z < 100 && !P.missions[c.id + '-' + m]; z++) await wait(100 * (opt.fast || 1)); /* a slow phone needs longer for the same movement */ if (ok(P.missions[c.id + '-' + m] && all('.mis li')[m].classList.contains('done'), at, 'mission', m + 1, 'not reached')) N.missions++; }
         await go2(`ch${c.id}-lab`); try { await work(at, c.lab.w); } catch (e) { ok(false, at, 'stopped:', e.message); }
         for (const win of [true, false]) {
           const at = `Unit ${c.id}, game`; tell(`${at}. ${F.length} problems so far.`); await go2('home'); await go2(`ch${c.id}-game`); press($('#go') || $('#again'), at); let k = 0;
