@@ -3199,7 +3199,7 @@ const EX = {
 {
   const { S, t } = EX;
   const Y = n => [0, 170, 104, 62, 28][n];
-  const lev = (J, l) => S([1, 2, 3, 4].map(n => G.ln(70, Y(n), 320, Y(n), 'ink', 2.5) + t(48, Y(n) + 5, `n = ${n}`)).join('') + J.map(([a, b, x, c, s]) => G.ar(x, Y(a), x, Y(b) - 1, c, 3.5, 10) + t(x + 15, (Y(a) + Y(b)) / 2 + 9, s, c, 'start')).join(''), l, 190);
+  const lev = (J, l) => S([1, 2, 3, 4].map(n => G.ln(70, Y(n), 320, Y(n), 'ink', 2.5) + t(48, Y(n) + 5, `n = ${n}`)).join('') + J.map(([a, b, x, c, s]) => G.ar(x, Y(a), x, Y(b) - 1, c, 3.5, 10) + t(x + 15, (Y(a) + Y(b)) / 2 + 14, s, c, 'start')).join(''), l, 190);
   BOOK.find(c => c.id === '12').exam = [
     { id: 'jm26-0402s2-q47', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 47', les: 5,
       q: 'What is the ratio of the magnetic field at the nucleus of a hydrogen atom due to an electron moving in the second Bohr orbit to that due to an electron in the fourth orbit?',
