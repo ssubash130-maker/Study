@@ -2097,7 +2097,7 @@ const EX = {
       tip: '1 : 4 : 9 : 16 is the distance from the start, not the distance in each second.' },
     { id: 'ne22-r2-q12', ex: 'NEET', y: 2022, d: 'Booklet R2, question 12', les: 1,
       q: 'The displacement-time graphs of two moving particles make angles of 30° and 45° with the x-axis. What is the ratio of their velocities?',
-      v: S(G.ar(50, 170, 330, 170, 'ink', 2.5) + G.ar(50, 170, 50, 14, 'ink', 2.5) + G.ln(50, 170, 190, 30, 'red', 3) + G.ln(50, 170, 276, 39.5, 'blue', 3) + G.arc(50, 170, 60, 0, 30, 'blue', 2) + G.arc(50, 170, 38, 0, 45, 'red', 2) + t(128, 158, '30°', 'blue') + t(104, 138, '45°', 'red') + t(326, 188, 'time') + t(60, 24, 'displacement', 'ink', 'start'), 'Two straight lines from the origin of a displacement-time graph, at 30 and 45 degrees to the time axis', 194),
+      v: S(G.ar(50, 170, 330, 170, 'ink', 2.5) + G.ar(50, 170, 50, 14, 'ink', 2.5) + G.ln(50, 170, 190, 30, 'red', 3) + G.ln(50, 170, 276, 39.5, 'blue', 3) + G.arc(50, 170, 60, 0, 30, 'blue', 2) + G.arc(50, 170, 38, 0, 45, 'red', 2) + t(128, 158, '30°', 'blue') + t(76, 106, '45°', 'red') + t(326, 188, 'time') + t(60, 24, 'displacement', 'ink', 'start'), 'Two straight lines from the origin of a displacement-time graph, at 30 and 45 degrees to the time axis', 194),
       o: ['1 : √3', '√3 : 1', '1 : 1', '1 : 2'], a: 0,
       s: ['Velocity is the slope of a displacement-time graph, and the slope is the tangent of the angle.', '$tan 30° = [1|√3]$ and $tan 45° = 1$.', 'The ratio is $[1|√3] : 1$, which is 1 : √3.'],
       tip: 'Take the tangent, not the angle itself. The ratio of the angles, 2 : 3, means nothing here.' },
@@ -2247,7 +2247,7 @@ const EX = {
 /* JEE and NEET questions for chapter 5: see ex01.js for the format */
 {
   const { S, t, D, dim } = EX;
-  const loop = f => S(G.ln(20, 190, 350, 190, 'soft', 2) + G.pl([[40, 30], [214, 184], [228, 190], [260, 190]], 'ink', 3) + G.ci(260, 140, 50, 'none', 'ink', 3) + G.ball(44, 22, 8) + dim(26, 190, 26, 30, 'h', -12, 4) + G.ln(260, 140, 310, 140, 'soft', 1.5) + G.dot(260, 140, 'ink', 3) + t(284, 134, 'R') + (f ? G.ball(260, 99, 7) + G.ar(260, 100, 260, 160, 'red', 3) + t(270, 162, '4mg in all', 'red', 'start') : ''), 'A slope that starts at height h and ends in a vertical circular loop of radius R', 206);
+  const loop = f => S(G.ln(20, 190, 350, 190, 'soft', 2) + G.pl([[40, 30], [214, 184], [228, 190], [260, 190]], 'ink', 3) + G.ci(260, 140, 50, 'none', 'ink', 3) + G.ball(44, 22, 8) + dim(26, 190, 26, 30, 'h', -12, 4) + G.ln(260, 140, 310, 140, 'soft', 1.5) + G.dot(260, 140, 'ink', 3) + t(284, 134, 'R') + (f ? G.ball(260, 99, 7) + G.ar(260, 100, 260, 160, 'red', 3) + t(250, 78, '4mg in all', 'red', 'end') : ''), 'A slope that starts at height h and ends in a vertical circular loop of radius R', 206);
   BOOK.find(c => c.id === '5').exam = [
     { id: 'jm26-0402s2-q36', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 36', les: 1,
       q: 'A 2 kg ball falls from a height of 10 m onto sand and comes to rest 10 cm below the surface. What average force does the sand exert on the ball, in N? Take $g = 10$ m s⁻².',
@@ -2427,7 +2427,7 @@ const EX = {
 /* JEE and NEET questions for chapter 8: see ex01.js for the format */
 {
   const { S, t, D, dim } = EX;
-  const wires = f => S(G.roof(16, 120, 240) + G.ln(180, 16, 180, 60, 'blue', 5) + G.box(150, 60, 60, 34, '30 kg') + G.ln(180, 94, 180, 138, 'blue', 2.5) + G.box(150, 138, 60, 34, '10 kg', 'red2', 'red') + G.ln(180, 172, 180, 194, 'ink', 2) + G.pl([[156, 212], [180, 194], [204, 212]], 'ink', 2) + G.ln(150, 212, 210, 212, 'ink', 3) + t(196, 44, 'upper wire', 'blue', 'start') + t(196, 122, 'lower wire', 'blue', 'start') + t(224, 216, 'pan', 'ink', 'start') + (f ? t(134, 44, '960 N', 'green', 'end') + t(134, 122, '480 N', 'green', 'end') + t(134, 24, 'most', 'green', 'end') : ''), 'A wire holds a 30 kg block. A thinner wire below it holds a 10 kg block and a pan', 226);
+  const wires = f => S(G.roof(16, 120, 240) + G.ln(180, 16, 180, 60, 'blue', 5) + G.box(150, 60, 60, 34, '30 kg') + G.ln(180, 94, 180, 138, 'blue', 2.5) + G.box(150, 138, 60, 34, '10 kg', 'red2', 'red') + G.ln(180, 172, 180, 194, 'ink', 2) + G.pl([[156, 212], [180, 194], [204, 212]], 'ink', 2) + G.ln(150, 212, 210, 212, 'ink', 3) + t(196, 44, 'upper wire', 'blue', 'start') + t(196, 122, 'lower wire', 'blue', 'start') + t(224, 216, 'pan', 'ink', 'start') + (f ? t(164, 44, 'holds 960 N', 'green', 'end') + t(164, 122, 'holds 480 N', 'green', 'end') : ''), 'A wire holds a 30 kg block. A thinner wire below it holds a 10 kg block and a pan', 226);
   BOOK.find(c => c.id === '8').exam = [
     { id: 'jm26-0402s1-q49', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 49', les: 0,
       q: 'A uniform wire of length $l$ and weight $w$ hangs from a roof, with a weight $W$ at its lower end. $A$ is the area of its cross-section. The stress in the wire at a distance $[l|3]$ from the top is $[W|A] + [2|γ][w|A]$. What is $γ$?',
@@ -2628,7 +2628,7 @@ const EX = {
       tip: 'An adiabatic expansion always cools the gas, so the sign must be minus. That leaves two options at once.' },
     { id: 'jm26-0406s2-q30', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 30', les: 4,
       q: 'A closed cylinder with adiabatic walls is divided by a frictionless adiabatic piston. The same ideal gas is on both sides, at the same $P$, $V$ and $T$. The left side is slowly heated until the pressure is $[27P|8]$. At first each side had a volume of 9 litres. What is the final volume of the right side, in litres? For this gas $[C_p|C_v] = 1.5$.',
-      sv: S(G.re(40, 40, 280, 70, 'none', 'ink', 3) + G.re(42, 42, 206, 66, 'red2', 'none', 0) + G.re(256, 42, 62, 66, 'blue2', 'none', 0) + G.re(248, 42, 9, 66, 'ink', 'ink', 1) + t(144, 80, '14 litres, heated') + t(287, 80, '4 litres') + G.ln(180, 30, 180, 120, 'soft', 1.5, D) + t(180, 138, 'where the piston was at first', 'soft'), 'The heated gas on the left has pushed the piston to the right', 152),
+      sv: S(G.re(40, 40, 280, 70, 'none', 'ink', 3) + G.re(42, 42, 206, 66, 'red2', 'none', 0) + G.re(256, 42, 62, 66, 'blue2', 'none', 0) + G.re(248, 42, 9, 66, 'ink', 'ink', 1) + t(144, 80, '14 litres, heated') + t(287, 80, '4 litres') + G.ln(180, 26, 180, 38, 'soft', 2) + G.ln(180, 112, 180, 124, 'soft', 2) + t(180, 138, 'where the piston was at first', 'soft'), 'The heated gas on the left has pushed the piston to the right', 152),
       o: ['3', '4', '14', '9'], a: 1,
       s: ['No heat reaches the right side, so it is compressed adiabatically: $PV^{1.5}$ stays constant.', 'The piston moves freely, so the right side also ends at $[27P|8]$.', '$([9|V_2])^{1.5} = [27|8]$, so $[9|V_2] = ([27|8])^{2/3} = [9|4]$.', '$V_2 = 4$ litres'],
       tip: 'Only the right side changes adiabatically. The left side takes in heat, so $PV^{γ}$ does not hold there.' },
@@ -2748,7 +2748,7 @@ const EX = {
     { id: 'jm26-0406s1-q37', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 37', les: 2,
       q: 'A particle in simple harmonic motion has the amplitude $A$ and a period of 5 s. How long does it take to go from $x = A$ to $x = [A|√2]$, in seconds?',
       o: ['$[1|4]$', '$[5|4]$', '$[5|8]$', '$[3|8]$'], a: 2,
-      sv: S(G.ci(180, 104, 80, 'none', 'line', 2.5) + G.ln(90, 104, 280, 104, 'ink', 2) + G.arc(180, 104, 80, 0, 45, 'red', 4) + G.ln(180, 104, 260, 104, 'blue', 2.5) + G.ln(180, 104, 236.6, 47.4, 'blue', 2.5) + G.ln(236.6, 47.4, 236.6, 104, 'soft', 1.5, D) + G.dot(260, 104, 'red', 6) + G.dot(236.6, 47.4, 'red', 6) + G.arc(180, 104, 26, 0, 45, 'green', 2) + t(216, 92, '45°', 'green') + t(274, 122, 'A') + t(230, 124, 'A/√2'), 'The shadow of a point on a circle. While the point turns by 45 degrees the shadow goes from A to A over root 2', 196),
+      sv: S(G.ci(180, 104, 80, 'none', 'line', 2.5) + G.ln(90, 104, 280, 104, 'ink', 2) + G.arc(180, 104, 80, 0, 45, 'red', 4) + G.ln(180, 104, 260, 104, 'blue', 2.5) + G.ln(180, 104, 236.6, 47.4, 'blue', 2.5) + G.ln(236.6, 47.4, 236.6, 104, 'soft', 1.5, D) + G.dot(260, 104, 'red', 6) + G.dot(236.6, 47.4, 'red', 6) + G.arc(180, 104, 26, 0, 45, 'green', 2) + t(222, 90, '45°', 'green') + t(274, 122, 'A') + t(230, 124, 'A/√2'), 'The shadow of a point on a circle. While the point turns by 45 degrees the shadow goes from A to A over root 2', 196),
       s: ['Start the clock at the end of the swing: $x = A cos ωt$.', '$cos ωt = [1|√2]$, so $ωt = [π|4]$. That is 45°, one eighth of a full turn.', '$t = [T|8] = [5|8]$ s'],
       tip: 'Think of the point on the circle: 45° out of 360° is one eighth of the period.' },
     { id: 'jm26-0408s2-q37', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 37', les: 4,
