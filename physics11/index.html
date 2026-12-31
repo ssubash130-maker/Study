@@ -53,7 +53,7 @@ svg{display:block;max-width:100%}svg text{font-family:var(--round)}
 .hero .go{margin:18px 0 22px}.hero svg{width:calc(100% + 32px);max-width:none;margin-inline:-16px}
 .stats{background:var(--on);color:#fff}
 .stats .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding-block:18px}
-.stats b{display:block;font:800 26px/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
+.stats b{display:block;font:800 clamp(18px,6.2vw,26px)/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
 .sec{padding-block:30px}.sec>h2+p{color:var(--soft);margin:6px 0 18px;max-width:60ch}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--panel);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:space-between}
@@ -80,7 +80,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .head{background:var(--hero);color:var(--on)}.head .wrap{display:flex;gap:14px;align-items:center;padding-block:16px}
 .head svg{width:60px;height:60px;flex:none}.head .wrap>div{flex:1}.head h1{font-size:clamp(24px,6vw,38px)}.head p{font-size:15px}
 .tabs{background:var(--hero);color:var(--on)}.tabs .wrap{display:flex;gap:4px}
-.tabs a{flex:1;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
+.tabs a{flex:1 1 auto;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
 .tabs a[aria-current]{background:var(--bg);color:var(--ink)}
 .study{display:grid;gap:22px;padding-block:18px 40px}
 .steps{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px;margin:-3px}
@@ -152,6 +152,11 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding
 @media(min-width:960px){.study{grid-template-columns:260px minmax(0,1fr);gap:36px;align-items:start}.steps{display:grid;position:sticky;top:76px;overflow:visible}.steps a{max-width:none}}
 @media(max-width:480px){.bar .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.exam{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-block:18px 40px;max-width:820px}.kinds{display:flex;gap:6px;padding:4px;border-radius:15px;background:var(--panel)}.kinds a{flex:1;display:grid;place-items:center;min-height:46px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:750}.kinds a[aria-current]{background:var(--blue);color:var(--bg)}
+.nums{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px}.nums a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:46px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:750}.nums a[aria-current]{border-color:var(--ink)}.nums .ok{background:var(--green2);border-color:var(--green)}.nums .no{background:var(--red2);border-color:var(--red)}.nums .ok[aria-current],.nums .no[aria-current]{border-color:var(--ink)}.nums svg{width:16px;height:16px;fill:none;stroke:var(--green);stroke-width:3.5}
+.ques{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.ques h2{font-size:23px}.ques header p,.exam .note{color:var(--soft);font-size:15px}.ques .q>p{font-weight:500}.ques .sol{gap:12px}.ques .sol .fig svg{background:var(--bg)}.ques .sol h4{margin:0;font:800 17px/1.2 var(--round)}.ques .sol .tip{background:var(--sun2);border-radius:12px;padding:10px 14px}.ques .fb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.typed{display:grid;gap:8px}.typed label{font-weight:600;font-size:15px}.typed .row{flex-wrap:nowrap}.typed .btn{flex:none}.typed input{flex:1;width:120px;max-width:220px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 16px;font-size:18px}.typed .say:empty{display:none}
+.exb{grid-column:1/-1}.exb small{color:var(--soft);font-weight:650}
 </style>
 </head>
 <body>
@@ -1981,11 +1986,872 @@ const MS = 'm s⁻¹', MS2 = 'm s⁻²', sup = n => String(n).replace(/[-−]/, 
   });
 }
 
+/* ===== ex00.js ===== */
+/* shared drawings and option lists for the JEE and NEET questions in ex*.js */
+const EX = {
+  S: (b, l, h = 180) => G.svg(b, 360, h, l),
+  t: (x, y, s, c = 'ink', a = 'middle') => G.tx(x, y, s, c, 14, a),
+  D: 'stroke-dasharray="6 5"',
+  AR: ['Both A and R are true, and R explains A', 'Both A and R are true, but R does not explain A', 'A is true but R is false', 'A is false but R is true'],
+  /* a pulley under a ceiling, with a string down to y1 on the left and y2 on the right */
+  pul: (x, y1, y2) => G.roof(14, x - 50, x + 50) + G.ln(x, 14, x, 44, 'ink', 3) + G.ci(x, 44, 24, 'sun2', 'sun', 3) + G.dot(x, 44, 'ink', 3) + G.ln(x - 24, 44, x - 24, y1, 'ink', 2) + G.ln(x + 24, 44, x + 24, y2, 'ink', 2),
+  /* a double-headed measure line with its label */
+  dim: (x1, y1, x2, y2, s, dx = 0, dy = 0) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; return G.ar(mx, my, x1, y1, 'soft', 1.5) + G.ar(mx, my, x2, y2, 'soft', 1.5) + G.tx(mx + dx, my + dy, s, 'ink', 13); }
+};
+
+/* ===== ex01.js ===== */
+/* JEE and NEET questions for chapter 1. Each question: id, ex (exam), y (year), d (paper and question), les (lesson index), q, v (drawing), o with a (options, right one by place) or n, tol, ans (a typed number), s (steps), sv (drawing of the solution), tip.
+   A year is given only where the question was read in the paper itself or in a published copy of it; see sources.csv in the exam-tab folder. */
+{
+  const { S, t, dim } = EX;
+  BOOK.find(c => c.id === '1').exam = [
+    { id: 'jm26-0406s1-q26', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 26', les: 3,
+      q: 'The density of a uniform cylinder is found by measuring its mass $m$, length $l$ and diameter $d$. The readings are $m = 97.42 ± 0.02$ g, $l = 8.35 ± 0.05$ mm and $d = 20.20 ± 0.02$ mm. What is the percentage error in the density?',
+      o: ['0.63%', '0.82%', '0.72%', '0.25%'], a: 1,
+      s: ['Density is mass over volume: $ρ = [4m|πd^2l]$.', 'Relative errors add up, and a power multiplies its error: $[Δρ|ρ] = [Δm|m] + [Δl|l] + 2[Δd|d]$.', '$[0.02|97.42]$ is 0.02%, $[0.05|8.35]$ is 0.60% and $2 × [0.02|20.20]$ is 0.20%.', 'The sum is 0.02 + 0.60 + 0.20 = 0.82%.'],
+      tip: 'Look for the reading with the largest relative error. Here the length alone gives almost three quarters of the answer.' },
+    { id: 'jm26-0402s2-q32', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 32', les: 3,
+      q: 'When the two studs of a screw gauge touch, the reference line of its main scale is level with the fifth division of the circular scale. The circular scale has 100 divisions and the pitch is 0.1 mm. With a sphere in the gauge, the main scale reads 5 mm and the 50th division is level with the reference line. What is the diameter of the sphere, in mm?',
+      o: ['5.045', '5.055', '5.450', '5.550'], a: 0,
+      s: ['Least count = pitch ÷ divisions $= [0.1|100] = 0.001$ mm.', 'Zero error: $+5 × 0.001 = +0.005$ mm, because the gauge already reads 5 divisions when it is closed.', 'Reading with the sphere: $5 + 50 × 0.001 = 5.050$ mm.', 'Take the zero error away: $5.050 - 0.005 = 5.045$ mm.'],
+      tip: 'True value = reading − zero error, with the sign of the error kept.' },
+    { id: 'jm26-0405s1-q26', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 26', les: 3,
+      q: 'The jaws of a vernier calipers touch each other. The zero of the vernier scale then lies to the right of the main scale zero, and the 7th vernier division coincides with a main scale line. One main scale division is 1 mm and the vernier has 10 divisions. What is the zero error?',
+      o: ['0.07 cm, negative', '0.7 cm, negative', '0.07 cm, positive', '0.7 cm, positive'], a: 2,
+      sv: S(G.ln(30, 70, 340, 70, 'ink', 2) + Array.from({ length: 12 }, (_, i) => G.ln(50 + i * 25, 70, 50 + i * 25, i % 5 ? 56 : 46, 'ink', 2)).join('') + Array.from({ length: 11 }, (_, i) => G.ln(67.5 + i * 22.5, 70, 67.5 + i * 22.5, i % 5 ? 84 : 94, i === 7 ? 'red' : 'blue', i === 7 ? 4 : 2)).join('') + t(50, 38, '0') + t(175, 38, '5') + t(300, 38, '10') + t(67, 112, '0', 'blue') + t(225, 112, '7', 'red') + t(180, 142, 'Jaws closed: the vernier zero is 0.7 mm off'), 'A vernier scale whose zero stands 0.7 mm to the right of the main zero. Its seventh line meets a main scale line', 156),
+      s: ['Least count $= [1|10]$ mm $= 0.1$ mm $= 0.01$ cm.', 'The 7th division coincides, so the vernier zero is $7 × 0.01 = 0.07$ cm away from the main zero.', 'It lies to the right. So the instrument reads too much, and the error is positive: $+0.07$ cm.'],
+      tip: 'Vernier zero to the right means a positive error. Watch the units too: 0.7 mm is 0.07 cm.' },
+    { id: 'jm26-0406s1-q27', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 27', les: 4,
+      q: 'The potential energy of a particle depends on its distance $x$ from a fixed origin as $V = [A√{x}|x + B]$, where $A$ and $B$ are constants. What are the dimensions of $AB$?',
+      o: ['$M L^{5/2} T^{-2}$', '$M^{3/2} L^{5/2} T^{-2}$', '$M L^{2} T^{-2}$', '$M L^{7/2} T^{-2}$'], a: 3,
+      s: ['Only like quantities can be added, so $B$ is a length: $L$.', '$V$ is an energy: $M L^{2} T^{-2}$.', '$A = [V(x + B)|√{x}]$, so its dimensions are $M L^{2} T^{-2} × L ÷ L^{1/2} = M L^{5/2} T^{-2}$.', '$AB$ has one more $L$: $M L^{7/2} T^{-2}$.'],
+      tip: 'Start with the sum in a formula. It gives you one constant at once.' },
+    { id: 'jm26-0406s2-q27', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 27', les: 4,
+      q: ['Match each constant with its dimensions.', 'A: Boltzmann constant. B: Stefan’s constant. C: Planck’s constant. D: gravitational constant.', 'I: $M^{-1} L^{3} T^{-2}$. II: $M L^{2} T^{-1}$. III: $M L^{2} T^{-2} K^{-1}$. IV: $M L^{0} T^{-3} K^{-4}$.'],
+      o: ['A-I, B-II, C-III, D-IV', 'A-IV, B-III, C-II, D-I', 'A-III, B-IV, C-II, D-I', 'A-II, B-I, C-IV, D-III'], a: 2,
+      s: ['Boltzmann constant: energy per kelvin, $M L^{2} T^{-2} K^{-1}$. That is III.', 'Stefan’s constant: power per area per $K^{4}$, so $M L^{2} T^{-3} ÷ L^{2} ÷ K^{4} = M T^{-3} K^{-4}$. That is IV.', 'Planck’s constant: energy × time, $M L^{2} T^{-1}$. That is II.', 'From $F = [Gm_1m_2|r^2]$: $G$ has $M L T^{-2} × L^{2} ÷ M^{2} = M^{-1} L^{3} T^{-2}$. That is I.'],
+      tip: 'Only two constants here contain a temperature. Placing those two is enough to leave one option.' },
+    { id: 'ne24-q1-q12', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 12', les: 4,
+      q: 'Which quantities have the same dimensions as solid angle?',
+      o: ['Strain and angle', 'Stress and angle', 'Strain and arc', 'Angular speed and stress'], a: 0,
+      s: ['Solid angle is an area divided by the square of a distance: $L^{2} ÷ L^{2}$. It has no dimensions.', 'Strain is a length over a length, and an angle is an arc over a radius. Neither has dimensions.', 'Stress is force per area, an arc is a length, and angular speed has $T^{-1}$. These do have dimensions.', 'So the pair is strain and angle.'],
+      tip: 'No dimensions does not mean no unit. A solid angle is still measured in steradian.' },
+    { id: 'ne24-q1-q23', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 23', les: 3,
+      q: 'In a vernier calipers, $N + 1$ divisions of the vernier scale are as long as $N$ divisions of the main scale. One main scale division is 0.1 mm. What is the vernier constant, in cm?',
+      o: ['$[1|10N]$', '$[1|100(N + 1)]$', '$100N$', '$10(N + 1)$'], a: 1,
+      s: ['One vernier division is $[N|N + 1]$ of a main scale division (MSD).', 'The vernier constant is the difference: $1 - [N|N + 1] = [1|N + 1]$ of a main scale division.', 'One main scale division is 0.1 mm = 0.01 cm.', 'Vernier constant $= [0.01|N + 1] = [1|100(N + 1)]$ cm.'],
+      tip: 'Change to the unit of the answer first. Leaving 0.1 mm as it is gives a value ten times too big.' },
+    { id: 'ne21-m1-q6', ex: 'NEET', y: 2021, d: 'Booklet M1, question 6', les: 3,
+      q: 'A screw gauge is used to measure the diameter of a wire. The main scale reads 0 mm and the circular scale reads 52 divisions. One millimetre on the main scale is 100 divisions of the circular scale. What is the diameter of the wire?',
+      o: ['0.52 cm', '0.026 cm', '0.26 cm', '0.052 cm'], a: 3,
+      s: ['100 divisions make 1 mm, so one division is 0.01 mm.', 'Diameter: $0 + 52 × 0.01 = 0.52$ mm.', 'In centimetres this is 0.052 cm.'],
+      tip: 'The number 0.52 stands in the options with the wrong unit. Read the unit before you pick.' },
+    { id: 'ne20-e1-q176', ex: 'NEET', y: 2020, d: 'Booklet E1, question 176', les: 2,
+      q: 'Keeping the right number of significant figures, what is 9.99 m − 0.0099 m?',
+      o: ['9.9801 m', '9.98 m', '9.980 m', '9.9 m'], a: 1,
+      s: ['The plain difference is 9.9801 m.', 'In a sum or a difference, keep as many decimal places as the number with the fewest. That is 9.99, with two.', 'Rounded to two decimal places: 9.98 m.'],
+      tip: 'Adding and subtracting go by decimal places. Multiplying and dividing go by significant figures.' },
+    { id: 'ne22-r2-q48', ex: 'NEET', y: 2022, d: 'Booklet R2, question 48', les: 2,
+      q: 'A rectangular field is 55.3 m long and 25 m wide. What is its area in m², rounded to the right number of significant figures?',
+      o: ['$14 × 10^{2}$', '$138 × 10^{1}$', '1382', '1382.5'], a: 0,
+      s: ['The plain product is $55.3 × 25 = 1382.5$.', '55.3 has three significant figures and 25 has two. The product keeps the smaller number: two.', '1382.5 to two figures is 1400, written $14 × 10^{2}$ to show that only two figures count.'],
+      tip: 'Write a rounded number with a power of ten. A bare 1400 leaves open how many of its zeros are meant.' }
+  ];
+}
+
+/* ===== ex02.js ===== */
+/* JEE and NEET questions for chapter 2: see ex01.js for the format */
+{
+  const { S, t, D, dim } = EX;
+  const vt = fill => { const c = chart(0, 40, -6, 6, 't (s)', 'v (m s⁻¹)', 360, 200), P = [[0, 0], [10, 5], [20, 0], [30, -5], [40, 0]]; return S(c.g + (fill ? G.pg([[c.X(0), c.Y(0)], [c.X(10), c.Y(5)], [c.X(20), c.Y(0)]], 'green2', 'none', 0) + G.pg([[c.X(20), c.Y(0)], [c.X(30), c.Y(-5)], [c.X(40), c.Y(0)]], 'red2', 'none', 0) + t(c.X(10), c.Y(1.4), '+50 m', 'green') + t(c.X(30), c.Y(-2.4), '−50 m', 'red') : '') + c.pts(P), 'Speed rises from 0 to 5 at 10 s, falls to 0 at 20 s and to minus 5 at 30 s, and is back at 0 at 40 s', 200); };
+  BOOK.find(c => c.id === '2').exam = [
+    { id: 'jm26-0404s2-q27', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 27', les: 0,
+      q: 'Cars A and B move in the same direction along a straight road at 100 km h⁻¹ and 80 km h⁻¹, with A ahead of B. A person in car B throws a stone with speed $v$, and it hits car A with a speed of 5 m s⁻¹. What is $v$ in km h⁻¹?',
+      o: ['18', '28', '38', '48'], a: 2,
+      s: ['The speed of the hit is the speed of the stone relative to car A: $5$ m s⁻¹ $= 18$ km h⁻¹.', 'The person throws the stone with speed $v$ relative to car B. Over the ground it moves at $80 + v$.', 'Relative to A: $(80 + v) - 100 = 18$.', '$v = 38$ km h⁻¹'],
+      tip: 'Change 5 m s⁻¹ to km h⁻¹ before you add. Multiply by 3.6.' },
+    { id: 'jm26-0405s1-q47', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 47', les: 5,
+      q: 'A ball is dropped from rest 18 m above the ground. At what height above the ground is its speed in m s⁻¹ the same number as the acceleration due to gravity in m s⁻²? Take $g = 10$ m s⁻² and leave out air resistance.',
+      n: 13, tol: .05, ans: '13 m',
+      s: ['We need the speed to be 10 m s⁻¹.', 'From rest, $v^2 = 2gs$, so the ball has fallen $s = [10^2|2 × 10] = 5$ m.', 'Height above the ground: $18 - 5 = 13$ m.'],
+      tip: 'The formula gives the distance fallen from the top. The question asks for the height above the ground.' },
+    { id: 'jm26-0405s2-q29', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 29', les: 3,
+      q: 'The graph shows the velocity of a particle for 40 s. What are the total distance it travels and its average velocity in this time?', v: vt(),
+      o: ['25 m and zero', '50 m and zero', '100 m and zero', '100 m and 2.5 m s⁻¹'], a: 2, sv: vt(1),
+      s: ['The area under a velocity-time graph is the displacement.', 'First triangle: $[1|2] × 20 × 5 = 50$ m forwards.', 'Second triangle: $[1|2] × 20 × 5 = 50$ m backwards.', 'Distance adds the sizes: $50 + 50 = 100$ m.', 'Displacement keeps the signs: $50 - 50 = 0$, so the average velocity is zero.'],
+      tip: 'Area below the time axis counts as minus for displacement, but as plus for distance.' },
+    { id: 'jm26-0408s2-q29', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 29', les: 5,
+      q: 'A balloon rises at a steady 10 m s⁻¹. At a height of 75 m a stone is dropped from it, and the balloon goes on rising as before. How high is the balloon when the stone hits the ground, in metres? Take $g = 10$ m s⁻².',
+      o: ['85', '150', '129', '125'], a: 3,
+      s: ['The stone leaves with the velocity of the balloon: 10 m s⁻¹ upwards.', 'With up as positive: $-75 = 10t - 5t^2$, so $t^2 - 2t - 15 = 0$.', '$(t - 5)(t + 3) = 0$, so $t = 5$ s.', 'In 5 s the balloon rises $10 × 5 = 50$ m.', 'Its height is $75 + 50 = 125$ m.'],
+      tip: '“Dropped” from something that moves does not mean “from rest”. The stone first goes on upwards.' },
+    { id: 'jm26-0408s2-q50', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 50', les: 4,
+      q: 'Bodies of mass 3.4 kg and 2.5 kg start with speeds of 5 m s⁻¹ and 12 m s⁻¹ and speed up steadily. In the 5th second they cover 104 m and 129 m. The ratio of their momenta after 10 s is $[x|8]$. Find $x$.',
+      n: 9, tol: .02, ans: '9',
+      s: ['Distance in the $n$th second: $s_n = u + [a|2](2n - 1)$. For the 5th second this is $u + 4.5a$.', 'First body: $104 = 5 + 4.5a$, so $a = 22$ m s⁻². Second body: $129 = 12 + 4.5a$, so $a = 26$ m s⁻².', 'After 10 s: $v_1 = 5 + 220 = 225$ m s⁻¹ and $v_2 = 12 + 260 = 272$ m s⁻¹.', 'Momenta: $3.4 × 225 = 765$ and $2.5 × 272 = 680$ kg m s⁻¹.', '$[765|680] = [9|8]$, so $x = 9$.'],
+      tip: 'The 5th second runs from $t = 4$ s to $t = 5$ s. It is one second long, not five.' },
+    { id: 'ne22-r2-q5', ex: 'NEET', y: 2022, d: 'Booklet R2, question 5', les: 5,
+      q: 'What is the ratio of the distances covered by a freely falling body in the 1st, 2nd, 3rd and 4th second?',
+      o: ['1 : 1 : 1 : 1', '1 : 2 : 3 : 4', '1 : 4 : 9 : 16', '1 : 3 : 5 : 7'], a: 3,
+      s: ['After 1, 2, 3 and 4 s the body has fallen $[g|2]$ times 1, 4, 9 and 16.', 'The distance in one second is the difference between two of these.', '$1 - 0 = 1$, $4 - 1 = 3$, $9 - 4 = 5$ and $16 - 9 = 7$.', 'The ratio is 1 : 3 : 5 : 7.'],
+      tip: '1 : 4 : 9 : 16 is the distance from the start, not the distance in each second.' },
+    { id: 'ne22-r2-q12', ex: 'NEET', y: 2022, d: 'Booklet R2, question 12', les: 1,
+      q: 'The displacement-time graphs of two moving particles make angles of 30° and 45° with the x-axis. What is the ratio of their velocities?',
+      v: S(G.ar(50, 170, 330, 170, 'ink', 2.5) + G.ar(50, 170, 50, 14, 'ink', 2.5) + G.ln(50, 170, 190, 30, 'red', 3) + G.ln(50, 170, 276, 39.5, 'blue', 3) + G.arc(50, 170, 60, 0, 30, 'blue', 2) + G.arc(50, 170, 38, 0, 45, 'red', 2) + t(128, 158, '30°', 'blue') + t(76, 106, '45°', 'red') + t(326, 188, 'time') + t(60, 24, 'displacement', 'ink', 'start'), 'Two straight lines from the origin of a displacement-time graph, at 30 and 45 degrees to the time axis', 194),
+      o: ['1 : √3', '√3 : 1', '1 : 1', '1 : 2'], a: 0,
+      s: ['Velocity is the slope of a displacement-time graph, and the slope is the tangent of the angle.', '$tan 30° = [1|√3]$ and $tan 45° = 1$.', 'The ratio is $[1|√3] : 1$, which is 1 : √3.'],
+      tip: 'Take the tangent, not the angle itself. The ratio of the angles, 2 : 3, means nothing here.' },
+    { id: 'ne21-m1-q8', ex: 'NEET', y: 2021, d: 'Booklet M1, question 8', les: 4,
+      q: 'A small block slides down a smooth slope from rest. $S_n$ is the distance it covers between $t = n - 1$ and $t = n$. What is $[S_n|S_{n+1}]$?',
+      o: ['$[2n - 1|2n]$', '$[2n - 1|2n + 1]$', '$[2n + 1|2n - 1]$', '$[2n|2n - 1]$'], a: 1,
+      s: ['The acceleration down the slope is constant, and the block starts from rest.', 'The distance in the $n$th second is $S_n = [a|2](2n - 1)$.', 'For the next second put $n + 1$ in place of $n$: $S_{n+1} = [a|2](2n + 1)$.', '$[S_n|S_{n+1}] = [2n - 1|2n + 1]$'],
+      tip: 'Test it with $n = 1$. The first two seconds give 1 : 3, and only one option does that.' },
+    { id: 'ne20-e1-q177', ex: 'NEET', y: 2020, d: 'Booklet E1, question 177', les: 4,
+      q: 'A ball is thrown straight down at 20 m s⁻¹ from the top of a tower. It hits the ground at 80 m s⁻¹. How high is the tower? Take $g = 10$ m s⁻².',
+      o: ['360 m', '340 m', '320 m', '300 m'], a: 3,
+      s: ['No time is given, so use $v^2 = u^2 + 2gh$.', '$80^2 = 20^2 + 2 × 10 × h$', '$h = [6400 - 400|20] = 300$ m'],
+      tip: 'Leaving out the starting speed gives 320 m, and that is one of the options.' },
+    { id: 'ne23-e3-q7', ex: 'NEET', y: 2023, d: 'Booklet E3, question 7', les: 0,
+      q: 'A vehicle covers half of a distance at speed $v$ and the other half at speed $2v$. What is its average speed?',
+      o: ['$[v|3]$', '$[2v|3]$', '$[4v|3]$', '$[3v|4]$'], a: 2,
+      s: ['Let the whole distance be $2d$.', 'The two halves take $[d|v]$ and $[d|2v]$, together $[3d|2v]$.', 'Average speed $= 2d ÷ [3d|2v] = [4v|3]$.'],
+      tip: 'Average speed is total distance over total time. The plain mean, $1.5v$, is too big, because more time is spent at the slow speed.' }
+  ];
+}
+
+/* ===== ex03.js ===== */
+/* JEE and NEET questions for chapter 3: see ex01.js for the format */
+{
+  const { S, t, D, dim } = EX, path = (x0, y0, R, H, c = 'blue') => G.pl(Array.from({ length: 41 }, (_, i) => { const p = i / 40; return [x0 + R * p, y0 - 4 * H * p * (1 - p)]; }), c, 3);
+  BOOK.find(c => c.id === '3').exam = [
+    { id: 'jm26-0402s1-q28', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 28', les: 4,
+      q: 'The velocity of a particle depends on where it is: $@v = -x~i + 2y~j - z~k$ m s⁻¹. What is the size of its acceleration at the point (1, 2, 4), in m s⁻²?',
+      o: ['√6', '9', '√33', '0'], a: 1,
+      s: ['Take one part at a time. $v_x = -x$, so $a_x = [dv_x|dt] = -[dx|dt] = -v_x = x$.', '$v_y = 2y$, so $a_y = 2v_y = 4y$.', '$v_z = -z$, so $a_z = -v_z = z$.', 'At (1, 2, 4): $@a = 1~i + 8~j + 4~k$.', 'Size: $√{1 + 64 + 16} = √{81} = 9$ m s⁻².'],
+      tip: 'The velocity here is given by place, not by time. Differentiate, and then put the velocity in again for $[dx|dt]$.' },
+    { id: 'jm26-0404s1-q31', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 31', les: 6,
+      q: 'Two projectiles start with the same speed at 15° and 30° to the horizontal. Their ranges are in the ratio 1 : $x$. What is $x$?',
+      o: ['√2', '√3', '2√3', '$[1|√2]$'], a: 1,
+      s: ['The range is $R = [v^2 sin 2θ|g]$.', 'With the same speed, the ranges are as $sin 30° : sin 60°$.', '$[1|2] : [√3|2] = 1 : √3$'],
+      tip: 'Double the angle before you take the sine.' },
+    { id: 'jm26-0404s2-q29', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 29', les: 5,
+      q: 'The position of a projectile is $x = 24t$ and $y = 43.6t - 4.9t^2$, in metres, with $t$ in seconds. What angle does its path make with the horizontal at $t = 2$ s?',
+      o: ['60°', '45°', '30°', '75°'], a: 1,
+      s: ['Horizontal velocity: $v_x = 24$ m s⁻¹ all the time.', 'Vertical velocity: $v_y = 43.6 - 9.8t$. At 2 s it is $43.6 - 19.6 = 24$ m s⁻¹.', 'The path points along the velocity: $tan θ = [24|24] = 1$, so $θ = 45°$.'],
+      tip: 'Use the velocity, not the position. The line from the start to the ball has a different slope.' },
+    { id: 'jm26-0404s2-q47', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 47', les: 6,
+      q: 'A gun on the ground fires bullets in all directions with the same speed. The farthest point on the ground that a bullet reaches is 6.4 m away. What is the speed of the bullets, in m s⁻¹? Take $g = 10$ m s⁻².',
+      n: 8, tol: .02, ans: '8 m s⁻¹',
+      s: ['The farthest bullet is the one fired at 45°, where $sin 2θ = 1$.', 'So the greatest range is $R = [v^2|g]$.', '$v^2 = 6.4 × 10 = 64$, so $v = 8$ m s⁻¹.'],
+      tip: 'The bullets fill a circle of radius $[v^2|g]$ on the ground. Questions about its area use the same idea.' },
+    { id: 'jm26-0408s2-q31', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 31', les: 6,
+      q: 'Two bodies are thrown with the same speed at two different angles and have the same range $R$. They stay in the air for 5 s and 10 s. What is $R$ in metres? Take $g = 10$ m s⁻².',
+      o: ['250', '25', '500', '125'], a: 0,
+      sv: S(G.ln(20, 170, 340, 170, 'ink', 2.5) + path(40, 170, 270, 38) + path(40, 170, 270, 146, 'red') + t(175, 118, '5 s', 'blue') + t(175, 46, '10 s', 'red') + dim(40, 184, 310, 184, 'R', 0, 16), 'A low path and a high path with the same start and the same end', 206),
+      s: ['The same range with the same speed means that the angles are $θ$ and $90° - θ$.', 'Times of flight: $T_1 = [2v sin θ|g]$ and $T_2 = [2v cos θ|g]$.', 'Multiply them: $T_1T_2 = [4v^2 sin θ cos θ|g^2] = [2R|g]$.', '$R = [gT_1T_2|2] = [10 × 5 × 10|2] = 250$ m'],
+      tip: '$R = [1|2]gT_1T_2$ is worth knowing. It needs neither the speed nor the angles.' },
+    { id: 'ne22-r2-q40', ex: 'NEET', y: 2022, d: 'Booklet R2, question 40', les: 5,
+      q: 'A ball is thrown at 10 m s⁻¹ at an angle of 60° with the vertical. What is its speed at the highest point of its path?',
+      o: ['10 m s⁻¹', 'Zero', '$5√3$ m s⁻¹', '5 m s⁻¹'], a: 2,
+      s: ['At the top the vertical part of the velocity is zero. Only the horizontal part is left, and it never changes.', '60° with the vertical means 30° with the horizontal.', '$v_x = 10 cos 30° = 5√3$ m s⁻¹'],
+      tip: 'Check which line the angle is measured from. Taking it from the horizontal gives 5, which is also an option.' },
+    { id: 'ne23-e3-q12', ex: 'NEET', y: 2023, d: 'Booklet E3, question 12', les: 6,
+      q: 'A bullet leaves a gun at 280 m s⁻¹, at 30° above the horizontal. How high does it rise? Take $g = 9.8$ m s⁻² and $sin 30° = 0.5$.',
+      o: ['2800 m', '2000 m', '1000 m', '3000 m'], a: 2,
+      s: ['The upward part of the velocity is $280 × 0.5 = 140$ m s⁻¹.', 'The greatest height is $h = [v_y^2|2g] = [140^2|2 × 9.8]$.', '$h = [19600|19.6] = 1000$ m'],
+      tip: '$140^2 = 19600$ goes well with 9.8. Numbers like these are chosen so that no calculator is needed.' },
+    { id: 'ne21-m1-q41', ex: 'NEET', y: 2021, d: 'Booklet M1, question 41', les: 5,
+      q: 'A car starts from rest and speeds up at 5 m s⁻². At $t = 4$ s a person in the car drops a ball out of the window. What are the velocity and the acceleration of the ball at $t = 6$ s? Take $g = 10$ m s⁻².',
+      o: ['20 m s⁻¹, 5 m s⁻²', '20 m s⁻¹, 0', '$20√2$ m s⁻¹, 0', '$20√2$ m s⁻¹, 10 m s⁻²'], a: 3,
+      sv: S(G.dot(60, 34, 'red', 7) + G.pl(Array.from({ length: 21 }, (_, i) => [60 + 8 * i, 34 + .3 * i * i]), 'blue', 2.5, D) + G.dot(220, 154, 'red', 7) + G.ar(220, 154, 300, 154, 'blue', 3) + G.ar(220, 154, 220, 226, 'blue', 3) + G.ar(220, 154, 294, 222, 'green', 3) + t(266, 144, '20 m s⁻¹', 'blue') + t(212, 206, '20 m s⁻¹', 'blue', 'end') + t(300, 238, '20√2 m s⁻¹', 'green') + t(76, 32, 'let go at 4 s', 'ink', 'start'), 'The ball leaves with 20 m per s to the right. After 2 s it also has 20 m per s downwards', 246),
+      s: ['At 4 s the car, and the ball in it, moves at $5 × 4 = 20$ m s⁻¹.', 'Once the ball is let go, no horizontal force acts on it. Its horizontal velocity stays 20 m s⁻¹.', 'It then falls for 2 s: $v_y = 10 × 2 = 20$ m s⁻¹.', 'Speed: $√{20^2 + 20^2} = 20√2$ m s⁻¹.', 'The only acceleration is that of gravity: 10 m s⁻².'],
+      tip: 'The acceleration of the car stops acting on the ball the moment the ball is let go.' },
+    { id: 'ne24-q1-q21', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 21', les: 7,
+      q: 'A particle moves with uniform speed in a circle. What does it maintain?',
+      o: ['Constant velocity', 'Constant acceleration', 'Constant velocity but varying acceleration', 'Varying velocity and varying acceleration'], a: 3,
+      s: ['The speed is constant, but the direction of motion changes all the time. So the velocity varies.', 'The acceleration has the constant size $[v^2|r]$, but it always points to the centre. Its direction changes as well.', 'Both vectors vary.'],
+      tip: 'A vector is constant only if its size and its direction both stay the same.' },
+    { id: 'ne22-w6-q13', ex: 'NEET', y: 2022, d: 'Re-exam of 4 September, booklet W6, question 13', les: 6,
+      q: 'A ball is thrown from the ground at 20 m s⁻¹, at 30° to the horizontal. What is the greatest height it reaches? Take $g = 10$ m s⁻².',
+      o: ['25 m', '5 m', '10 m', '20 m'], a: 1,
+      s: ['The upward part of the velocity is $20 sin 30° = 10$ m s⁻¹.', '$h = [v_y^2|2g] = [10^2|20] = 5$ m'],
+      tip: 'Square the vertical part, not the whole speed. The whole speed would give 20 m.' }
+  ];
+}
+
+/* ===== ex04.js ===== */
+/* JEE and NEET questions for chapter 4: see ex01.js for the format */
+{
+  const { S, t, D, pul, dim } = EX;
+  const three = f => S(pul(120, 140, 110) + G.box(74, 140, 44, 36, '4 kg') + G.box(122, 110, 44, 36, '4 kg', 'red2', 'red') + G.ln(144, 146, 144, 176, 'ink', 2) + G.box(122, 176, 44, 40, '6 kg', 'green2', 'green') + t(80, 100, 'T₁', 'blue') + t(164, 96, 'T₁', 'blue') + t(164, 167, 'T₂', 'blue') + t(60, 164, 'm₁', 'soft') + t(182, 134, 'm₂', 'soft') + t(182, 202, 'm₃', 'soft') + (f ? G.ar(240, 100, 240, 160, 'red', 3) + t(252, 134, '10 kg side goes', 'red', 'start') + t(252, 152, 'down', 'red', 'start') : ''), 'A pulley with 4 kg on the left. On the right hang 4 kg and, on a string below it, 6 kg', 226);
+  const cube = f => S(G.re(60, 70, 190, 130, 'panel', 'ink', 2.5) + G.box(110, 38, 52, 32, '2 kg') + G.ln(162, 52, 250, 52, 'ink', 2) + G.ci(254, 60, 9, 'sun2', 'sun', 3) + G.ln(263, 60, 263, 100, 'ink', 2) + G.box(251, 100, 52, 36, '1.5 kg', 'red2', 'red') + t(136, 28, 'P') + t(316, 122, 'Q') + t(155, 142, 'S') + G.ar(120, 172, 196, 172, 'green', 4) + t(158, 192, 'g/2', 'green') + (f ? G.ar(279, 100, 279, 74, 'blue', 3) + t(290, 82, 'T + f', 'blue', 'start') + G.ar(277, 136, 277, 168, 'red', 3) + t(288, 164, '15 N', 'red', 'start') : ''), 'A cube with block P of 2 kg on its top, joined over a pulley to block Q of 1.5 kg at its right side. The cube accelerates to the right', 210);
+  BOOK.find(c => c.id === '4').exam = [
+    { id: 'jm26-0404s1-q28', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 28', les: 6,
+      q: 'A block slides from the top to the bottom of a rough slope in 50% more time than it needs on a smooth slope of the same size. Both slopes are at 45°. What is the coefficient of kinetic friction?',
+      o: ['$[3|4]$', '$[2|3]$', '$[5|9]$', '$[4|9]$'], a: 2,
+      s: ['Both slides have the same length $s = [1|2]at^2$, so $a$ goes as $[1|t^2]$.', 'Smooth: $a_1 = g sin 45°$. Rough: $a_2 = g(sin 45° - μ cos 45°)$.', 'At 45° the sine and the cosine are equal, so $[a_2|a_1] = 1 - μ$.', 'The time is 1.5 times as long: $1 - μ = [1|1.5^2] = [4|9]$.', '$μ = [5|9]$'],
+      tip: 'At any angle: $μ = tan θ (1 - [1|n^2])$, if friction makes the time $n$ times as long.' },
+    { id: 'jm26-0405s1-q29', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 29', les: 8,
+      q: 'Three masses hang from a smooth, fixed pulley as shown, with $m_1 = 4$ kg, $m_2 = 4$ kg and $m_3 = 6$ kg. What is $[T_1|T_2]$? Take $g = 10$ m s⁻².', v: three(),
+      o: ['$[5|3]$', '$[2|3]$', '$[3|5]$', '$[2|5]$'], a: 0, sv: three(1),
+      s: ['The right side has 10 kg and the left side 4 kg. The right side goes down with $a = [(10 - 4)g|14] = [30|7]$ m s⁻².', '$m_1$ goes up: $T_1 = 4(10 + [30|7]) = [400|7]$ N.', '$m_3$ goes down: $T_2 = 6(10 - [30|7]) = [240|7]$ N.', '$[T_1|T_2] = [400|240] = [5|3]$'],
+      tip: 'Find the acceleration from the whole system. Then take one body for each tension.' },
+    { id: 'jm26-0406s1-q29', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 29', les: 8,
+      q: 'Blocks P (2 kg) and Q (1.5 kg) are joined by a light thread over a frictionless pulley at the edge of a cube S. P is on the top of the cube, where there is no friction. Q touches the side, where the coefficient of friction is $μ$. The cube accelerates to the right at $[g|2]$, and the blocks do not move on it. What is $μ$? Take $g = 10$ m s⁻².', v: cube(),
+      o: ['0.33', '0.67', '1', '0.5'], a: 1, sv: cube(1),
+      s: ['P accelerates with the cube, and only the thread pulls it: $T = 2 × 5 = 10$ N.', 'The side of the cube pushes Q to the right: $N = 1.5 × 5 = 7.5$ N.', 'Q does not slip down, so its weight is balanced: $15 = T + f$, which gives $f = 5$ N.', 'With friction at its limit, $μ = [f|N] = [5|7.5] = 0.67$.'],
+      tip: 'The push $N$ on Q comes only from the acceleration of the cube. If the cube stood still, there would be no friction at all.' },
+    { id: 'jm26-0408s2-q28', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 28', les: 7,
+      q: 'A car goes round a bend of radius 20 m at 54 km h⁻¹. A simple pendulum hangs from its ceiling. What angle does the string make with the vertical? Take $g = 10$ m s⁻².',
+      o: ['$tan^{-1}(0.5)$', '$tan^{-1}(0.75)$', '$tan^{-1}(1.125)$', '$tan^{-1}(0.25)$'], a: 2,
+      sv: S(G.roof(24, 60, 260) + G.ln(150, 24, 150, 164, 'soft', 1.5, D) + G.ln(150, 24, 240, 104, 'ink', 2.5) + G.ball(240, 104, 13) + G.ar(240, 104, 240, 172, 'red', 3) + G.ar(240, 104, 186, 56, 'blue', 4) + G.arc(150, 24, 46, 270, 318, 'green', 2) + t(172, 90, 'θ', 'green') + t(254, 166, 'mg', 'red', 'start') + t(196, 50, 'T', 'blue') + G.ar(70, 140, 30, 140, 'soft', 2) + t(66, 162, 'centre of the bend', 'soft'), 'The string leans away from the centre of the bend. Its pull has a part towards the centre', 184),
+      s: ['Speed: $54$ km h⁻¹ $= 15$ m s⁻¹.', 'The upward part of the pull holds the bob: $T cos θ = mg$.', 'The sideways part keeps it on the bend: $T sin θ = [mv^2|r]$.', 'Divide: $tan θ = [v^2|rg] = [225|200] = 1.125$.'],
+      tip: '$tan θ = [v^2|rg]$ is also the banking angle of a road that needs no friction. It is the same balance of forces.' },
+    { id: 'jm26-0404s2-q28', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 28', les: 1,
+      q: 'A body of mass 100 g is at rest at the origin. From $t = 0$ the force $(5~i + 10~j)$ N acts on it. After 2 s its position is $(2x~i + 5y~j)$ m. What is $x : y$?',
+      o: ['1 : 2', '2 : 5', '5 : 2', '5 : 4'], a: 3,
+      s: ['Acceleration: $@a = [@F|m] = [5~i + 10~j|0.1] = 50~i + 100~j$ m s⁻².', 'After 2 s: $@r = [1|2]@a × 2^2 = 100~i + 200~j$ m.', 'Match the parts: $2x = 100$ gives $x = 50$, and $5y = 200$ gives $y = 40$.', '$x : y = 50 : 40 = 5 : 4$'],
+      tip: 'The 2 and the 5 in the position are there to trip you up. Match the parts before you form the ratio.' },
+    { id: 'ne24-q1-q17', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 17', les: 3,
+      q: 'A horizontal force of 10 N pushes block A (2 kg), which pushes block B (3 kg). The floor is frictionless. What force does A exert on B?',
+      v: S(G.floor(120) + G.box(150, 80, 50, 40, 'A 2 kg') + G.box(200, 50, 60, 70, 'B 3 kg', 'red2', 'red') + G.ar(60, 100, 146, 100, 'red', 4) + t(98, 88, '10 N', 'red'), 'A force of 10 newtons pushes block A, which touches block B', 140),
+      o: ['Zero', '4 N', '6 N', '10 N'], a: 2,
+      s: ['Both blocks move together: $a = [10|2 + 3] = 2$ m s⁻².', 'The only horizontal force on B comes from A.', '$F = 3 × 2 = 6$ N'],
+      tip: 'Check with block A: $10 - 6 = 4$ N, and $2 × 2 = 4$ N. It fits.' },
+    { id: 'ne23-e3-q41', ex: 'NEET', y: 2023, d: 'Booklet E3, question 41', les: 6,
+      q: 'A block lies on the floor of a train. The coefficient of static friction between them is 0.15. What is the greatest acceleration of the train for which the block does not slide? Take $g = 10$ m s⁻².',
+      o: ['1.2 m s⁻²', '150 m s⁻²', '1.5 m s⁻²', '50 m s⁻²'], a: 2,
+      s: ['Friction is the only horizontal force on the block, so friction gives it its acceleration: $f = ma$.', 'Friction can be at most $μ_smg$.', '$a = μ_sg = 0.15 × 10 = 1.5$ m s⁻²'],
+      tip: 'The mass cancels. A heavy crate and a light bag start to slide at the same acceleration.' },
+    { id: 'ne22-r2-q16', ex: 'NEET', y: 2022, d: 'Booklet R2, question 16', les: 4,
+      q: 'A shell at rest bursts into three fragments with masses in the ratio 2 : 2 : 1. The two equal fragments fly off at right angles to each other, each with speed $v$. What is the speed of the lightest fragment?',
+      o: ['$3√2 v$', '$v$', '$√2 v$', '$2√2 v$'], a: 3,
+      sv: S(G.dot(180, 110, 'ink', 5) + G.ar(180, 110, 280, 110, 'blue', 4) + G.ar(180, 110, 180, 14, 'blue', 4) + G.ar(180, 110, 280, 14, 'green', 2.5) + G.ar(180, 110, 82, 206, 'red', 4) + t(236, 130, '2mv', 'blue') + t(156, 54, '2mv', 'blue') + t(292, 22, '2√2 mv', 'green', 'start') + t(72, 178, 'mu', 'red'), 'Two equal momenta at right angles, their sum, and the momentum of the light fragment opposite to it', 216),
+      s: ['The total momentum was zero and stays zero.', 'Let the masses be $2m$, $2m$ and $m$. The two equal momenta $2mv$ at right angles add up to $2√2 mv$.', 'The third fragment must carry the same amount the other way: $mu = 2√2 mv$.', '$u = 2√2 v$'],
+      tip: 'Add momenta as vectors, not speeds.' },
+    { id: 'ne21-m1-q45', ex: 'NEET', y: 2021, d: 'Booklet M1, question 45', les: 2,
+      q: 'A ball of mass 0.15 kg is dropped from 10 m, hits the ground and bounces back to the same height. What impulse does it get from the ground, in kg m s⁻¹? Take $g = 10$ m s⁻².',
+      o: ['0', '4.2', '2.1', '1.4'], a: 1,
+      s: ['Speed just before the hit: $√{2gh} = √{200} = 14.1$ m s⁻¹, downwards.', 'It climbs back to the same height, so it leaves the ground with 14.1 m s⁻¹ upwards.', 'Change in momentum: $0.15 × (14.1 + 14.1) = 4.2$ kg m s⁻¹.'],
+      tip: 'The velocity turns round, so the two speeds add. Taking the difference gives zero, which is a trap.' },
+    { id: 'ne20-e1-q160', ex: 'NEET', y: 2020, d: 'Booklet E1, question 160', les: 8,
+      q: 'Bodies of 4 kg and 6 kg are tied to the ends of a massless string that runs over a frictionless pulley. What is the acceleration of the system in terms of $g$?',
+      v: S(pul(180, 110, 140) + G.box(134, 110, 44, 34, '4 kg') + G.box(182, 140, 44, 40, '6 kg', 'red2', 'red'), 'A pulley with 4 kg on the left and 6 kg on the right', 190),
+      o: ['$g$', '$[g|2]$', '$[g|5]$', '$[g|10]$'], a: 2,
+      s: ['The force that drives the system is the difference of the weights: $(6 - 4)g = 2g$.', 'The mass that has to move is the sum: 10 kg.', '$a = [2g|10] = [g|5]$'],
+      tip: 'Difference over sum, times $g$. This works for any two masses on one light pulley.' }
+  ];
+}
+
+/* ===== ex05.js ===== */
+/* JEE and NEET questions for chapter 5: see ex01.js for the format */
+{
+  const { S, t, D, dim } = EX;
+  const loop = f => S(G.ln(20, 190, 350, 190, 'soft', 2) + G.pl([[40, 30], [214, 184], [228, 190], [260, 190]], 'ink', 3) + G.ci(260, 140, 50, 'none', 'ink', 3) + G.ball(44, 22, 8) + dim(26, 190, 26, 30, 'h', -12, 4) + G.ln(260, 140, 310, 140, 'soft', 1.5) + G.dot(260, 140, 'ink', 3) + t(284, 134, 'R') + (f ? G.ball(260, 99, 7) + G.ar(260, 100, 260, 160, 'red', 3) + t(250, 78, '4mg in all', 'red', 'end') : ''), 'A slope that starts at height h and ends in a vertical circular loop of radius R', 206);
+  BOOK.find(c => c.id === '5').exam = [
+    { id: 'jm26-0402s2-q36', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 36', les: 1,
+      q: 'A 2 kg ball falls from a height of 10 m onto sand and comes to rest 10 cm below the surface. What average force does the sand exert on the ball, in N? Take $g = 10$ m s⁻².',
+      o: ['1980', '2020', '2000', '1000'], a: 1,
+      s: ['The ball is at rest at the start and at the end, so the total work on it is zero.', 'Gravity works over the whole way down: $mg(h + d) = 20 × 10.1 = 202$ J.', 'The sand works against the motion over 0.1 m: $-F × 0.1$.', '$F = [202|0.1] = 2020$ N'],
+      tip: 'Gravity goes on pulling while the ball sinks into the sand. Forgetting that gives 2000.' },
+    { id: 'jm26-0404s1-q46', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 46', les: 0,
+      q: 'The forces $(2~i + 3~j + 4~k)$ N and $(3~i - ~j - 2~k)$ N act together on a 1 kg block. It moves 25 m in the direction of $3~i - 4~j$. How much work is done, in joules?',
+      n: 35, tol: .05, ans: '35 J',
+      s: ['Net force: $@F = 5~i + 2~j + 2~k$ N.', 'The direction vector $3~i - 4~j$ has the length 5, so the unit vector is $[3~i - 4~j|5]$.', 'Displacement: $@d = 25 × [3~i - 4~j|5] = 15~i - 20~j$ m.', '$W = @F · @d = 5 × 15 - 2 × 20 = 35$ J'],
+      tip: 'Turn the direction into a unit vector first. The mass is not needed.' },
+    { id: 'jm26-0404s1-q49', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 49', les: 5,
+      q: 'A 2 kg body starts to move under the force $@F = 2t~i + 6t^2~j$, in newtons, with $t$ in seconds. What is the power of this force at $t = 2$ s, in watts?',
+      n: 200, tol: .5, ans: '200 W',
+      s: ['Acceleration: $@a = [@F|2] = t~i + 3t^2~j$.', 'Integrate from rest: $@v = [t^2|2]~i + t^3~j$.', 'At 2 s: $@v = 2~i + 8~j$ m s⁻¹ and $@F = 4~i + 24~j$ N.', '$P = @F · @v = 8 + 192 = 200$ W'],
+      tip: 'The force changes with time, so $v = at$ does not work here. Integrate.' },
+    { id: 'jm26-0406s1-q32', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 32', les: 3,
+      q: 'A smooth slope ends in a vertical circular loop of radius $R$. A small body is let go at height $h$. At the highest point of the loop it presses on the track with three times its weight. With $h = αR$, what is $α$?', v: loop(),
+      o: ['2', '4', '3', '6'], a: 1, sv: loop(1),
+      s: ['At the top the track pushes the body down with $3mg$, and gravity adds $mg$.', 'Together they keep it on the circle: $4mg = [mv^2|R]$, so $v^2 = 4gR$.', 'Energy from the start to the top, which is at height $2R$: $mgh = 2mgR + [1|2]mv^2$.', '$h = 2R + 2R = 4R$, so $α = 4$.'],
+      tip: 'The least height for getting round is $2.5R$. There the track does not push at all at the top.' },
+    { id: 'jm26-0406s2-q29', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 29', les: 1,
+      q: 'A body of mass 1 kg moves along a straight line with the velocity $v = 2x^2$, in m s⁻¹, where $x$ is in metres. How much work is done on it from $x = 0$ to $x = 5$ m, in joules?',
+      o: ['0', '250', '1250', '1000'], a: 2,
+      s: ['Use the work-energy theorem: the work is the change in kinetic energy.', 'At $x = 0$ the velocity is 0. At $x = 5$ m it is $2 × 25 = 50$ m s⁻¹.', '$W = [1|2] × 1 × 50^2 = 1250$ J'],
+      tip: 'You could find $a = v[dv|dx]$ and integrate the force. The theorem gets there in one line.' },
+    { id: 'ne24-q1-q4', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 4', les: 5,
+      q: 'At any instant $t$, in seconds, the displacement of a particle is $2t - 1$, in metres. A force of 5 N acts along the motion. What is the power at that instant, in watts?',
+      o: ['10', '5', '7', '6'], a: 0,
+      s: ['Velocity: $v = [d|dt](2t - 1) = 2$ m s⁻¹, the same at all times.', 'The force acts along the motion, so $P = Fv$.', '$P = 5 × 2 = 10$ W'],
+      tip: 'The −1 only shifts the starting point. It plays no part in the velocity.' },
+    { id: 'ne24-q1-q6', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 6', les: 6,
+      q: 'A body moving with velocity $v_1$ hits a second body of the same mass at rest, and they stick together. They move on with velocity $v_2$. What is $v_1 : v_2$?',
+      o: ['1 : 2', '2 : 1', '4 : 1', '1 : 4'], a: 1,
+      s: ['Momentum is conserved: $mv_1 = (m + m)v_2$.', 'So $v_2 = [v_1|2]$.', '$v_1 : v_2 = 2 : 1$'],
+      tip: 'Kinetic energy is not conserved here. Half of it is lost.' },
+    { id: 'ne22-r2-q10', ex: 'NEET', y: 2022, d: 'Booklet R2, question 10', les: 5,
+      q: 'An electric lift with a total load of 2000 kg moves up at a constant 1.5 m s⁻¹. A friction force of 3000 N opposes the motion. What is the least power that the motor delivers, in watts? Take $g = 10$ m s⁻².',
+      o: ['23500', '23000', '20000', '34500'], a: 3,
+      s: ['The speed is constant, so the net force is zero.', 'The motor has to balance the weight and the friction: $20000 + 3000 = 23000$ N.', '$P = Fv = 23000 × 1.5 = 34500$ W'],
+      tip: 'Friction acts against the motion. For a lift that goes up, that is downwards, so it adds to the weight.' },
+    { id: 'ne21-m1-q15', ex: 'NEET', y: 2021, d: 'Booklet M1, question 15', les: 5,
+      q: 'Water falls from a height of 60 m at a rate of 15 kg s⁻¹ to run a turbine. Friction takes away 10% of the input power. How much power does the turbine give? Take $g = 10$ m s⁻².',
+      o: ['10.2 kW', '8.1 kW', '12.3 kW', '7.0 kW'], a: 1,
+      s: ['Energy given up each second: $15 × 10 × 60 = 9000$ W.', '10% is lost, so 90% is left: $0.9 × 9000 = 8100$ W.', 'This is 8.1 kW.'],
+      tip: 'Mass per second times $gh$ is a power already. There is no need for a time.' },
+    { id: 'ne23-e3-q29', ex: 'NEET', y: 2023, d: 'Booklet E3, question 29', les: 4,
+      q: 'The potential energy stored in a long spring is $U$ when it is stretched by 2 cm. How much is stored when it is stretched by 8 cm?',
+      o: ['$2U$', '$4U$', '$8U$', '$16U$'], a: 3,
+      s: ['The energy of a spring is $[1|2]kx^2$. It goes as the square of the stretch.', 'The stretch is 4 times as large.', 'So the energy is $4^2 = 16$ times as large: $16U$.'],
+      tip: 'The work of the first 2 cm is $U$. The next 6 cm take $15U$, because the spring pulls harder and harder.' }
+  ];
+}
+
+/* ===== ex06.js ===== */
+/* JEE and NEET questions for chapter 6: see ex01.js for the format */
+{
+  const { S, t, D, pul, dim } = EX;
+  BOOK.find(c => c.id === '6').exam = [
+    { id: 'jm26-0402s1-q29', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 29', les: 5,
+      q: ['A particle of mass 0.1 kg has the position $@r = 10t^2~i + 5t^3~j$, in metres. Which of these are right at $t = 1$ s?', 'A: its momentum is $(2~i + 1.5~j)$ kg m s⁻¹. B: the force on it is $(2~i + 3~j)$ N. C: its angular momentum about the origin is $15~k$ J s. D: the torque on it about the origin is $20~k$ N m.'],
+      o: ['A, B and C only', 'B, C and D only', 'A, C and D only', 'A, B and D only'], a: 3,
+      s: ['Velocity: $@v = 20t~i + 15t^2~j$. At 1 s the momentum is $0.1(20~i + 15~j) = 2~i + 1.5~j$. A is right.', 'Acceleration: $20~i + 30t~j$. The force at 1 s is $2~i + 3~j$. B is right.', 'At 1 s $@r = 10~i + 5~j$. Angular momentum: $@r × @p = (10 × 1.5 - 5 × 2)~k = 5~k$. C is wrong.', 'Torque: $@r × @F = (10 × 3 - 5 × 2)~k = 20~k$. D is right.'],
+      tip: 'In the plane, the cross product has only a $~k$ part: $xF_y - yF_x$.' },
+    { id: 'jm26-0402s2-q28', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 28', les: 2,
+      q: 'Blocks of 2 kg and 1 kg hang at the same level from a string over a light, frictionless pulley. They are let go from rest. How far does their centre of mass move in 2 s, in metres? Take $g = 10$ m s⁻².',
+      v: S(pul(180, 120, 120) + G.box(134, 120, 44, 36, '2 kg') + G.box(182, 120, 44, 36, '1 kg', 'red2', 'red'), 'A pulley with 2 kg on the left and 1 kg on the right, at the same level', 170),
+      o: ['3.33', '3.12', '2.22', '1.42'], a: 2,
+      s: ['Both blocks have the acceleration $a = [(2 - 1)g|3] = [g|3]$, one down and the other up.', 'Centre of mass: $a_{cm} = [2a - 1a|3] = [a|3] = [g|9] = 1.11$ m s⁻², downwards.', '$s = [1|2] × 1.11 × 2^2 = 2.22$ m'],
+      tip: 'For any two hanging masses, $a_{cm} = ([m_1 - m_2|m_1 + m_2])^2 g$.' },
+    { id: 'jm26-0404s1-q30', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 30', les: 7,
+      q: 'A solid sphere of mass $M$ and radius $R$ is divided into two parts. The part of mass $[M|8]$ is made into a smaller solid sphere, and the rest into a disc of radius $2R$. $I_1$ is the moment of inertia of the small sphere about an axis through its centre, and $I_2$ that of the thin disc about a diameter. What is $[I_2|I_1]$?',
+      o: ['35', '70', '140', '210'], a: 1,
+      s: ['The small sphere has $[1|8]$ of the volume, so its radius is $[R|2]$.', '$I_1 = [2|5] × [M|8] × [R^2|4] = [MR^2|80]$', 'The disc has mass $[7M|8]$ and radius $2R$. About a diameter $I_2 = [1|4] × [7M|8] × 4R^2 = [7MR^2|8]$.', '$[I_2|I_1] = [7|8] × 80 = 70$'],
+      tip: 'About a diameter a disc has $[1|4]mr^2$, half of its value about the central axis. Using $[1|2]$ gives 140.' },
+    { id: 'jm26-0406s2-q28', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 28', les: 7,
+      q: 'A solid sphere A of mass $5m$ and a spherical shell B of mass $m$ have the same radius and stand on a rough surface. The same force, along the tangent at the highest point, acts on each. Both roll without slipping, with accelerations $a_A$ and $a_B$. What is $a_A : a_B$?',
+      sv: S(G.floor(170) + G.ci(170, 110, 58, 'blue2', 'blue', 3) + G.dot(170, 110, 'ink', 4) + G.ar(170, 52, 262, 52, 'red', 4) + t(276, 57, 'F', 'red') + dim(170, 168, 170, 54, '2R', -16, 4) + G.dot(170, 169, 'green', 6) + t(186, 194, 'turns about this point', 'green'), 'The force F at the top acts at a distance of 2R from the point that touches the ground', 204),
+      o: ['5 : 21', '6 : 10', '21 : 25', '1 : 5'], a: 0,
+      s: ['Take torques about the point that touches the ground: $F × 2R = Iα$, with $a = αR$. Friction has no torque there.', 'Sphere: $I_A = [2|5](5m)R^2 + 5mR^2 = 7mR^2$, so $a_A = [2F|7m]$.', 'Shell: $I_B = [2|3]mR^2 + mR^2 = [5|3]mR^2$, so $a_B = [6F|5m]$.', '$[a_A|a_B] = [2|7] × [5|6] = [5|21]$'],
+      tip: 'With the contact point as the axis you never need to find the friction.' },
+    { id: 'jm26-0406s1-q31', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 31', les: 8,
+      q: 'A solid sphere of radius 4 cm and mass 5 kg spins about an axis through its centre at 1200 rpm. A constant torque stops it in 10 s. What are the torque and the number of turns it makes before it stops?',
+      o: ['$0.128π$ N m, 100', '$0.0128π$ N m, 50', '$0.128π$ N m, 50', '$0.0128π$ N m, 100'], a: 3,
+      s: ['$ω = [1200 × 2π|60] = 40π$ rad s⁻¹, and it falls to zero in 10 s: $α = 4π$ rad s⁻².', '$I = [2|5]mr^2 = 0.4 × 5 × 0.04^2 = 3.2 × 10^{-3}$ kg m².', 'Torque: $Iα = 3.2 × 10^{-3} × 4π = 0.0128π$ N m.', 'The mean speed is 600 rpm, which is 10 turns a second. In 10 s that is 100 turns.'],
+      tip: 'With a steady slowdown the number of turns is the mean rate times the time. You can stay in rpm for that.' },
+    { id: 'ne24-q1-q14', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 14', les: 7,
+      q: 'The moment of inertia of a thin rod about an axis through its middle, at right angles to the rod, is 2400 g cm². The mass of the rod is 400 g. How long is it, nearly?',
+      o: ['8.5 cm', '17.5 cm', '20.7 cm', '72.0 cm'], a: 0,
+      s: ['For this axis $I = [ML^2|12]$.', '$L^2 = [12 × 2400|400] = 72$ cm²', '$L = √{72} = 8.5$ cm'],
+      tip: 'The number 72 stands among the options. Take the root before you pick.' },
+    { id: 'ne22-r2-q2', ex: 'NEET', y: 2022, d: 'Booklet R2, question 2', les: 8,
+      q: 'The angular speed of a flywheel rises steadily from 1200 rpm to 3120 rpm in 16 s. What is its angular acceleration, in rad s⁻²?',
+      o: ['$104π$', '$2π$', '$4π$', '$12π$'], a: 2,
+      s: ['Change in speed: $3120 - 1200 = 1920$ turns a minute, which is 32 turns a second.', 'In radians: $32 × 2π = 64π$ rad s⁻¹.', '$α = [64π|16] = 4π$ rad s⁻²'],
+      tip: 'Subtract first and change the unit after. It saves half of the work.' },
+    { id: 'ne21-m1-q48', ex: 'NEET', y: 2021, d: 'Booklet M1, question 48', les: 6,
+      q: 'A uniform rod 200 cm long with a mass of 500 g rests on a wedge at the 40 cm mark. A 2 kg mass hangs at the 20 cm mark, and an unknown mass $m$ at the 160 cm mark. The rod is in equilibrium. What is $m$? Take $g = 10$ m s⁻².',
+      sv: S(G.re(20, 60, 320, 10, 'sun2', 'sun', 2) + G.pg([[84, 70], [68, 100], [100, 100]], 'panel', 'ink', 2.5) + G.ar(52, 70, 52, 130, 'red', 3) + G.ar(180, 70, 180, 130, 'red', 3) + G.ar(276, 70, 276, 130, 'red', 3) + t(52, 150, '2 kg') + t(180, 150, '0.5 kg') + t(276, 150, 'm') + t(52, 48, '20') + t(84, 48, '40') + t(180, 48, '100') + t(276, 48, '160') + t(28, 24, 'marks in cm', 'soft', 'start'), 'The wedge at 40 cm, with 2 kg at 20 cm, the weight of the rod at 100 cm and m at 160 cm', 164),
+      o: ['$[1|2]$ kg', '$[1|3]$ kg', '$[1|6]$ kg', '$[1|12]$ kg'], a: 3,
+      s: ['Take torques about the wedge. The weight of the rod acts at its middle, the 100 cm mark.', 'Left side: $2 × (40 - 20) = 40$. Right side: $0.5 × (100 - 40) + m × (160 - 40) = 30 + 120m$. Both are in kg cm.', '$40 = 30 + 120m$, so $m = [10|120] = [1|12]$ kg.'],
+      tip: '$g$ is a factor of every term and cancels. Do not forget the weight of the rod itself.' },
+    { id: 'ne20-e1-q149', ex: 'NEET', y: 2020, d: 'Booklet E1, question 149', les: 3,
+      q: 'A force of $3~j$ N acts on a particle at the position $2~k$ m. What is its torque about the origin?',
+      o: ['$6~i$ N m', '$6~j$ N m', '$-6~i$ N m', '$6~k$ N m'], a: 2,
+      s: ['Torque: $@τ = @r × @F = 2~k × 3~j$.', '$~j × ~k = ~i$, so in the other order $~k × ~j = -~i$.', '$@τ = -6~i$ N m'],
+      tip: 'The order matters: position first, then force. The wrong order changes the sign, and that is option 1.' },
+    { id: 'ne22-r2-q14', ex: 'NEET', y: 2022, d: 'Booklet R2, question 14', les: 7,
+      q: 'What is the ratio of the radius of gyration of a thin uniform disc about an axis through its centre and normal to its plane, to its radius of gyration about a diameter?',
+      o: ['1 : √2', '2 : 1', '√2 : 1', '4 : 1'], a: 2,
+      s: ['The radius of gyration $k$ is defined by $I = Mk^2$.', 'About the central axis: $I = [1|2]MR^2$, so $k_1 = [R|√2]$.', 'About a diameter: $I = [1|4]MR^2$, so $k_2 = [R|2]$.', '$[k_1|k_2] = [2|√2] = √2$'],
+      tip: 'The moments of inertia are as 2 : 1. The radii are as the square roots.' }
+  ];
+}
+
+/* ===== ex07.js ===== */
+/* JEE and NEET questions for chapter 7: see ex01.js for the format */
+{
+  const { S, t, D, dim } = EX;
+  BOOK.find(c => c.id === '7').exam = [
+    { id: 'jm26-0402s1-q30', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 30', les: 6,
+      q: 'Planet P₁ goes round a star of mass $2M$ in an orbit of radius $R$. Planet P₂ goes round another star of mass $4M$ in an orbit of radius $2R$. What is the ratio of their periods, $[T_2|T_1]$?',
+      o: ['$[1|2]$', '2', '4', '$[1|4]$'], a: 1,
+      s: ['For a circular orbit $T^2 = [4π^2r^3|GM_s]$, with the mass $M_s$ of the star.', 'So $([T_2|T_1])^2 = [(2R)^3|R^3] × [2M|4M]$.', 'This is $8 × [1|2] = 4$.', '$[T_2|T_1] = 2$'],
+      tip: 'Kepler’s third law compares orbits round the same star. With two stars the masses must come in.' },
+    { id: 'jm26-0402s2-q31', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 31', les: 5,
+      q: 'A body of mass 1 kg falls to the Earth from infinitely far away. What are its velocity $v$ and kinetic energy $K$ when it reaches the surface? Take the radius of the Earth as 6400 km and $g = 9.8$ m s⁻².',
+      o: ['11.2 km s⁻¹ and $6.27 × 10^{7}$ J', '11.2 km s⁻¹ and $12.54 × 10^{7}$ J', '8.8 km s⁻¹ and $6.27 × 10^{7}$ J', '8.8 km s⁻¹ and $12.54 × 10^{7}$ J'], a: 0,
+      s: ['Far away the total energy is zero. At the surface the potential energy is $-[GMm|R] = -mgR$.', 'So $K = mgR = 1 × 9.8 × 6.4 × 10^{6} = 6.27 × 10^{7}$ J.', '$v = √{2gR} = √{2 × 9.8 × 6.4 × 10^{6}} = 1.12 × 10^{4}$ m s⁻¹, which is 11.2 km s⁻¹.'],
+      tip: 'Falling in from far away is escaping run backwards. The speed at the surface is the escape speed.' },
+    { id: 'jm26-0404s2-q30', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 30', les: 3,
+      q: 'At what height above the ground does the acceleration due to gravity become $[g|9]$? $R$ is the radius of the Earth and $g$ the value at its surface.',
+      o: ['$√3 R$', '$2√2 R$', '$2R$', '$[4|9]R$'], a: 2,
+      s: ['Outside the Earth, gravity falls as the square of the distance from the centre: $g_h = g([R|R + h])^2$.', '$([R|R + h])^2 = [1|9]$, so $R + h = 3R$.', '$h = 2R$'],
+      tip: 'The short formula $g(1 - [2h|R])$ is only for small heights. Here it would give $[4|9]R$, which is an option.' },
+    { id: 'jm26-0405s1-q28', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 28', les: 3,
+      q: 'Someone goes from a point 16 km below the surface of the Earth to a point 16 km above it. By about how many per cent does $g$ change? The radius of the Earth is 6400 km.',
+      o: ['0.12', '0.25', '0.50', '0.75'], a: 1,
+      s: ['$[16|6400] = 0.0025$, which is 0.25%.', 'Below the surface: $g_d = g(1 - [d|R])$, which is 0.25% less than $g$.', 'Above it: $g_h = g(1 - [2h|R])$, which is 0.50% less than $g$.', 'The change between the two points is $0.50 - 0.25 = 0.25$%.'],
+      tip: 'Going up weakens gravity twice as fast as going down by the same small distance.' },
+    { id: 'jm26-0405s2-q32', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 32', les: 4,
+      q: 'A body of mass $m$ is taken from the surface of the Earth to a height equal to twice the radius $R$ of the Earth. By how much does its potential energy rise? $g$ is the acceleration due to gravity at the surface.',
+      o: ['$[1|2]mgR$', '$[3|4]mgR$', '$[1|4]mgR$', '$[2|3]mgR$'], a: 3,
+      s: ['Potential energy at distance $r$ from the centre: $-[GMm|r]$.', 'It starts at $r = R$ and ends at $r = 3R$: $ΔU = GMm([1|R] - [1|3R]) = [2GMm|3R]$.', 'Put $GM = gR^2$: $ΔU = [2|3]mgR$.'],
+      tip: 'The height is $2R$, but the distance from the centre is $3R$. And $mgh$ would give $2mgR$, far too much.' },
+    { id: 'ne24-q1-q16', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 16', les: 2,
+      q: 'A planet has $[1|10]$ of the mass of the Earth and half its diameter. What is the acceleration due to gravity on it?',
+      o: ['19.6 m s⁻²', '9.8 m s⁻²', '4.9 m s⁻²', '3.92 m s⁻²'], a: 3,
+      s: ['$g = [GM|R^2]$', 'The mass brings the factor $[1|10]$. Half the radius brings the factor 4.', '$g_p = [4|10] × 9.8 = 3.92$ m s⁻²'],
+      tip: 'Half the diameter is half the radius. The radius is squared and stands below the line, so gravity gets four times stronger.' },
+    { id: 'ne24-q1-q40', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 40', les: 7,
+      q: 'What is the least energy needed to launch a satellite of mass $m$ from the surface of the Earth, of mass $M$ and radius $R$, into a circular orbit at an altitude of $2R$?',
+      sv: S(G.ci(150, 100, 32, 'blue2', 'blue', 2.5) + G.ci(150, 100, 90, 'none', 'green', 2.5, D) + G.dot(150, 100, 'ink', 3) + G.ln(150, 100, 240, 100, 'soft', 1.5) + G.ball(240, 100, 7) + t(166, 94, 'R') + t(211, 94, '2R') + t(302, 94, 'E = −GMm/6R', 'green') + t(150, 152, 'U = −GMm/R', 'blue'), 'The Earth with radius R and an orbit at 3R from its centre, with the energy at each place', 200),
+      o: ['$[5GmM|6R]$', '$[2GmM|3R]$', '$[GmM|2R]$', '$[GmM|3R]$'], a: 0,
+      s: ['On the ground the satellite has only potential energy: $-[GMm|R]$.', 'The orbit has the radius $3R$. The total energy there is $-[GMm|2 × 3R] = -[GMm|6R]$.', 'Energy needed: $-[GMm|6R] + [GMm|R] = [5GMm|6R]$.'],
+      tip: 'It is not enough to lift the satellite, which takes $[2GMm|3R]$. It also needs the kinetic energy of the orbit.' },
+    { id: 'ne20-e1-q143', ex: 'NEET', y: 2020, d: 'Booklet E1, question 143', les: 3,
+      q: 'A body weighs 72 N on the surface of the Earth. What is the gravitational force on it at a height equal to half the radius of the Earth?',
+      o: ['48 N', '32 N', '30 N', '24 N'], a: 1,
+      s: ['The distance from the centre becomes $R + [R|2] = [3|2]R$.', 'The force goes as $[1|r^2]$, so it is $[4|9]$ of what it was.', '$[4|9] × 72 = 32$ N'],
+      tip: 'Measure from the centre of the Earth, not from the ground.' },
+    { id: 'ne23-e3-q25', ex: 'NEET', y: 2023, d: 'Booklet E3, question 25', les: 4,
+      q: 'Bodies of mass $m$ and $9m$ are a distance $R$ apart. What is the gravitational potential at the point on the line between them where the gravitational field is zero?',
+      sv: S(G.ln(60, 90, 320, 90, 'soft', 1.5) + G.ball(60, 90, 10, 'blue') + G.ball(320, 90, 24) + G.dot(125, 90, 'green', 6) + t(60, 66, 'm') + t(320, 56, '9m') + t(125, 74, 'field 0', 'green') + dim(60, 124, 125, 124, 'R/4', 0, 20) + dim(125, 124, 320, 124, '3R/4', 0, 20), 'The point without a field is a quarter of the way from m to 9m', 156),
+      o: ['$-[8Gm|R]$', '$-[12Gm|R]$', '$-[16Gm|R]$', '$-[20Gm|R]$'], a: 2,
+      s: ['Let the point be at $x$ from $m$. The two fields are equal: $[Gm|x^2] = [9Gm|(R - x)^2]$.', 'Take the root: $R - x = 3x$, so $x = [R|4]$.', 'Potentials simply add up: $V = -[Gm|R/4] - [9Gm|3R/4]$.', '$V = -[4Gm|R] - [12Gm|R] = -[16Gm|R]$'],
+      tip: 'Zero field does not mean zero potential. Fields can cancel, but gravitational potentials are all negative and only add up.' },
+    { id: 'ne21-m1-q34', ex: 'NEET', y: 2021, d: 'Booklet M1, question 34', les: 5,
+      q: 'The escape velocity from the surface of the Earth is $v$. A planet has a radius four times that of the Earth and the same density. What is the escape velocity from its surface?',
+      o: ['$v$', '$2v$', '$3v$', '$4v$'], a: 3,
+      s: ['$v_e = √{[2GM|R]}$, with $M = [4|3]πR^3ρ$.', 'Put the mass in: $v_e = R√{[8|3]πGρ}$.', 'With the same density, the escape velocity goes as the radius: $4v$.'],
+      tip: 'Do not compare radii at equal mass. A planet that is 4 times as wide has 64 times the mass here.' }
+  ];
+}
+
+/* ===== ex08.js ===== */
+/* JEE and NEET questions for chapter 8: see ex01.js for the format */
+{
+  const { S, t, D, dim } = EX;
+  const wires = f => S(G.roof(16, 120, 240) + G.ln(180, 16, 180, 60, 'blue', 5) + G.box(150, 60, 60, 34, '30 kg') + G.ln(180, 94, 180, 138, 'blue', 2.5) + G.box(150, 138, 60, 34, '10 kg', 'red2', 'red') + G.ln(180, 172, 180, 194, 'ink', 2) + G.pl([[156, 212], [180, 194], [204, 212]], 'ink', 2) + G.ln(150, 212, 210, 212, 'ink', 3) + t(196, 44, 'upper wire', 'blue', 'start') + t(196, 122, 'lower wire', 'blue', 'start') + t(224, 216, 'pan', 'ink', 'start') + (f ? t(164, 44, 'holds 960 N', 'green', 'end') + t(164, 122, 'holds 480 N', 'green', 'end') : ''), 'A wire holds a 30 kg block. A thinner wire below it holds a 10 kg block and a pan', 226);
+  BOOK.find(c => c.id === '8').exam = [
+    { id: 'jm26-0402s1-q49', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 49', les: 0,
+      q: 'A uniform wire of length $l$ and weight $w$ hangs from a roof, with a weight $W$ at its lower end. $A$ is the area of its cross-section. The stress in the wire at a distance $[l|3]$ from the top is $[W|A] + [2|γ][w|A]$. What is $γ$?',
+      n: 3, tol: .01, ans: '3',
+      s: ['The wire at this point carries everything that hangs below it.', 'Below it hang the weight $W$ and $[2|3]$ of the wire, with the weight $[2|3]w$.', 'Stress: $[W + (2/3)w|A] = [W|A] + [2|3][w|A]$.', 'Compare: $γ = 3$.'],
+      tip: 'The stress in a heavy wire is greatest at the top. Long hanging wires break there.' },
+    { id: 'jm26-0404s1-q34', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 34', les: 2,
+      q: 'String A is 0.314 m long and has a Young’s modulus of $2 × 10^{10}$ N m⁻². String B has twice the length and twice the Young’s modulus. The two are joined end to end and hung up, and a mass of 0.8 kg is tied to the free end. Both have a radius of 0.2 mm and a negligible mass. By how much does the combination stretch, in mm? Take $g = 10$ m s⁻².',
+      o: ['3', '2', '1.9', '1'], a: 1,
+      s: ['Both strings carry the same pull: $F = 0.8 × 10 = 8$ N.', 'Area: $πr^2 = 3.14 × (2 × 10^{-4})^2 = 1.256 × 10^{-7}$ m².', 'String A: $[FL|AY] = [8 × 0.314|1.256 × 10^{-7} × 2 × 10^{10}] = 10^{-3}$ m = 1 mm.', 'For B both $L$ and $Y$ are doubled, so it stretches by 1 mm as well.', 'Together: 2 mm.'],
+      tip: 'Only $[L|Y]$ differs between the two strings, and here it is the same. One calculation is enough.' },
+    { id: 'jm26-0404s2-q31', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 31', les: 2,
+      q: 'A block of mass $M$ hangs from a rigid support on string A. A second block of mass $2M$ hangs below the first on string B. Both strings have the same cross-section. Their lengths are in the ratio $[L_A|L_B] = 2$ and their Young’s moduli in the ratio $[Y_A|Y_B] = 0.5$. What is the ratio of the elongations, A to B?',
+      sv: S(G.roof(16, 120, 240) + G.ln(180, 16, 180, 76, 'blue', 3) + G.box(156, 76, 48, 30, 'M') + G.ln(180, 106, 180, 146, 'red', 3) + G.box(150, 146, 60, 36, '2M', 'red2', 'red') + t(196, 52, 'A carries 3Mg', 'blue', 'start') + t(196, 132, 'B carries 2Mg', 'red', 'start'), 'String A carries both blocks, string B only the lower one', 194),
+      o: ['1', '4', '8', '6'], a: 3,
+      s: ['String A carries both blocks: $3Mg$. String B carries only the lower one: $2Mg$.', 'Elongation is $[FL|AY]$. The area is the same.', 'Ratio: $[3|2] × 2 × [1|0.5] = 6$.'],
+      tip: 'Begin with the forces. The upper string holds everything below it.' },
+    { id: 'jm26-0405s1-q43', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 43', les: 5,
+      q: 'The two steel wires in the figure break at a stress of $12 × 10^{8}$ N m⁻². The upper wire has a cross-section of 0.008 cm² and the lower one of 0.004 cm². What is the greatest mass that can be put on the pan before one of the wires breaks, in kg? Take $g = 10$ m s⁻².', v: wires(),
+      o: ['56', '38', '96', '5.6'], a: 1, sv: wires(1),
+      s: ['Lower wire: it holds up to $12 × 10^{8} × 0.004 × 10^{-4} = 480$ N, which is 48 kg.', 'It carries the 10 kg block and the pan, so the pan may hold $48 - 10 = 38$ kg.', 'Upper wire: up to 960 N, which is 96 kg. It carries 30 + 10 kg, so the pan may hold $96 - 40 = 56$ kg.', 'The lower wire breaks first. The limit is 38 kg.'],
+      tip: 'Work out the limit for each wire and take the smaller one.' },
+    { id: 'jm26-0405s2-q46', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 46', les: 4,
+      q: 'A copper wire 3 m long is stretched by 3 mm. The volume of the wire is $600 × 10^{-6}$ m³ and the Young’s modulus of copper is $1.1 × 10^{11}$ N m⁻². How much elastic energy is stored in the wire, in joules?',
+      n: 33, tol: .2, ans: '33 J',
+      s: ['Strain: $[3 × 10^{-3}|3] = 10^{-3}$.', 'Energy per volume: $[1|2] × Y × strain^2 = [1|2] × 1.1 × 10^{11} × 10^{-6} = 5.5 × 10^{4}$ J m⁻³.', 'Times the volume: $5.5 × 10^{4} × 6 × 10^{-4} = 33$ J.'],
+      tip: 'When the volume is given, use the energy per volume. The force and the area are not needed.' },
+    { id: 'ne24-q1-q30', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 30', les: 2,
+      q: 'A wire of steel is 1 m long. The elastic limit of steel is $8 × 10^{8}$ N m⁻² and its Young’s modulus is $2 × 10^{11}$ N m⁻². By how much can the wire be stretched at most without passing the elastic limit?',
+      o: ['4 mm', '0.4 mm', '40 mm', '8 mm'], a: 0,
+      s: ['$Y = [stress|strain]$, so the greatest strain is $[8 × 10^{8}|2 × 10^{11}] = 4 × 10^{-3}$.', 'Elongation = strain × length $= 4 × 10^{-3} × 1$ m = 4 mm.'],
+      tip: 'The thickness of the wire does not matter. The limit is given as a stress.' },
+    { id: 'ne20-e1-q161', ex: 'NEET', y: 2020, d: 'Booklet E1, question 161', les: 2,
+      q: 'A wire of length $L$ and cross-section $A$ hangs from a fixed support. When a mass $M$ is hung from its free end, its length becomes $L_1$. What is its Young’s modulus?',
+      o: ['$[MgL_1|AL]$', '$[Mg(L_1 - L)|AL]$', '$[MgL|AL_1]$', '$[MgL|A(L_1 - L)]$'], a: 3,
+      s: ['Stress: $[Mg|A]$.', 'Strain is the change in length over the first length: $[L_1 - L|L]$.', '$Y = [Mg|A] ÷ [L_1 - L|L] = [MgL|A(L_1 - L)]$'],
+      tip: '$L_1$ is the new length, not the stretch. The stretch is $L_1 - L$.' },
+    { id: 'ne22-r2-q45', ex: 'NEET', y: 2022, d: 'Booklet R2, question 45', les: 3,
+      q: ['Assertion A: The stretching of a spring is determined by the shear modulus of its material.', 'Reason R: A coil spring of copper has more tensile strength than a steel spring of the same size.'],
+      o: ['A is false but R is true', 'Both A and R are true, and R explains A', 'Both A and R are true, but R does not explain A', 'A is true but R is false'], a: 3,
+      s: ['When a coil spring is pulled, its wire is twisted. The wire itself hardly gets longer.', 'Twisting is a shear, so the shear modulus decides how far the spring stretches. A is true.', 'Steel has a greater tensile strength than copper. R is false.'],
+      tip: 'A straight wire that is pulled goes by Young’s modulus. A coiled one goes by the shear modulus.' },
+    { id: 'ne23-e3-q16', ex: 'NEET', y: 2023, d: 'Booklet E3, question 16', les: 0,
+      q: 'A light wire of length $L$ and cross-section $A$ hangs from a fixed support. A weight $W$ hangs at its lower end. What is the stress at any cross-section of the wire?',
+      o: ['$[2W|A]$', '$[W|A]$', '$[W|2A]$', 'Zero'], a: 1,
+      s: ['The wire is light, so its own weight does not count. The tension is $W$ all along it.', 'Stress is force per area: $[W|A]$.'],
+      tip: 'The support pulls up with $W$ and the weight pulls down with $W$. That is one tension of $W$, not $2W$.' },
+    { id: 'ne20-e1-q167', ex: 'NEET', y: 2020, d: 'Booklet E1, question 167', les: 0,
+      q: 'What are the dimensions of stress?',
+      o: ['$M L T^{-2}$', '$M L^{2} T^{-2}$', '$M L^{0} T^{-2}$', '$M L^{-1} T^{-2}$'], a: 3,
+      s: ['Stress is force divided by area.', 'Force has $M L T^{-2}$ and area has $L^{2}$.', '$M L T^{-2} ÷ L^{2} = M L^{-1} T^{-2}$'],
+      tip: 'Pressure, stress and all the elastic moduli have the same dimensions. So does energy per volume.' }
+  ];
+}
+
+/* ===== ex09.js ===== */
+/* JEE and NEET questions for chapter 9: see ex01.js for the format */
+{
+  const { S, t, D, dim } = EX;
+  BOOK.find(c => c.id === '9').exam = [
+    { id: 'jm26-0402s1-q45', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 45', les: 6,
+      q: 'A liquid drop with a diameter of 2 mm breaks into 512 equal droplets. The surface energy changes by $α × 10^{-6}$ J. What is $α$? The surface tension of the liquid is 0.08 N m⁻¹.',
+      o: ['10', '7', '8', '11'], a: 1,
+      s: ['The volume stays the same: $R^3 = 512r^3$, so $r = [R|8]$.', 'New surface: $512 × 4π[R^2|64] = 8 × 4πR^2$. That is 8 times the old one.', 'So the surface grows by $7 × 4πR^2 = 7 × 4 × 3.14 × 10^{-6} = 8.8 × 10^{-5}$ m².', '$ΔU = 0.08 × 8.8 × 10^{-5} = 7.0 × 10^{-6}$ J, so $α = 7$.'],
+      tip: 'Breaking a drop into $n^3$ equal droplets makes the surface $n$ times as large. Here $n = 8$.' },
+    { id: 'jm26-0402s2-q35', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 35', les: 5,
+      q: 'An air bubble with a diameter of 2 mm rises steadily at 0.5 cm s⁻¹ through a liquid of density 2000 kg m⁻³. What is the viscosity of the liquid, in poise? Take $g = 10$ m s⁻².',
+      o: ['0.88', '8.8', '88.8', '0.088'], a: 1,
+      s: ['The speed is steady, so the push of the liquid balances the drag. The weight of the air is too small to matter.', '$[4|3]πr^3ρg = 6πηrv$ gives $η = [2r^2ρg|9v]$.', '$η = [2 × 10^{-6} × 2000 × 10|9 × 0.005] = 0.88$ Pa s', '1 Pa s = 10 poise, so $η = 8.8$ poise.'],
+      tip: 'The question gives the diameter and wants poise. Halve the first and multiply the last by 10.' },
+    { id: 'jm26-0408s2-q33', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 33', les: 4,
+      q: 'A liquid of density 600 kg m⁻³ flows steadily through a level tube. Its cross-section is 1.0 cm² at A and 20 mm² at B. The liquid moves at 10 cm s⁻¹ at A. What is the difference in pressure between A and B, in Pa?',
+      sv: S(G.pa('M20 40H130Q170 40 200 74H340M20 140H130Q170 140 200 106H340', 'none', 'ink', 3) + G.ar(50, 90, 90, 90, 'blue', 3) + G.ar(236, 90, 330, 90, 'blue', 3) + t(70, 76, '0.1 m s⁻¹', 'blue') + t(284, 66, '0.5 m s⁻¹', 'blue') + t(70, 162, 'A: 100 mm²') + t(274, 162, 'B: 20 mm²') + t(70, 24, 'higher pressure', 'red') + t(274, 24, 'lower pressure', 'green'), 'A tube that narrows from A to B. The liquid is slow in the wide part and fast in the narrow part', 176),
+      o: ['18', '144', '36', '72'], a: 3,
+      s: ['Continuity: $A_Av_A = A_Bv_B$. The area falls from 100 mm² to 20 mm², so $v_B = 5 × 0.1 = 0.5$ m s⁻¹.', 'Bernoulli at one level: $P_A - P_B = [1|2]ρ(v_B^2 - v_A^2)$.', '$P_A - P_B = 300 × (0.25 - 0.01) = 72$ Pa'],
+      tip: 'Put both areas in one unit first. 1 cm² is 100 mm², not 10.' },
+    { id: 'jm26-0406s2-q34', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 34', les: 4,
+      q: 'A cylindrical vessel with a radius of 40 cm is full of water and holds 528 dm³. It stands on a solid block exactly as high as the vessel. A small hole is made 70 cm below the top water level. How far from the vessel does the water first hit the ground, in cm?',
+      sv: S(G.re(40, 24, 90, 84, 'blue2', 'ink', 2.5) + G.re(40, 108, 90, 84, 'panel', 'ink', 2.5) + G.ln(10, 192, 350, 192, 'ink', 2.5) + G.pl(Array.from({ length: 21 }, (_, i) => [130 + 158 * i / 20, 80 + 112 * (i / 20) ** 2]), 'blue', 3) + G.dot(130, 80, 'red', 5) + dim(22, 24, 22, 80, '', 0, 0) + dim(150, 80, 150, 192, '', 0, 0) + t(56, 60, '70', 'ink', 'start') + t(160, 164, '140', 'ink', 'start') + G.ln(16, 80, 130, 80, 'soft', 1.2, D) + dim(130, 206, 288, 206, 'x', 0, 18) + t(226, 40, 'heights in cm', 'soft', 'start'), 'The hole is 70 cm below the water level and 140 cm above the ground', 230),
+      o: ['$120√2$', '$140√2$', '$140√3$', '$120√3$'], a: 1,
+      s: ['Height of the vessel: $[528000|π × 40^2] = 105$ cm. With the block the water level is 210 cm above the ground.', 'The hole is 70 cm below that, so it is 140 cm above the ground.', 'The water leaves with $v = √{2g × 70}$ and falls for the time $√{[2 × 140|g]}$.', 'Distance: $x = 2√{70 × 140} = 140√2$ cm.'],
+      tip: '$x = 2√{h_1h_2}$, with $h_1$ from the surface to the hole and $h_2$ from the hole to the ground. $g$ cancels.' },
+    { id: 'jm26-0402s1-q50', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 50', les: 1,
+      q: 'A wooden cube with sides of 10 cm floats in a tub of water. When a metal coin is put on the cube, the cube sinks 3.87 cm deeper. What is the mass of the coin, in grams? The density of water is 1 g cm⁻³ and that of the wood 0.4 g cm⁻³.',
+      n: 387, tol: .5, ans: '387 g',
+      s: ['A floating body pushes away its own weight of water.', 'With the coin the cube pushes away more water: $10 × 10 × 3.87 = 387$ cm³.', 'This extra water has a mass of 387 g, and it carries the coin. So the coin has a mass of 387 g.'],
+      tip: 'The density of the wood is only good for a check: without the coin 4 cm are under water, and 4 + 3.87 is still less than 10.' },
+    { id: 'ne24-q1-q28', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 28', les: 6,
+      q: 'A thin flat circular disc with a radius of 4.5 cm lies gently on the surface of water. The surface tension of water is 0.07 N m⁻¹. What extra force is needed to pull the disc off the surface?',
+      o: ['19.8 mN', '198 N', '1.98 mN', '99 N'], a: 0,
+      s: ['The water surface holds the disc along its edge, which has the length $2πr$.', '$F = S × 2πr = 0.07 × 2 × 3.14 × 0.045$', '$F = 0.0198$ N = 19.8 mN'],
+      tip: 'For a flat disc the surface pulls along one edge. A thin ring has an inner and an outer edge, so it needs twice as much.' },
+    { id: 'ne20-e1-q178', ex: 'NEET', y: 2020, d: 'Booklet E1, question 178', les: 7,
+      q: 'Water rises to a height $h$ in a capillary tube of radius $r$. The water in the tube has a mass of 5 g. What mass of water rises in a tube of radius $2r$?',
+      o: ['2.5 g', '5.0 g', '10.0 g', '20.0 g'], a: 2,
+      s: ['The height goes as $[1|r]$: $h = [2S cos θ|ρgr]$. In the wider tube it is $[h|2]$.', 'The mass is $ρπr^2h$. The area is 4 times as large and the height is half.', '$m = 4 × [1|2] × 5 = 10$ g'],
+      tip: 'The surface holds the water along the edge, $2πr$. Twice the edge holds twice the mass.' },
+    { id: 'ne22-r2-q15', ex: 'NEET', y: 2022, d: 'Booklet R2, question 15', les: 7,
+      q: 'What happens to the pressure inside a soap bubble when the bubble gets bigger?',
+      o: ['It is equal to the atmospheric pressure', 'It decreases', 'It increases', 'It remains the same'], a: 1,
+      s: ['A soap bubble has two surfaces, so the pressure inside is $P = P_0 + [4S|r]$.', 'When $r$ grows, $[4S|r]$ gets smaller.', 'So the pressure inside decreases. It always stays a little above the atmospheric pressure.'],
+      tip: 'If a small and a big bubble are joined by a tube, the small one empties into the big one. It has the higher pressure.' },
+    { id: 'ne21-m1-q2', ex: 'NEET', y: 2021, d: 'Booklet M1, question 2', les: 5,
+      q: 'A small ball of mass $M$ and density $d$ is dropped into a jar of glycerine and after some time falls at a constant speed. The density of glycerine is $[d|2]$. What is the viscous force on the ball?',
+      sv: S(G.re(110, 14, 140, 180, 'blue2', 'blue', 2) + G.ball(180, 104, 16) + G.ar(180, 120, 180, 186, 'red', 4) + G.ar(170, 88, 170, 50, 'green', 4) + G.ar(192, 88, 192, 50, 'blue', 4) + t(190, 172, 'Mg', 'red', 'start') + t(164, 42, 'Mg/2', 'green', 'end') + t(200, 42, 'F', 'blue', 'start') + t(96, 62, 'push of the', 'green', 'end') + t(96, 80, 'glycerine', 'green', 'end') + t(264, 62, 'viscous', 'blue', 'start') + t(264, 80, 'force', 'blue', 'start'), 'The weight Mg acts downwards. Half of it is balanced by the push of the glycerine and half by the viscous force', 208),
+      o: ['$[Mg|2]$', '$Mg$', '$[3|2]Mg$', '$2Mg$'], a: 0,
+      s: ['At constant speed the forces balance: weight = buoyant force + viscous force.', 'The glycerine pushed away has the volume of the ball and half its density. The buoyant force is $[Mg|2]$.', 'Viscous force: $Mg - [Mg|2] = [Mg|2]$.'],
+      tip: 'Without the buoyant force you would get $Mg$, and that is one of the options.' },
+    { id: 'ne23-e3-q14', ex: 'NEET', y: 2023, d: 'Booklet E3, question 14', les: 6,
+      q: 'How much energy is needed to form a soap bubble with a radius of 2 cm from a soap solution? The surface tension of the solution is 0.03 N m⁻¹.',
+      o: ['$30.16 × 10^{-4}$ J', '$5.06 × 10^{-4}$ J', '$3.01 × 10^{-4}$ J', '$50.1 × 10^{-4}$ J'], a: 2,
+      s: ['A bubble is a film with an inner and an outer surface: area $2 × 4πr^2$.', 'Energy = surface tension × area $= 0.03 × 8 × 3.14 × (0.02)^2$.', 'This is $3.01 × 10^{-4}$ J.'],
+      tip: 'A bubble in air has two surfaces, a liquid drop only one.' }
+  ];
+}
+
+/* ===== ex10.js ===== */
+/* JEE and NEET questions for chapter 10: see ex01.js for the format */
+{
+  const { S, t, D, dim } = EX;
+  const rods = f => S([[30, '2K', 'red2', 'red'], [130, 'K', 'sun2', 'sun'], [230, '2K', 'blue2', 'blue']].map(r => G.re(r[0], 60, 100, 40, r[2], r[3], 2.5) + t(r[0] + 50, 85, r[1])).join('') + t(30, 48, '3T', 'red') + t(330, 48, 'T', 'blue') + t(130, 48, f ? 'T₁ = 2.5T' : 'T₁') + t(230, 48, f ? 'T₂ = 1.5T' : 'T₂') + (f ? t(80, 124, 'drop 0.5T', 'soft') + t(180, 124, 'drop T', 'soft') + t(280, 124, 'drop 0.5T', 'soft') : ''), 'Three equal rods end to end with conductivities 2K, K and 2K. The left end is at 3T and the right end at T', 140);
+  BOOK.find(c => c.id === '10').exam = [
+    { id: 'jm26-0404s2-q34', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 34', les: 2,
+      q: 'A metal strip with a coefficient of linear expansion $α$ is heated from $T_1$ to $T_2$, and its length grows by $ΔL_1$. It is heated further from $T_2$ to $T_3$, and its length grows by $ΔL_2$. Given are $T_3 + T_1 = 2T_2$ and $T_2 - T_1 = ΔT$. What is $ΔL_2$?',
+      o: ['$ΔL_1(1 + 2α^2(ΔT)^2)$', '$ΔL_1(1 + α^2(ΔT)^2)$', '$ΔL_1(1 + 2αΔT)$', '$ΔL_1(1 + αΔT)$'], a: 3,
+      s: ['From $T_3 + T_1 = 2T_2$ it follows that $T_3 - T_2 = T_2 - T_1 = ΔT$. Both steps are equal.', 'First step: $ΔL_1 = LαΔT$. The new length is $L(1 + αΔT)$.', 'Second step: the strip now starts from the new length, so $ΔL_2 = L(1 + αΔT)αΔT$.', '$ΔL_2 = ΔL_1(1 + αΔT)$'],
+      tip: 'The second growth starts from the longer strip, just like interest on interest.' },
+    { id: 'jm26-0405s2-q34', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 34', les: 2,
+      q: 'An ideal gas at pressure $P$ and temperature $T$ expands so that $PT^3$ stays constant. What is the coefficient of volume expansion of the gas?',
+      o: ['$[2|T]$', '$[1|T]$', '$[4|T]$', '$[3|T]$'], a: 2,
+      s: ['The coefficient is $γ = [1|V][dV|dT]$.', 'For the gas $V = [nRT|P]$, and $P$ goes as $T^{-3}$. So $V$ goes as $T^4$.', '$[dV|dT] = [4V|T]$', '$γ = [4|T]$'],
+      tip: 'If $V$ goes as $T^n$, the coefficient is $[n|T]$. At constant pressure $n = 1$.' },
+    { id: 'jm26-0405s2-q47', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 47', les: 4,
+      q: 'When $x$ grams of water cool from 50 °C to 0 °C, they give off just enough heat to evaporate $(1000 - x)$ grams of water that is also at 50 °C at first. What is $x$, to the nearest whole number? Take 2256 kJ kg⁻¹ as the latent heat and 4200 J kg⁻¹ K⁻¹ as the specific heat of water.',
+      n: 922, tol: 1.01, ans: '922',
+      s: ['Cooling 1 g of water by 50 °C gives $4.2 × 50 = 210$ J.', 'Evaporating 1 g takes 210 J to heat it to 100 °C and 2256 J to turn it into steam: 2466 J.', 'Balance: $210x = 2466(1000 - x)$.', '$x = [2466000|2676] = 921.5$, which is 922 to the nearest whole number.'],
+      tip: 'The water that evaporates must first be heated to 100 °C. Leaving this out gives 915.' },
+    { id: 'jm25-0407s1-q49', ex: 'JEE Main', y: 2025, d: '7 April, shift 1, question 49', les: 6,
+      q: 'A wire 10 cm long with a diameter of 0.5 mm is heated in a bulb to 1727 °C and radiates 94.2 W. Its emissivity is $[x|8]$. What is $x$? Take $σ = 6.0 × 10^{-8}$ W m⁻² K⁻⁴ and $π = 3.14$.',
+      n: 5, tol: .05, ans: '5',
+      s: ['Temperature: $1727 + 273 = 2000$ K, and $2000^4 = 1.6 × 10^{13}$.', 'Surface of the wire: $πdl = 3.14 × 5 × 10^{-4} × 0.1 = 1.57 × 10^{-4}$ m².', 'A perfect radiator would give $σAT^4 = 6 × 10^{-8} × 1.57 × 10^{-4} × 1.6 × 10^{13} = 150.7$ W.', 'Emissivity: $[94.2|150.7] = 0.625 = [5|8]$, so $x = 5$.'],
+      tip: 'Change to kelvin before you take the fourth power.' },
+    { id: 'jm25-0402s2-q44', ex: 'JEE Main', y: 2025, d: '2 April, shift 2, question 44', les: 3,
+      q: ['Match each quantity with its unit.', 'A: heat capacity of a body. B: specific heat capacity. C: latent heat. D: thermal conductivity.', 'I: J kg⁻¹. II: J K⁻¹. III: J kg⁻¹ K⁻¹. IV: J m⁻¹ K⁻¹ s⁻¹.'],
+      o: ['A-III, B-I, C-II, D-IV', 'A-IV, B-III, C-II, D-I', 'A-III, B-IV, C-I, D-II', 'A-II, B-III, C-I, D-IV'], a: 3,
+      s: ['Heat capacity is the heat for one degree, for the whole body: J K⁻¹. That is II.', 'Specific heat capacity is the same for each kilogram: J kg⁻¹ K⁻¹. That is III.', 'Latent heat has no change in temperature: J kg⁻¹. That is I.', 'Conductivity: $k = [H l|A ΔT]$ with $H$ in J s⁻¹, so its unit is J m⁻¹ K⁻¹ s⁻¹. That is IV.'],
+      tip: 'Start with latent heat. It is the only one without a kelvin.' },
+    { id: 'ne20-e1-q174', ex: 'NEET', y: 2020, d: 'Booklet E1, question 174', les: 3,
+      q: 'Two solid copper spheres have the radii $r_1$ and $r_2$, with $r_1 = 1.5r_2$. What is the ratio of the quantities of heat that raise their temperature by 1 K?',
+      o: ['$[27|8]$', '$[9|4]$', '$[3|2]$', '$[5|3]$'], a: 0,
+      s: ['$Q = mcΔT$. The material and the change in temperature are the same, so $Q$ goes as the mass.', 'The mass goes as the volume, which goes as $r^3$.', '$[Q_1|Q_2] = 1.5^3 = [27|8]$'],
+      tip: 'For solid spheres of one material, mass and heat go as the cube of the radius.' },
+    { id: 'ne21-m1-q28', ex: 'NEET', y: 2021, d: 'Booklet M1, question 28', les: 7,
+      q: 'A cup of coffee cools from 90 °C to 80 °C in $t$ minutes in a room at 20 °C. How long does the same cup take to cool from 80 °C to 60 °C in the same room?',
+      o: ['$[13|10]t$', '$[13|5]t$', '$[10|13]t$', '$[5|13]t$'], a: 1,
+      s: ['Newton’s law of cooling with mean temperatures: the rate goes as the mean temperature above the room.', 'First: $[10|t] = k(85 - 20) = 65k$.', 'Then: $[20|t_2] = k(70 - 20) = 50k$.', 'Divide: $[t_2|t] = [20|50] × [65|10] = [13|5]$.'],
+      tip: 'A longer time must come out: the drop is twice as big and the coffee is closer to the temperature of the room.' },
+    { id: 'ne24-q1-q46', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 46', les: 2,
+      q: 'A metal bar 1 m long with a cross-section of $10^{-3}$ m² is heated from 0 °C to 100 °C, but it cannot expand or bend. Its Young’s modulus is $0.5 × 10^{11}$ N m⁻² and its coefficient of linear expansion is $10^{-5}$ °C⁻¹. What compressive force develops in it?',
+      o: ['$5 × 10^{3}$ N', '$50 × 10^{3}$ N', '$100 × 10^{3}$ N', '$2 × 10^{3}$ N'], a: 1,
+      s: ['Free to move, the bar would grow by the fraction $αΔT = 10^{-5} × 100 = 10^{-3}$.', 'The supports press this growth back. So the strain is $10^{-3}$ and the stress is $Y × 10^{-3} = 5 × 10^{7}$ N m⁻².', '$F = 5 × 10^{7} × 10^{-3} = 5 × 10^{4}$ N $= 50 × 10^{3}$ N'],
+      tip: 'The length of the bar cancels. A long rail and a short one press equally hard.' },
+    { id: 'ne25-c47-q43', ex: 'NEET', y: 2025, d: 'Booklet 47, question 43', les: 5,
+      q: 'Three identical rods are joined in a row. The outer two have the conductivity $2K$ and the middle one $K$. The left end is kept at $3T$ and the right end at $T$, and no heat is lost from the sides. In the steady state the left joint is at $T_1$ and the right joint at $T_2$. What is $[T_1|T_2]$?', v: rods(),
+      o: ['$[5|4]$', '$[3|2]$', '$[4|3]$', '$[5|3]$'], a: 3, sv: rods(1),
+      s: ['The same heat flows through all three rods. So the drop in temperature across a rod goes as $[1|conductivity]$.', 'The drops are as $[1|2] : 1 : [1|2]$, which is 1 : 2 : 1.', 'The whole drop is $3T - T = 2T$, so the three drops are $0.5T$, $T$ and $0.5T$.', '$T_1 = 2.5T$ and $T_2 = 1.5T$, so $[T_1|T_2] = [5|3]$.'],
+      tip: 'Rods in a row share the drop in temperature the way resistors in series share a voltage.' },
+    { id: 'ne22-w6-q41', ex: 'NEET', y: 2022, d: 'Re-exam of 4 September, booklet W6, question 41', les: 5,
+      q: 'Two rods, one of copper and one of steel, of equal length and equal cross-section, are joined end to end. Their thermal conductivities are 385 and 50 J s⁻¹ K⁻¹ m⁻¹. The free end of the copper rod is kept at 100 °C and that of the steel rod at 0 °C. What is the temperature of the joint, nearly?',
+      o: ['88.5 °C', '12 °C', '50 °C', '73 °C'], a: 0,
+      s: ['In the steady state both rods carry the same heat current. Length and area are equal.', '$385(100 - T) = 50(T - 0)$', '$T = [38500|435] = 88.5$ °C'],
+      tip: 'Copper conducts so well that hardly any temperature is lost along it. The joint must be close to the hot end.' }
+  ];
+}
+
+/* ===== ex11.js ===== */
+/* JEE and NEET questions for chapter 11: see ex01.js for the format */
+{
+  const { S, t, D, dim } = EX;
+  const ax = (l = 'V', u = 'P') => G.ar(50, 180, 330, 180, 'ink', 2.5) + G.ar(50, 180, 50, 14, 'ink', 2.5) + t(328, 198, l) + t(34, 26, u);
+  const four = f => { const c = g => G.pl(Array.from({ length: 31 }, (_, i) => { const v = 1 + i * .09; return [100 + (v - 1) * 60, 180 - 136 * v ** -g]; }), g > 1 && f ? 'red' : 'blue', 3); return S(ax() + G.ln(100, 44, 262, 44, 'blue', 3) + c(1) + c(1.6) + G.ln(100, 44, 100, 160, 'blue', 3) + G.dot(100, 44, 'ink', 5) + t(276, 49, '4') + t(276, 148, '3') + t(276, 170, '2') + t(112, 158, '1') + (f ? t(262, 32, 'isobaric', 'soft', 'end') + t(330, 126, 'isothermal', 'soft', 'end') + t(214, 172, 'adiabatic', 'red', 'end') : ''), 'Four curves from one point: 4 is level, 3 and 2 fall, 2 more steeply than 3, and 1 goes straight down', 204); };
+  const cyc = S(ax() + G.pl([[110, 140], [270, 140], [270, 60], [110, 60], [110, 140]], 'blue', 3) + G.ar(170, 140, 200, 140, 'blue', 3) + G.ar(270, 112, 270, 92, 'red', 3) + G.ln(270, 140, 270, 60, 'red', 3) + G.ar(210, 60, 180, 60, 'blue', 3) + G.ar(110, 90, 110, 110, 'blue', 3) + t(98, 156, 'a') + t(284, 146, 'b') + t(284, 58, 'c') + t(98, 56, 'd') + G.tx(46, 144, '100', 'soft', 12, 'end') + G.tx(46, 64, '300', 'soft', 12, 'end') + G.ln(50, 140, 110, 140, 'soft', 1.2, D) + G.ln(50, 60, 110, 60, 'soft', 1.2, D) + G.ln(110, 140, 110, 180, 'soft', 1.2, D) + G.ln(270, 140, 270, 180, 'soft', 1.2, D) + G.tx(110, 197, '100', 'soft', 12) + G.tx(270, 197, '400', 'soft', 12) + G.tx(62, 24, 'kPa', 'soft', 12, 'start') + G.tx(312, 172, 'cm³', 'soft', 12), 'A rectangle abcd in the P-V diagram, from 100 to 400 cubic centimetres and from 100 to 300 kilopascal. From b to c the volume stays at 400', 204);
+  BOOK.find(c => c.id === '11').exam = [
+    { id: 'jm26-0402s1-q33', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 33', les: 5,
+      q: 'An ideal diatomic gas is heated at constant pressure. $ΔQ$ is the heat supplied, $ΔU$ the change in internal energy and $ΔW$ the work done by the gas. What is $ΔQ : ΔU : ΔW$?',
+      o: ['2 : 3 : 5', '5 : 3 : 2', '2 : 5 : 7', '7 : 5 : 2'], a: 3,
+      s: ['For a diatomic gas $C_v = [5|2]R$ and $C_p = [7|2]R$.', '$ΔQ = nC_pΔT$, $ΔU = nC_vΔT$ and $ΔW = PΔV = nRΔT$.', 'The ratio is $[7|2] : [5|2] : 1 = 7 : 5 : 2$.'],
+      tip: 'The first law gives a quick check: the first number must be the sum of the other two.' },
+    { id: 'jm26-0402s1-q47', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 47', les: 4,
+      q: 'A vessel holds 0.15 m³ of a gas at a pressure of 8 bar and a temperature of 140 °C. For this gas $c_p = 3R$ and $c_v = 2R$. It expands adiabatically until the pressure is 1 bar. How much work does it do, in kJ?',
+      n: 120, tol: .6, ans: '120 kJ',
+      s: ['$γ = [3R|2R] = 1.5$', 'In an adiabatic change $V_2 = V_1([P_1|P_2])^{1/γ} = 0.15 × 8^{2/3} = 0.6$ m³.', '$P_1V_1 = 8 × 10^{5} × 0.15 = 120$ kJ and $P_2V_2 = 10^{5} × 0.6 = 60$ kJ.', '$W = [P_1V_1 - P_2V_2|γ - 1] = [120 - 60|0.5] = 120$ kJ'],
+      tip: 'The temperature of 140 °C is not needed. The work follows from pressures and volumes alone.' },
+    { id: 'jm26-0408s2-q36', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 36', les: 4,
+      q: 'A monatomic ideal gas has the pressure $P$ and the volume $V$. It expands adiabatically to the volume $27V$. What is the change in its internal energy?',
+      o: ['$-2PV(3√3 - 1)$', '$[4|3]PV$', '$-[4|3]PV$', '$[3|4]PV$'], a: 2,
+      s: ['For a monatomic gas $γ = [5|3]$ and $U = [3|2]PV$.', '$P_2 = P × 27^{-5/3} = [P|243]$', '$P_2V_2 = [P|243] × 27V = [PV|9]$', '$ΔU = [3|2]([PV|9] - PV) = -[4|3]PV$'],
+      tip: 'An adiabatic expansion always cools the gas, so the sign must be minus. That leaves two options at once.' },
+    { id: 'jm26-0406s2-q30', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 30', les: 4,
+      q: 'A closed cylinder with adiabatic walls is divided by a frictionless adiabatic piston. The same ideal gas is on both sides, at the same $P$, $V$ and $T$. The left side is slowly heated until the pressure is $[27P|8]$. At first each side had a volume of 9 litres. What is the final volume of the right side, in litres? For this gas $[C_p|C_v] = 1.5$.',
+      sv: S(G.re(40, 40, 280, 70, 'none', 'ink', 3) + G.re(42, 42, 206, 66, 'red2', 'none', 0) + G.re(256, 42, 62, 66, 'blue2', 'none', 0) + G.re(248, 42, 9, 66, 'ink', 'ink', 1) + t(144, 80, '14 litres, heated') + t(287, 80, '4 litres') + G.ln(180, 26, 180, 38, 'soft', 2) + G.ln(180, 112, 180, 124, 'soft', 2) + t(180, 138, 'where the piston was at first', 'soft'), 'The heated gas on the left has pushed the piston to the right', 152),
+      o: ['3', '4', '14', '9'], a: 1,
+      s: ['No heat reaches the right side, so it is compressed adiabatically: $PV^{1.5}$ stays constant.', 'The piston moves freely, so the right side also ends at $[27P|8]$.', '$([9|V_2])^{1.5} = [27|8]$, so $[9|V_2] = ([27|8])^{2/3} = [9|4]$.', '$V_2 = 4$ litres'],
+      tip: 'Only the right side changes adiabatically. The left side takes in heat, so $PV^{γ}$ does not hold there.' },
+    { id: 'jm26-0405s1-q33', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 33', les: 3,
+      q: ['Which of these statements are right?', 'A: The zeroth law gives the idea of temperature. B: The first law gives the idea of internal energy. C: In an isothermal expansion of an ideal gas, $ΔQ ≠ ΔW$. D: The product of an intensive and an extensive variable is extensive. E: The ratio of an extensive variable to the mass is extensive.'],
+      o: ['C, D and E only', 'A, B and C only', 'A, B and D only', 'B, C and D only'], a: 2,
+      s: ['A and B are right. This is what the two laws are for.', 'C is wrong: at constant temperature $ΔU = 0$ for an ideal gas, so $ΔQ = ΔW$.', 'D is right: $PV$ is an example. Double the system and the product doubles.', 'E is wrong: volume over mass is the same for a small and a large sample, so it is intensive.'],
+      tip: 'To test a variable, imagine two equal systems put together. Extensive variables double and intensive ones stay.' },
+    { id: 'ne20-e1-q141', ex: 'NEET', y: 2020, d: 'Booklet E1, question 141', les: 4,
+      q: 'Cylinders A and B of equal capacity are joined by a stopcock. A holds an ideal gas at standard temperature and pressure, and B is completely empty. The whole system is thermally insulated. The stopcock is suddenly opened. What kind of process is this?',
+      o: ['Isothermal', 'Adiabatic', 'Isochoric', 'Isobaric'], a: 1,
+      s: ['The system is insulated, so no heat goes in or out. That is what adiabatic means.', 'The gas pushes against nothing, so it does no work either. Its internal energy, and so its temperature at the end, is the same as before.', 'Still the temperature is not kept constant by a bath, and in between the gas is not in equilibrium. The key gives adiabatic.'],
+      tip: 'A free expansion is adiabatic, but $PV^{γ}$ = constant does not hold. That rule needs a slow change.' },
+    { id: 'ne22-r2-q4', ex: 'NEET', y: 2022, d: 'Booklet R2, question 4', les: 4,
+      q: 'An ideal gas goes through four different processes from the same initial state: adiabatic, isothermal, isobaric and isochoric. Which curve is the adiabatic one?', v: four(),
+      o: ['4', '1', '2', '3'], a: 2, sv: four(1),
+      s: ['Curve 4 is level: constant pressure. Curve 1 is upright: constant volume.', 'Curves 2 and 3 are the isothermal and the adiabatic change.', 'In an adiabatic expansion the gas also cools, so its pressure falls faster than at constant temperature.', 'The steeper curve is the adiabatic one: curve 2.'],
+      tip: 'At any point the adiabatic curve is $γ$ times as steep as the isothermal one.' },
+    { id: 'ne24-q1-q18', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 18', les: 5,
+      q: 'A gas is taken round the cycle abcda. How much work does the gas do along the path bc?', v: cyc,
+      o: ['Zero', '30 J', '−90 J', '−60 J'], a: 0,
+      s: ['Along bc the volume stays at 400 cm³. Only the pressure rises.', 'Work is $PΔV$, and $ΔV = 0$.', 'So the work along bc is zero.'],
+      tip: 'The other options belong to other paths: 30 J along ab, −90 J along cd and −60 J for the whole cycle.' },
+    { id: 'ne23-e3-q31', ex: 'NEET', y: 2023, d: 'Booklet E3, question 31', les: 7,
+      q: 'A Carnot engine has an efficiency of 50% when its source is at 327 °C. What is the temperature of the sink?',
+      o: ['27 °C', '15 °C', '100 °C', '200 °C'], a: 0,
+      s: ['Source: $327 + 273 = 600$ K.', '$η = 1 - [T_2|T_1]$, so $0.5 = 1 - [T_2|600]$ and $T_2 = 300$ K.', '$300 - 273 = 27$ °C'],
+      tip: 'Use kelvin in the formula and change back at the end. Half of 327 °C is a trap.' },
+    { id: 'ne22-w6-q16', ex: 'NEET', y: 2022, d: 'Re-exam of 4 September, booklet W6, question 16', les: 3,
+      q: 'An ideal gas follows the law $PV^2 = C$, with $C$ constant, from the state $(P_1, V_1, T_1)$ to the state $(P_2, V_2, T_2)$. Which statement is right?',
+      o: ['If $P_1 > P_2$, then $V_1 > V_2$', 'If $P_1 > P_2$, then $T_1 < T_2$', 'If $V_2 > V_1$, then $T_2 > T_1$', 'If $V_2 > V_1$, then $T_2 < T_1$'], a: 3,
+      s: ['Put $P = [nRT|V]$ into the law: $nRTV = C$. So $TV$ stays constant.', 'When the volume grows, the temperature falls.', 'So $V_2 > V_1$ gives $T_2 < T_1$.'],
+      tip: 'Write the law with the two variables that the options ask about.' }
+  ];
+}
+
+/* ===== ex12.js ===== */
+/* JEE and NEET questions for chapter 12: see ex01.js for the format */
+{
+  const { S, t, D, AR } = EX;
+  BOOK.find(c => c.id === '12').exam = [
+    { id: 'jm26-0402s2-q34', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 34', les: 1,
+      q: 'A mixture of carbon dioxide and oxygen has a volume of 8310 cm³, a temperature of 300 K, a pressure of 100 kPa and a mass of 13.2 g. How many moles of carbon dioxide and of oxygen are in it? Both behave like ideal gases. Take $R = 8.31$ J mol⁻¹ K⁻¹.',
+      o: ['0.15 and 0.18', '0.25 and 0.08', '0.21 and 0.12', '0.13 and 0.20'], a: 2,
+      s: ['Moles in all: $n = [PV|RT] = [10^{5} × 8310 × 10^{-6}|8.31 × 300] = [1|3] = 0.333$.', 'Let $x$ be the moles of CO₂ (44 g each). The rest is O₂ (32 g each).', 'Mass: $44x + 32(0.333 - x) = 13.2$.', '$12x = 2.53$, so $x = 0.21$. That leaves 0.12 for oxygen.'],
+      tip: 'All four options add up to 0.33. The gas law alone does not decide, so you need the mass as well.' },
+    { id: 'jm26-0404s1-q35', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 35', les: 1,
+      q: 'One gas has the temperature $T_1$, volume $V_1$ and pressure $P_1$. Another has $T_2$, $V_2$ and $P_2$. They are mixed, and the mixture has the pressure $P$ and the volume $V$. What is the temperature of the mixture?',
+      o: ['$[T_1 + T_2|2]$', '$[T_1T_2PV|T_2P_1V_1 + T_1P_2V_2]$', '$[T_2P_1V_1 + T_1P_2V_2|T_1T_2PV]$', '$[1|2]$ of the difference between $T_1$ and $T_2$'], a: 1,
+      s: ['The number of moles does not change: $n = n_1 + n_2$.', 'With $n = [PV|RT]$ for each: $[PV|T] = [P_1V_1|T_1] + [P_2V_2|T_2]$.', 'Put the right side over one line: $[PV|T] = [T_2P_1V_1 + T_1P_2V_2|T_1T_2]$.', '$T = [T_1T_2PV|T_2P_1V_1 + T_1P_2V_2]$'],
+      tip: 'Check the units. Option 3 is one over a temperature, so it cannot be right.' },
+    { id: 'jm26-0404s2-q33', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 33', les: 3,
+      q: ['Assertion A: If the average kinetic energy of H₂ and O₂ molecules, kept in two containers of different size, is the same, then their temperatures are the same.', 'Reason R: The rms speed of H₂ and O₂ molecules is the same at the same temperature.'],
+      o: AR, a: 2,
+      s: ['The average kinetic energy of a molecule depends only on the temperature: $[3|2]kT$ for its motion from place to place. A is true, whatever the size of the container.', 'The rms speed is $√{[3kT|m]}$, so it also depends on the mass.', 'At the same temperature H₂ molecules are 4 times as fast as O₂ molecules. R is false.'],
+      tip: 'Same temperature means the same energy, not the same speed.' },
+    { id: 'jm26-0406s1-q35', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 35', les: 1,
+      q: 'Two closed vessels of the same volume are joined by a narrow tube. Both hold air at 90 kPa and 400 K. One vessel is kept at 400 K, and the other is heated to 500 K. What is the final pressure in the vessels, in kPa?',
+      sv: S(G.re(40, 50, 110, 80, 'blue2', 'blue', 2.5) + G.re(210, 50, 110, 80, 'red2', 'red', 2.5) + G.re(148, 84, 64, 12, 'panel', 'ink', 1.5) + t(95, 95, '400 K') + t(265, 95, '500 K') + t(180, 34, 'the same pressure P in both') + G.ar(206, 112, 156, 112, 'green', 3) + t(180, 152, 'some air moves to the cooler side', 'green'), 'Two vessels joined by a tube, one at 400 K and one at 500 K', 166),
+      o: ['100', '120', '90', '105'], a: 0,
+      s: ['Air can pass through the tube, so in the end both vessels have the same pressure $P$. The amount of air stays the same.', 'Before: $n = [2 × 90V|400R]$. After: $n = [PV|400R] + [PV|500R]$.', '$[180|400] = P([1|400] + [1|500])$, so $0.45 = 0.0045P$.', '$P = 100$ kPa'],
+      tip: 'Not the volume of one vessel but the moles in both together stay constant.' },
+    { id: 'jm26-0406s2-q35', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 35', les: 5,
+      q: 'Two moles of an ideal monatomic gas at temperature $T$ are mixed with six moles of another ideal monatomic gas at temperature $2T$. What is the temperature of the mixture?',
+      o: ['$[5|2]T$', '$[5|4]T$', '$[7|2]T$', '$[7|4]T$'], a: 3,
+      s: ['No energy is lost, so the internal energies add up. For each gas $U = [3|2]nRT$.', '$2 × T + 6 × 2T = 8 × T_m$', '$T_m = [14T|8] = [7|4]T$'],
+      tip: 'The answer must lie between $T$ and $2T$, closer to $2T$ because more of the gas is hot.' },
+    { id: 'ne20-e1-q155', ex: 'NEET', y: 2020, d: 'Booklet E1, question 155', les: 6,
+      q: 'What is the mean free path in a gas whose molecules have the diameter $d$ and the number density $n$?',
+      o: ['$[1|√2 nπd]$', '$[1|√2 nπd^2]$', '$[1|√2 n^2πd^2]$', '$[1|√2 n^2π^2d^2]$'], a: 1,
+      s: ['A molecule hits every other one whose centre comes within the distance $d$. It sweeps out a tube with the cross-section $πd^2$.', 'On a path $l$ it meets $nπd^2l$ molecules, so without their motion the mean free path would be $[1|nπd^2]$.', 'The others move too, which brings the factor √2: $l = [1|√2 nπd^2]$.'],
+      tip: 'Check the units: $n$ is per volume and $d^2$ an area. Only $[1|nd^2]$ is a length.' },
+    { id: 'ne20-e1-q162', ex: 'NEET', y: 2020, d: 'Booklet E1, question 162', les: 4,
+      q: 'What is the average thermal energy of an atom of a monatomic gas? $k_B$ is the Boltzmann constant and $T$ the absolute temperature.',
+      o: ['$[1|2]k_BT$', '$[3|2]k_BT$', '$[5|2]k_BT$', '$[7|2]k_BT$'], a: 1,
+      s: ['A single atom can move along three directions, and that is all: 3 degrees of freedom.', 'Each of them has the average energy $[1|2]k_BT$.', 'Together: $[3|2]k_BT$.'],
+      tip: 'A rigid diatomic molecule can also turn about two axes. It has $[5|2]k_BT$.' },
+    { id: 'ne22-r2-q43', ex: 'NEET', y: 2022, d: 'Booklet R2, question 43', les: 0,
+      q: 'What volume would 4.5 kg of water fill if it could be a gas at standard temperature and pressure?',
+      o: ['5.6 m³', '$5.6 × 10^{6}$ m³', '$5.6 × 10^{3}$ m³', '$5.6 × 10^{-3}$ m³'], a: 0,
+      s: ['Water has 18 g in a mole: $[4500|18] = 250$ mol.', 'A mole of any ideal gas fills 22.4 litres at standard temperature and pressure.', '$250 × 22.4 = 5600$ litres = 5.6 m³'],
+      tip: 'One cubic metre is 1000 litres. Leaving the answer in litres leads to option 3.' },
+    { id: 'ne20-e1-q139', ex: 'NEET', y: 2020, d: 'Booklet E1, question 139', les: 1,
+      q: 'A cylinder holds hydrogen gas at a pressure of 249 kPa and a temperature of 27 °C. What is the density of the gas? Take $R = 8.3$ J mol⁻¹ K⁻¹.',
+      o: ['0.5 kg m⁻³', '0.2 kg m⁻³', '0.1 kg m⁻³', '0.02 kg m⁻³'], a: 1,
+      s: ['From $PV = [m|M]RT$ the density is $ρ = [PM|RT]$.', 'For hydrogen gas, H₂, $M = 2 × 10^{-3}$ kg mol⁻¹, and $T = 300$ K.', '$ρ = [249 × 10^{3} × 2 × 10^{-3}|8.3 × 300] = 0.2$ kg m⁻³'],
+      tip: 'Hydrogen gas is made of pairs of atoms. Using 1 g for a mole gives 0.1, which is an option.' },
+    { id: 'ne21-m1-q26', ex: 'NEET', y: 2021, d: 'Booklet M1, question 26', les: 3,
+      q: ['Match each quantity of a gas with its formula.', 'A: root mean square speed of the molecules. B: pressure of an ideal gas. C: average kinetic energy of a molecule. D: total internal energy of 1 mole of a diatomic gas.', 'P: $[1|3]nm v^2$, with the mean of $v^2$. Q: $√{[3RT|M]}$. R: $[5|2]RT$. S: $[3|2]k_BT$.'],
+      o: ['A-R, B-P, C-S, D-Q', 'A-Q, B-R, C-S, D-P', 'A-Q, B-P, C-S, D-R', 'A-R, B-Q, C-P, D-S'], a: 2,
+      s: ['The rms speed is $√{[3RT|M]}$: Q.', 'Pressure from collisions is $[1|3]nm$ times the mean of $v^2$: P.', 'The average kinetic energy of a molecule is $[3|2]k_BT$: S.', 'A diatomic gas has 5 degrees of freedom, so a mole has $[5|2]RT$: R.'],
+      tip: '$k_B$ goes with one molecule and $R$ with a mole.' }
+  ];
+}
+
+/* ===== ex13.js ===== */
+/* JEE and NEET questions for chapter 13: see ex01.js for the format */
+{
+  const { S, t, D, dim } = EX;
+  const disc = f => S(G.ln(70, 34, 290, 34, 'soft', 2.5) + G.ci(180, 104, 70, 'blue2', 'blue', 3) + G.dot(180, 34, 'red', 6) + G.dot(180, 104, 'ink', 4) + G.ln(180, 104, 250, 104, 'ink', 2) + t(215, 96, 'R') + t(180, 22, 'A', 'red') + t(284, 24, 'axis', 'soft') + (f ? G.ln(180, 34, 180, 104, 'green', 3) + t(172, 76, 'R', 'green', 'end') : ''), 'A disc of radius R hangs from an axis that touches its rim at A and lies in the plane of the disc', 186);
+  BOOK.find(c => c.id === '13').exam = [
+    { id: 'jm26-0402s2-q45', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 45', les: 3,
+      q: 'The position of a particle is $x = a sin(50t + [π|3])$ cm. At time $t_1$ it first comes to rest, and at time $t_2$ its acceleration is first zero. What are $t_1$ and $t_2$?',
+      o: ['$[π|300]$ s, $[π|75]$ s', '$[π|75]$ s, $[π|300]$ s', '$[π|300]$ s, $[π|25]$ s', '$[π|50]$ s, $[π|100]$ s'], a: 0,
+      s: ['It is at rest at the end of its swing, where the sine is 1: $50t_1 + [π|3] = [π|2]$.', '$50t_1 = [π|6]$, so $t_1 = [π|300]$ s.', 'The acceleration is zero in the middle, where the sine is 0. The next such place is $50t_2 + [π|3] = π$.', '$50t_2 = [2π|3]$, so $t_2 = [π|75]$ s.'],
+      tip: 'At rest at the ends, no acceleration in the middle. The particle starts between the two and first moves outwards.' },
+    { id: 'jm26-0404s1-q48', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 48', les: 3,
+      q: 'The velocity of a particle in simple harmonic motion along the x-axis follows $v^2 = 50 - x^2$, where $x$ is the displacement. Its time period is $[n|7]$ s. What is $n$? Take $π = [22|7]$.',
+      n: 44, tol: .3, ans: '44',
+      s: ['For simple harmonic motion $v^2 = ω^2(A^2 - x^2) = ω^2A^2 - ω^2x^2$.', 'Compare the terms with $x^2$: $ω^2 = 1$, so $ω = 1$ rad s⁻¹.', '$T = [2π|ω] = 2 × [22|7] = [44|7]$ s, so $n = 44$.'],
+      tip: 'The number in front of $x^2$ is $ω^2$. The 50 only tells you the amplitude, √50.' },
+    { id: 'jm26-0404s2-q35', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 35', les: 6,
+      q: 'A uniform disc of mass $M$ and radius $R$ can swing about the axis shown, which touches the disc at A and lies in its plane. What is the period of its small swings?', v: disc(),
+      o: ['$2π√{[5R|4g]}$', '$2π√{[2R|3g]}$', '$2π√{[3R|2g]}$', '$2π√{[3R|g]}$'], a: 0, sv: disc(1),
+      s: ['About a diameter the disc has $[1|4]MR^2$. The axis at A is parallel to a diameter, at the distance $R$.', '$I = [1|4]MR^2 + MR^2 = [5|4]MR^2$', 'A swinging body has the period $T = 2π√{[I|Mgd]}$, where $d = R$ is the distance from the axis to the centre of mass.', '$T = 2π√{[5R|4g]}$'],
+      tip: 'If the axis were at right angles to the disc, $I$ would be $[3|2]MR^2$. That is option 3.' },
+    { id: 'jm26-0406s1-q37', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 37', les: 2,
+      q: 'A particle in simple harmonic motion has the amplitude $A$ and a period of 5 s. How long does it take to go from $x = A$ to $x = [A|√2]$, in seconds?',
+      o: ['$[1|4]$', '$[5|4]$', '$[5|8]$', '$[3|8]$'], a: 2,
+      sv: S(G.ci(180, 104, 80, 'none', 'line', 2.5) + G.ln(90, 104, 280, 104, 'ink', 2) + G.arc(180, 104, 80, 0, 45, 'red', 4) + G.ln(180, 104, 260, 104, 'blue', 2.5) + G.ln(180, 104, 236.6, 47.4, 'blue', 2.5) + G.ln(236.6, 47.4, 236.6, 104, 'soft', 1.5, D) + G.dot(260, 104, 'red', 6) + G.dot(236.6, 47.4, 'red', 6) + G.arc(180, 104, 26, 0, 45, 'green', 2) + t(222, 90, '45°', 'green') + t(274, 122, 'A') + t(230, 124, 'A/√2'), 'The shadow of a point on a circle. While the point turns by 45 degrees the shadow goes from A to A over root 2', 196),
+      s: ['Start the clock at the end of the swing: $x = A cos ωt$.', '$cos ωt = [1|√2]$, so $ωt = [π|4]$. That is 45°, one eighth of a full turn.', '$t = [T|8] = [5|8]$ s'],
+      tip: 'Think of the point on the circle: 45° out of 360° is one eighth of the period.' },
+    { id: 'jm26-0408s2-q37', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 37', les: 4,
+      q: 'A mass $m$ on a spring oscillates with the frequency $ν_1$. The spring is cut to half its length, and the same mass now oscillates with the frequency $ν_2$. What is $[ν_2|ν_1]$?',
+      o: ['1', '2', '√2', '√3'], a: 2,
+      s: ['Under the same force half a spring stretches half as much. So its spring constant is twice as large: $2k$.', 'The frequency is $[1|2π]√{[k|m]}$.', '$[ν_2|ν_1] = √{[2k|k]} = √2$'],
+      tip: 'A shorter piece of a spring is stiffer. $k$ goes as one over the length.' },
+    { id: 'ne24-q1-q15', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 15', les: 1,
+      q: 'The motion of a particle is $x = 5 sin(πt + [π|3])$ m. What are its amplitude and its time period?',
+      o: ['5 cm, 2 s', '5 m, 2 s', '5 cm, 1 s', '5 m, 1 s'], a: 1,
+      s: ['Compare with $x = A sin(ωt + φ)$.', '$A = 5$ m and $ω = π$ rad s⁻¹.', '$T = [2π|ω] = [2π|π] = 2$ s'],
+      tip: 'Read the unit of $x$ in the question. The number 5 alone is in two of the wrong options.' },
+    { id: 'ne24-q1-q38', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 38', les: 6,
+      q: 'The bob of a simple pendulum is made three times as heavy and the string is cut to half its length. The new period is $[x|2]$ times the old one. What is $x$?',
+      o: ['√3', '√2', '2√3', '4'], a: 1,
+      s: ['The period $T = 2π√{[L|g]}$ does not depend on the mass.', 'With half the length: $T_2 = T√{[1|2]} = [T|√2]$.', '$[1|√2] = [√2|2]$, so $x = √2$.'],
+      tip: 'Mass never enters the period of a simple pendulum. The factor three is there to mislead you.' },
+    { id: 'ne22-r2-q44', ex: 'NEET', y: 2022, d: 'Booklet R2, question 44', les: 6,
+      q: 'Two pendulums, 121 cm and 100 cm long, start to swing. At some instant both are at the mean position in the same phase. After how many swings of the shorter one are they next in phase at the mean position?',
+      o: ['8', '11', '9', '10'], a: 1,
+      s: ['The periods go as the square roots of the lengths: $√{121} : √{100} = 11 : 10$.', 'They are in phase again when the shorter one has made one swing more than the longer one.', '$n × 10 = (n - 1) × 11$, so $n = 11$.'],
+      tip: 'The shorter pendulum is the faster one, so it makes the larger number of swings: 11 against 10.' },
+    { id: 'ne21-m1-q10', ex: 'NEET', y: 2021, d: 'Booklet M1, question 10', les: 4,
+      q: 'A force of 10 N stretches a spring by 5 cm. A mass of 2 kg is hung from it and set swinging. What is the period of the oscillation?',
+      o: ['0.0628 s', '6.28 s', '3.14 s', '0.628 s'], a: 3,
+      s: ['Spring constant: $k = [10|0.05] = 200$ N m⁻¹.', '$T = 2π√{[m|k]} = 2π√{[2|200]}$', '$T = 2π × 0.1 = 0.628$ s'],
+      tip: 'Change 5 cm to 0.05 m first. With 5 in its place the spring would be a hundred times too soft.' },
+    { id: 'ne20-e1-q145', ex: 'NEET', y: 2020, d: 'Booklet E1, question 145', les: 3,
+      q: 'What is the phase difference between the displacement and the acceleration of a particle in simple harmonic motion?',
+      o: ['$π$ rad', '$[3π|2]$ rad', '$[π|2]$ rad', 'Zero'], a: 0,
+      s: ['Displacement: $x = A cos ωt$.', 'Acceleration: $a = -ω^2x = -ω^2A cos ωt$.', 'A minus sign is the same as a shift by half a turn: $-cos ωt = cos(ωt + π)$. The phase difference is $π$.'],
+      tip: 'The velocity lies in between. It is $[π|2]$ ahead of the displacement and $[π|2]$ behind the acceleration.' }
+  ];
+}
+
+/* ===== ex14.js ===== */
+/* JEE and NEET questions for chapter 14: see ex01.js for the format */
+{
+  const { S, t, D, dim } = EX;
+  /* the standing wave in a pipe drawn from x0 to x1 between y-h and y+h: a node at x0 and an antinode at x1 */
+  const quarter = (x0, x1, y, h, c = 'blue') => [1, -1].map(k => G.pl(Array.from({ length: 21 }, (_, i) => [x0 + (x1 - x0) * i / 20, y + k * h * Math.sin(i / 20 * Math.PI / 2)]), c, 2.5)).join('');
+  BOOK.find(c => c.id === '14').exam = [
+    { id: 'jm26-0402s1-q35', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 35', les: 1,
+      q: 'A wave is described by $y = 5 cos π(200t - [x|150])$, where $x$ and $y$ are in centimetres and $t$ in seconds. What is the speed of the wave, in m s⁻¹?',
+      o: ['120', '150', '200', '300'], a: 3,
+      s: ['Speed = number in front of $t$ ÷ number in front of $x$.', '$v = [ω|k] = [200π|π/150] = 200 × 150 = 30000$ cm s⁻¹', 'This is 300 m s⁻¹.'],
+      tip: '$x$ is in centimetres here, so the speed first comes out in cm s⁻¹.' },
+    { id: 'jm26-0405s1-q48', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 48', les: 1,
+      q: 'A transverse wave on a string is given by $y = 3 sin(36t + 0.018x + [π|4])$, with $x$ and $y$ in cm and $t$ in seconds. What is the least distance between two successive crests, in cm, to the nearest whole number? Take $π = 3.14$.',
+      n: 349, tol: 1.01, ans: '349 cm',
+      s: ['The distance between two crests is the wavelength.', 'The number in front of $x$ is $k = [2π|λ] = 0.018$ cm⁻¹.', '$λ = [6.28|0.018] = 348.9$ cm, so 349 cm.'],
+      tip: 'The 36 and the $[π|4]$ play no part. The wavelength comes from the number in front of $x$ alone.' },
+    { id: 'jm25-0403s2-q27', ex: 'JEE Main', y: 2025, d: '3 April, shift 2, question 27', les: 7,
+      q: 'Two air columns, both closed at one end, are 100 cm and 120 cm long. Sounded together in their lowest modes, they give 15 beats per second. What is the speed of sound in them?',
+      o: ['335 m s⁻¹', '370 m s⁻¹', '340 m s⁻¹', '360 m s⁻¹'], a: 3,
+      s: ['A column closed at one end has the lowest frequency $f = [v|4L]$.', 'Beats: $[v|4 × 1] - [v|4 × 1.2] = 15$.', '$[v|4](1 - [5|6]) = [v|24] = 15$', '$v = 360$ m s⁻¹'],
+      tip: 'The shorter column has the higher note. The beats are the difference of the two frequencies.' },
+    { id: 'jm25-0407s1-q26', ex: 'JEE Main', y: 2025, d: '7 April, shift 1, question 26', les: 7,
+      q: 'Two harmonic waves moving in the same direction add up to $x = a cos(1.5t) cos(50.5t)$, with $t$ in seconds. What is the period of the beats, to the nearest whole number?',
+      o: ['6 s', '4 s', '1 s', '2 s'], a: 3,
+      sv: (() => { const c = chart(0, 6, -1.2, 1.2, 't (s)', 'x/a', 360, 180), n = 700; return S(c.g + c.pts(Array.from({ length: n + 1 }, (_, i) => { const u = 6 * i / n; return [u, Math.cos(1.5 * u) * Math.cos(50.5 * u)]; }), 'blue', 1.2) + [1, -1].map(k => c.fn(u => k * Math.cos(1.5 * u), 'red', 2, 0, 6)).join(''), 'A fast oscillation whose size grows and fades about every 2.1 seconds', 180); })(),
+      s: ['Write the product as a sum: $cos 1.5t cos 50.5t = [1|2](cos 52t + cos 49t)$.', 'The two angular frequencies are 52 and 49 rad s⁻¹. Their difference is 3 rad s⁻¹.', 'Period of the beats: $[2π|3] = 2.1$ s, which is 2 s to the nearest whole number.'],
+      tip: 'The factor $cos 1.5t$ has the period 4.2 s, but it is loudest twice in that time: at +1 and at −1.' },
+    { id: 'jm25-0404s1-q41', ex: 'JEE Main', y: 2025, d: '4 April, shift 1, question 41', les: 6,
+      q: 'A closed organ pipe is filled with water to $[1|5]$ of its volume. By how much does its fundamental frequency change?',
+      sv: S(G.pl([[70, 30], [70, 180], [120, 180], [120, 30]], 'ink', 3) + G.pl([[230, 30], [230, 180], [280, 180], [280, 30]], 'ink', 3) + G.re(231, 150, 48, 29, 'blue2', 'none', 0) + [[95, 180], [255, 150]].map(([x, y0]) => [1, -1].map(k => G.pl(Array.from({ length: 21 }, (_, i) => [x + k * 21 * Math.sin(i / 20 * Math.PI / 2), y0 - (y0 - 30) * i / 20]), 'red', 2.5)).join('')).join('') + dim(142, 180, 142, 30, 'L', 14, 4) + dim(302, 150, 302, 30, '4L/5', 24, 4), 'The same pipe empty and with water up to one fifth. The air column gets shorter', 196),
+      o: ['25%', '20%', '−20%', '−25%'], a: 0,
+      s: ['Water at the bottom acts as a new closed end. The air column is now $[4|5]L$ long.', 'For a pipe closed at one end $f = [v|4L]$, so $f_2 = [v|4 × (4/5)L] = [5|4]f$.', 'The frequency rises by $[1|4]$, which is 25%.'],
+      tip: 'The length falls by 20%, but the frequency rises by 25%. One over 0.8 is 1.25.' },
+    { id: 'ne20-e1-q147', ex: 'NEET', y: 2020, d: 'Booklet E1, question 147', les: 7,
+      q: 'Two guitar strings A and B of the same material are slightly out of tune and give 6 beats per second. When the tension in B is slightly decreased, the beats rise to 7 per second. A has a frequency of 530 Hz. What was the frequency of B at first?',
+      o: ['523 Hz', '524 Hz', '536 Hz', '537 Hz'], a: 1,
+      s: ['6 beats per second mean that B has 524 Hz or 536 Hz.', 'Less tension lowers the frequency of B.', 'From 536 it would come closer to 530, and the beats would get fewer. From 524 it moves away, and the beats grow to 7.', 'So B had 524 Hz.'],
+      tip: 'Beats give only the difference. A small change of one string tells you the side.' },
+    { id: 'ne22-r2-q24', ex: 'NEET', y: 2022, d: 'Booklet R2, question 24', les: 2,
+      q: 'The tension in a stretched string is doubled. What is the ratio of the first and the final speed of a transverse wave along the string?',
+      o: ['1 : 2', '1 : 1', '√2 : 1', '1 : √2'], a: 3,
+      s: ['The speed on a string is $v = √{[T|μ]}$.', 'The mass per length $μ$ stays the same, so $v$ goes as $√{T}$.', '$v_1 : v_2 = √{T} : √{2T} = 1 : √2$'],
+      tip: 'Mind the order: first over final. Option 3 has the right numbers the wrong way round.' },
+    { id: 'ne23-e3-q15', ex: 'NEET', y: 2023, d: 'Booklet E3, question 15', les: 6,
+      q: 'An open organ pipe and a closed one have the same length. What is the ratio of their fundamental frequencies, open to closed?',
+      sv: S(G.ln(60, 40, 300, 40, 'ink', 3) + G.ln(60, 84, 300, 84, 'ink', 3) + [1, -1].map(k => G.pl(Array.from({ length: 31 }, (_, i) => [60 + 8 * i, 62 + k * 18 * Math.cos(i / 30 * Math.PI)]), 'red', 2.5)).join('') + G.pl([[300, 130], [60, 130], [60, 174], [300, 174]], 'ink', 3) + quarter(60, 300, 152, 18, 'red') + t(180, 26, 'open: half a wavelength') + t(180, 116, 'closed: a quarter of a wavelength'), 'In the open pipe half a wavelength fits, in the closed pipe a quarter', 188),
+      o: ['1 : 2', '2 : 1', '1 : 3', '3 : 1'], a: 1,
+      s: ['Open pipe: half a wavelength fits in, so $f = [v|2L]$.', 'Closed pipe: a quarter of a wavelength fits in, so $f = [v|4L]$.', 'The ratio is $[1|2] : [1|4] = 2 : 1$.'],
+      tip: 'Close one end of a pipe with your hand and its note drops by an octave.' },
+    { id: 'ne25-c47-q3', ex: 'NEET', y: 2025, d: 'Booklet 47, question 3', les: 6,
+      q: 'A pipe open at both ends has the fundamental frequency $f$ in air. It is dipped upright into water so that half of it is under water. What is the fundamental frequency of the air column now?',
+      o: ['$2f$', '$[f|2]$', '$f$', '$[3f|2]$'], a: 2,
+      s: ['Open pipe: $f = [v|2L]$.', 'The water closes the lower end, and an air column of the length $[L|2]$ is left.', 'For a pipe closed at one end: $f_2 = [v|4(L/2)] = [v|2L] = f$.'],
+      tip: 'Two changes happen at once. Half the length doubles the note, and the closed end halves it again.' },
+    { id: 'ne22-w6-q48', ex: 'NEET', y: 2022, d: 'Re-exam of 4 September, booklet W6, question 48', les: 3,
+      q: 'An organ pipe filled with a gas at 27 °C sounds at 400 Hz in its fundamental mode. What is its fundamental frequency when it is filled with the same gas at 90 °C?',
+      o: ['512 Hz', '420 Hz', '440 Hz', '484 Hz'], a: 2,
+      s: ['The length of the pipe stays the same, so the frequency goes as the speed of sound.', 'The speed of sound goes as $√{T}$, with $T$ in kelvin: 300 K and 363 K.', '$f_2 = 400√{[363|300]} = 400√{1.21} = 400 × 1.1 = 440$ Hz'],
+      tip: 'Change to kelvin first. Then the ratio is 1.21, whose root you can see at once.' }
+  ];
+}
+
 /* ===== app ===== */
 /* ---------- self check: plays the whole app by touch, in a phone-sized copy with its own store ----------
    work(win, o) drives a copy of the app the way a finger does and returns { log, bad }. o.wait(seconds) lets time pass; o.real is false in the stand-in used by the tests. */
 async function work(win, o) {
-  const d = win.document, log = [], bad = [], n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, clocks: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|\bnull\b(?! vector)|Infinity|\[object/;
+  const d = win.document, log = [], bad = [], n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, clocks: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0, exam: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|\bnull\b(?! vector)|Infinity|\[object/;
   let at = '', here = '', errs = 0; const did = new Set(), no = (...a) => { const t = at + (here && ` [${here}]`) + ': ' + a.join(' '); if (bad.includes(t)) return; bad.push(t); o.note && o.note(t, true); }, ok = (c, ...a) => { if (!c) no(...a); return c; }, say1 = t => { log.push(t); o.note && o.note(t); };
   const X = () => win.trial(), $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
   win.onerror = m => { errs++; no('error', m); };
@@ -2004,12 +2870,15 @@ async function work(win, o) {
     if (real) { const r = h.getBoundingClientRect(); ok(r.width >= 38, 'small handle', id, Math.round(r.width)); el = d.elementFromPoint(a, b); if (!ok(el && el.closest('.hd'), 'handle covered', id)) return; }
     ev(el, 'pointerdown', a, b); for (let i = 1; i <= 8; i++) { ev($('#wid .pic'), 'pointermove', a + (p - a) * i / 8, b + (q - b) * i / 8); if (real) await wait(.016); } ev($('#wid .pic'), 'pointerup', p, q);
   };
-  const go = async h => { if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
+  /* a browser drops page changes after about 200 in ten seconds, so the check stays well under that */
+  const nav = []; if (real) win.addEventListener('hashchange', () => nav.push(Date.now()));
+  const calm = async () => { while (real && nav.filter(t => t > Date.now() - 1e4).length > 110) await wait(.25); };
+  const go = async h => { await calm(); if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
   const clean = what => {
     const t = $('#app').textContent; ok(!JUNK.test(t), 'junk text', what, (t.match(/.{0,30}([^A-Za-z]NaN(?![a-zO])|undefined|\bnull\b|Infinity|\[object).{0,20}/) || [''])[0]); if (!real) return;
     const W = win.innerWidth; ok(d.documentElement.scrollWidth <= W, 'page wider than the screen', what, d.documentElement.scrollWidth, W);
     for (const s of $$('#app .pic svg, #app .fig svg')) { const r = s.getBoundingClientRect(); for (const e of s.querySelectorAll('text')) { const q = e.getBoundingClientRect(); if (q.width && (q.left < r.left - 3 || q.right > r.right + 3 || q.top < r.top - 4 || q.bottom > r.bottom + 4)) no('label outside its picture', what, e.textContent); } }
-    for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .out dd, #app .out dt')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
+    for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .tabs a, #app .kinds a, #app .nums a, #app .out dd, #app .out dt')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
   };
   const pic = () => ($('#wid .pic')?.innerHTML || '') + ($('#wid .out')?.innerHTML || '');
   const ctl = () => X().cur.controls(), ctlEl = (i, k) => $(k == null ? `#wid .ctl [data-i="${i}"]` : `#wid .ctl button[data-i="${i}"][data-k="${k}"]`);
@@ -2039,7 +2908,7 @@ async function work(win, o) {
     const root = $(box), norm = s => { const e = d.createElement('div'); e.innerHTML = T(s); return e.innerHTML; }; n.answers++; ok(!q.v || root.querySelector('.fig svg'), 'picture missing');
     const bs = [...root.querySelectorAll('.ops button')], a = norm(q.o[0]); ok(bs.length === 4, 'four options'); return tap(bs.find(b => (b.firstElementChild.innerHTML === a) === right), 'option');
   };
-  const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
+  const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'exam', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
   const PART = {
     async lessons() { for (const c of book) for (let i = 0; i < c.lessons.length; i++) {
       const l = c.lessons[i], was = bad.length; await go(`ch${c.id}-study-${i + 1}`); clean('at start'); await widget(); ok($('#wid .pic svg') || $('#wid .out')?.textContent, 'widget is empty');
@@ -2057,23 +2926,36 @@ async function work(win, o) {
       const was = bad.length; await go(`ch${c.id}-game`); at = `game ${c.id} ${mode}`; await tap($('#go') || $('#again'), 'start'); let left = 0;
       for (let k = 0; k < 13 && $('#ask'); k++) { const r = X().run, st = r.st; ok(st === Math.floor(k / 2), 'stage order'); if (k === 1) await tap($('#ask [data-hint]'), 'hint'); clean('stage ' + (st + 1)); await answer(r.q, mode === 'win'); await wait(.02); ok($('#ask .sol li'), 'no solution'); left = X().run.hearts; await tap($('#ask .fb button'), 'next'); await wait(.02); }
       const t = $('#app').textContent; ok(mode === 'win' ? /You reached the flag/.test(t) && X().P.stars[c.id] === 3 && left === 3 : /Out of hearts/.test(t) && left === 0, 'end of game'); ok($$('.res > div').length, 'accuracy list'); clean('result'); n.games++; say1(`Game ${c.id}, ${mode === 'win' ? 'all right, 3 stars' : 'all wrong, out of hearts'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
+    /* every JEE or NEET question: wrong, tried again, right, then only shown; the marks, the links and the switch between the exams */
+    async exam() { for (const c of book) { const L = c.exam; await go(`ch${c.id}-exam`); ok($$('.tabs a').length === (L ? 4 : 3), 'tabs'); if (!L) { ok($('.les'), 'no questions, so the lessons should show'); continue; }
+      const mark = i => (X().P.exam || {})[L[i].id], K = [...new Set(L.map(q => q.ex.split(' ')[0]))], of = q => q.ex.split(' ')[0]; if (X().P.exam) for (const q of L) delete X().P.exam[q.id];
+      for (let i = 0; i < L.length; i++) { const q = L[i], was = bad.length, set = L.filter(x => of(x) === of(q)); await go(`ch${c.id}-exam-${i + 1}`);
+        const give = async right => { if (q.o) return tap($$('.ops button')[right ? q.a : (q.a + 1 + i % (q.o.length - 1)) % q.o.length], 'option'); const f = $('#num'), type = async v => { f.value = v; await tap($('.typed button'), 'check'); await wait(.02); }; if (!right) { await type(''); ok(/Type a number/.test($('.typed .say').textContent) && !$('.sol'), 'an empty answer is taken'); } await type(right ? String(q.n).replace('.', i % 2 ? '.' : ',') : String(q.n * 2 + 1)); };
+        const sol = (re, what) => { ok(re.test($('.fb h3')?.textContent), what); ok($$('.fb li').length === q.s.length && q.s.length > 1, 'steps', what); ok($('.fb .tip'), 'reminder', what); ok(!$$('.ops button, .typed button, .typed input').some(b => !b.disabled), 'can still be answered', what); ok(!q.o || $$('.ops .yes').length === 1 && $$('.ops button')[q.a].classList.contains('yes'), 'right option not shown', what); clean(what); };
+        ok($('.ques h2').textContent === `${q.ex} ${q.y || 'level'}`, 'heading'); ok($('.kinds [aria-current]')?.textContent === of(q) || K.length === 1, 'exam not marked'); ok($$('.nums a').length === set.length && +$('.nums [aria-current]').textContent === set.indexOf(q) + 1, 'number strip'); ok(!q.v || $('.ques .fig svg'), 'picture missing'); clean('question');
+        await give(false); await wait(.02); sol(/^Not this time$/, 'wrong answer'); ok(mark(i) === 0 && $('.nums [aria-current]').classList.contains('no'), 'wrong answer not kept'); await tap($('[data-again]'), 'try again');
+        const xp = X().P.xp; await give(true); await wait(.02); sol(/^Correct$/, 'right answer'); ok(mark(i) === 1 && $('.nums [aria-current]').classList.contains('ok') && X().P.xp === xp + 15, 'right answer not kept'); await tap($('[data-again]'), 'try again');
+        await tap($('[data-show]'), 'show the answer'); await wait(.02); sol(/^The answer$/, 'answer shown'); ok(mark(i) === 1 && X().P.xp === xp + 15, 'looking at the answer changed the mark'); const les = $('.fb a').getAttribute('href'), to = $('#end a').getAttribute('href'); await tap($('.fb a'), 'lesson link'); await wait(.05); ok(win.location.hash === les && $('.les h2').textContent === (e => { e.innerHTML = T(c.lessons[q.les].t); return e.textContent; })(d.createElement('div')), 'lesson link', les);
+        await go(`ch${c.id}-exam-${i + 1}`); await tap($('#end a'), 'next question'); await wait(.05); ok(win.location.hash === to && ($('.ques') || to === '#home'), 'next', to); n.exam++; say1(`Exam question ${c.id}.${i + 1}, ${q.ex} ${q.y || 'level'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); }
+      const was = bad.length; at = `exam ${c.id} links`; for (const k of K.length > 1 ? K.concat(K) : []) { await go(`ch${c.id}-exam`); await tap($$('.kinds a').find(a => a.textContent === k), 'exam ' + k); await wait(.05); ok($('.kinds [aria-current]').textContent === k && $('.ques h2').textContent.startsWith(k), 'exam ' + k); await go('home'); await go(`ch${c.id}-exam`); ok($('.ques h2').textContent.startsWith(k), 'last exam not remembered', k); for (let j = 0; j < $$('.nums a').length; j++) { await tap($$('.nums a')[j], 'number ' + (j + 1)); await wait(.05); ok(+$('.nums [aria-current]').textContent === j + 1, 'number ' + (j + 1)); } }
+      await go('home'); const b = $(`a[href="#ch${c.id}-exam"]`); ok(b && b.textContent.includes(`${L.length}/${L.length}`), 'card count', b && b.textContent); clean('home'); await tap(b, 'card button'); await wait(.05); ok($('.ques'), 'card button'); say1(`Exam questions of ${c.id}: ${L.length}, links ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
     async vault() { const was = bad.length; await go('vault'); clean('vault'); const all = $$('.vault article').length, q = $('#vq'), type = async t => { q.value = t; q.dispatchEvent(o.event ? o.event('input') : new win.Event('input', { bubbles: true })); await wait(.02); }; for (const t of ['momentum', 'latent', 'escape']) { await type(t); const k = $$('.vault article').length; ok(k > 0 && k < all, 'search', t, k); } await type('zzz'); ok(/Nothing/.test($('#vn').textContent), 'empty search'); await type('');
       const hrefs = $$('.vault a').map(a => a.getAttribute('href')); for (let i = 0; i < hrefs.length; i += o.every || 1) { await go('vault'); await tap($$('.vault a')[i], 'jump to lesson'); for (let z = 0; z < 40 && !$('.les h2'); z++) await wait(.02); ok(win.location.hash === hrefs[i] && $('.les h2'), 'vault link', hrefs[i]); n.links++; } say1(`Vault: ${all} cards, ${n.links} links ${bad.length > was ? 'PROBLEM' : 'fine'}`); },
     async arena() { for (const mode of ['all right', 'half right', 'stopped early']) { const was = bad.length; await go('arena'); at = 'arena ' + mode; if ($('#again')) { await tap($('#again'), 'again'); await wait(.03); } await tap($('#go'), 'start'); await wait(.03); const b = X().boss, N = b.qs.length; let r = 0;
       for (let i = 0; i < N; i++) { if (mode === 'stopped early' && i === 3) { await tap($('#quit'), 'finish'); await wait(.05); await tap($('dialog [data-n]'), 'cancel'); await wait(.05); ok($('#ask'), 'carry on'); await tap($('#quit'), 'finish'); await wait(.05); await tap($('dialog [data-y]'), 'yes'); break; } ok(/left/.test($('#tm').textContent), 'clock'); clean('question'); const y = mode !== 'half right' || i % 2 === 0; await answer(b.qs[i], y); r += y; const el = $('#ask'); for (let z = 0; z < 60 && el.isConnected; z++) await wait(.02); }
       await wait(.1); const p = Math.round(r / N * 100); ok($('.big')?.textContent === grade(p), 'grade', $('.big')?.textContent, p); ok($$('.sol').length === N - r, 'missed solutions'); clean('grade'); n.arena++; say1(`Arena, ${mode}: ${N} questions, grade ${$('.big')?.textContent} ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
-    async saving() { if (!o.reload) return; const was = JSON.stringify(X().P); win = await o.reload(); const now = JSON.stringify(win.trial().P); at = 'saving'; ok(was === now && was.length > (o.only ? 40 : 200), 'progress lost on reload'); say1(`Reload: ${was === now ? 'progress kept' : 'PROBLEM'}`); }
+    async saving() { if (!o.reload) return; const was = JSON.stringify(X().P); win = await o.reload(); const now = JSON.stringify(win.trial().P); at = 'saving'; ok(was === now && was.length > (o.parts || o.only ? 40 : 200), 'progress lost on reload'); say1(`Reload: ${was === now ? 'progress kept' : 'PROBLEM'}`); }
   };
   for (const p of parts) { try { await PART[p](); } catch (e) { no('stopped', e.stack || e); } }
   return { log, bad, n, did };
 }
 function selfCheck() {
-  app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Chapter"><span>Chapter</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
+  app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, exam question, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'exam', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Chapter"><span>Chapter</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
   const pick1 = { w: '375', p: 'everything', u: 'all' }; app.querySelector('.ctl').onclick = e => { const b = e.target.closest('button'); if (!b) return; for (const k of ['w', 'p', 'u']) if (b.dataset[k]) { pick1[k] = b.dataset[k]; app.querySelectorAll(`[data-${k}]`).forEach(x => x.setAttribute('aria-pressed', x === b)); } };
   $('#go').onclick = async () => {
-    $('#go').disabled = true; $('#rep').textContent = 'Nothing found so far.'; const st = $('#st'), rep = $('#rep'), box = $('#fr'), t0 = Date.now(); try { localStorage.removeItem(KEY + '-trial'); } catch { }
+    $('#go').disabled = true; $('#rep').textContent = 'Nothing found so far.'; const st = $('#st'), rep = $('#rep'), box = $('#fr'), t0 = Date.now(); try { localStorage.removeItem(KEY + '-trial' + pick1.w); } catch { }
     const f = document.createElement('iframe'); f.title = 'The app at phone size'; f.style.cssText = `width:${pick1.w}px;height:680px`; const load = () => new Promise((yes, stop) => { let k = 0; const t = setInterval(() => { let w = null; try { w = f.contentWindow.trial && f.contentWindow; } catch { } if (w) { clearInterval(t); yes(w); } else if (++k > 100) { clearInterval(t); stop(Error('This copy of the app cannot open a second copy of itself. Use the page on the Study site.')); } }, 100); });
-    f.src = location.pathname + '?trial=' + Date.now(); box.innerHTML = ''; box.append(f); let lines = 0;
+    f.src = location.pathname + `?trial=${Date.now()}&w=${pick1.w}`; box.innerHTML = ''; box.append(f); let lines = 0;
     try {
       const w = await load(), r = await work(w, { wait: s => new Promise(r => setTimeout(r, s * 1000)), parts: pick1.p === 'everything' ? null : [pick1.p, 'saving'], only: pick1.u === 'all' ? null : [pick1.u], every: pick1.p === 'vault' ? 1 : 9, note: (t, b) => { st.textContent = `${++lines}. ${t.slice(0, 90)}`; if (b) rep.textContent = (rep.textContent.startsWith('Nothing') ? '' : rep.textContent + '\n') + t; }, reload: async () => { f.contentWindow.trial = null; f.contentWindow.location.reload(); await new Promise(r => setTimeout(r, 300)); return load(); } });
       rep.textContent = `${r.bad.length ? r.bad.length + ' PROBLEMS' : 'NO PROBLEMS'} at ${pick1.w} px, ${pick1.p}, chapter ${pick1.u}, ${Math.round((Date.now() - t0) / 1000)} s\n${Object.entries(r.n).map(e => e.join(' ')).join(', ')}\n${r.bad.join('\n')}\n\n${r.log.join('\n')}`; st.textContent = 'Finished'; window.checkDone = r;
@@ -2082,7 +2964,7 @@ function selfCheck() {
   };
 }
 /* ---------- saved progress ---------- */
-const TITLE = 'NCERT Class 11 Physics', TRIAL = /[?&]trial\b/.test(location.search || ''), KEY = 'ncert-physics-11-studio' + (TRIAL ? '-trial' : ''); // the self check plays in its own store
+const TITLE = 'NCERT Class 11 Physics', TRIAL = /[?&]trial\b/.test(location.search || ''), KEY = 'ncert-physics-11-studio' + (TRIAL ? '-trial' + (location.search.match(/&w=(\d+)/) || ['', ''])[1] : ''); // the self check plays in its own store
 const FRESH = () => ({ xp: 0, lessons: {}, missions: {}, stars: {}, high: {}, streak: 0, best: 0, boss: null, sound: true, last: '' });
 let P = FRESH();
 try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { }
@@ -2117,6 +2999,8 @@ const doneLessons = c => c.lessons.filter((_, i) => P.lessons[c.id + '-' + i]).l
 const doneMissions = c => c.lab.mis.filter((_, i) => P.missions[c.id + '-' + i]).length;
 const labDone = c => doneMissions(c) === c.lab.mis.length;
 const progress = c => (doneLessons(c) + (labDone(c) ? 1 : 0) + (P.stars[c.id] || 0)) / (c.lessons.length + 4) * 100;
+const EXAMS = ['JEE', 'NEET']; // the exams this app's subject is part of: ['JEE'] in the Maths apps, ['NEET'] in the Biology apps
+const kindOf = q => q.ex.split(' ')[0], markOf = q => (P.exam || {})[q.id], solved = c => c.exam.filter(q => markOf(q) === 1).length; // a mark is 1 once solved, 0 after a wrong answer
 const name = c => `Chapter ${c.id}`;
 const sum = a => a.reduce((x, y) => x + y, 0);
 const app = document.getElementById('app'), $ = s => app.querySelector(s);
@@ -2171,7 +3055,7 @@ function home() {
   const go = P.last && ch(P.last.split('-')[0].slice(2)) ? P.last : `ch${BOOK[0].id}-study-1`;
   app.innerHTML = `<div class="bug roll">${['><a', ...Array(8).fill(' aria-hidden="true"><a tabindex="-1"')].map(k => `<p class="wrap"${k.replace('><a', '>For bug report and feedback please write to <a')} href="mailto:ssubash130@gmail.com?subject=Bug%20report%20or%20feedback%20on%20the%20Class%2011%20Physics%20app">ssubash130@gmail.com</a></p>`).join('')}</div><section class="hero"><div class="wrap"><div><h1>${TITLE}: Interactive Study &amp; Game Studio</h1><p>Every chapter of the book in three steps: study it by moving things, run it in the lab, then win its game.</p><a class="go" href="#${go}">${P.last ? 'Carry on' : 'Start chapter 1'}</a></div>${heroPic}</div></section>
 <section class="stats" aria-label="Your progress"><div class="wrap"><div><b>${P.xp}</b><span>Total XP</span></div><div><b>${Math.round(D / L * 100)}%</b><span>Study done, ${D} of ${L} lessons</span></div><div><b>${S}/${BOOK.length * 3}</b><span>Stars earned</span></div><div><b>${rank()}</b><span>Rank, best streak ${P.best}</span></div></div></section>
-<div class="wrap"><section class="sec"><h2>Chapters</h2><p>Each card shows your lessons, lab missions and game stars.</p><div class="cards">${BOOK.map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}</div></article>`).join('')}</div>
+<div class="wrap"><section class="sec"><h2>Chapters</h2><p>Each card shows your lessons, lab missions and game stars.</p><div class="cards">${BOOK.map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}${c.exam ? `<a class="btn quiet exb" href="#ch${c.id}-exam">${EXAMS.join('/')} questions <small>${solved(c)}/${c.exam.length}</small></a>` : ''}</div></article>`).join('')}</div>
 <div class="duo"><div class="slab"><h2>Reference vault</h2><p>${sum(BOOK.map(c => c.vault.length))} formulas, laws, definitions and constants, each linked to its lesson.</p><a class="btn" href="#vault">Search the vault</a></div><div class="slab r"><h2>Final arena</h2><p>${BOOK.length * 2} questions against the clock, two from every chapter.${P.boss ? ` Your best grade is <b>${P.boss.g}</b> (${P.boss.p}%).` : ''}</p><a class="btn" href="#arena">Enter the arena</a></div></div></section></div>
 <footer><div class="wrap row"><span>Follows NCERT Physics, Textbook for Class XI, Parts I and II (2026-27). An independent study aid, not an NCERT product. Progress is saved in this browser only.</span><a class="btn quiet" href="#check">Check it on this device</a><button type="button" class="btn quiet" id="reset">Reset progress</button></div></footer>`;
   runLine($('.bug'));
@@ -2183,7 +3067,7 @@ function confirmBox(t, p, yes, then) {
 }
 
 /* ---------- chapter ---------- */
-const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Chapter steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game']].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
+const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Chapter steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game'], ...(c.exam ? [['exam', EXAMS.join('/')]] : [])].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
 function study(c, n) {
   if (n == null) { n = c.lessons.findIndex((_, i) => !P.lessons[c.id + '-' + i]); if (n < 0) n = 0; }
   n = cl(n, 0, c.lessons.length - 1); const l = c.lessons[n], key = c.id + '-' + n;
@@ -2261,10 +3145,44 @@ function result(c, won) {
   const r = run, s = won ? r.hearts : 0, best = r.score > (P.high[c.id] || 0);
   if (s > (P.stars[c.id] || 0)) P.stars[c.id] = s; if (best) P.high[c.id] = r.score;
   const xp = Math.round(r.score / 20); save(); if (won) { Sound.play('level'); party(); } if (xp) addXP(xp, 'game score');
-  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'hop' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button><a class="btn quiet" href="#home">All chapters</a></div></div>`);
+  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'hop' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button>${c.exam ? `<a class="btn quiet" href="#ch${c.id}-exam">${EXAMS.join('/')} questions</a>` : ''}<a class="btn quiet" href="#home">All chapters</a></div></div>`);
   $('#again').onclick = () => { start(c); game(c); scrollTo(0, 0); }; scrollTo(0, 0);
 }
 const rows = a => a.map(([t, x, n, href, l]) => `<div><span>${esc(t)}</span><span>${x} of ${n}${x < n ? `, <a href="${href}">${l}</a>` : ''}</span>${track(x / n * 100)}</div>`).join('');
+
+/* ---------- exam questions ----------
+   c.exam lists a chapter's questions (src/ex*.js). A question has four options in o, with the right one at place a, or a number n to type in, right to within tol. */
+function exam(c, n) {
+  const L = c.exam, kinds = EXAMS.filter(k => L.some(q => kindOf(q) === k)), of = k => L.map((_, i) => i).filter(i => kindOf(L[i]) === k), next = k => { const s = of(k), i = s.find(i => markOf(L[i]) !== 1); return i ?? s[0]; };
+  if (n == null || !L[n]) n = next(kinds.includes(P.examOf) ? P.examOf : kinds[0]);
+  const q = L[n], kind = kindOf(q), set = of(kind), at = set.indexOf(n), href = i => `#ch${c.id}-exam-${i + 1}`, para = t => [].concat(t).map(x => `<p>${T(x)}</p>`).join('');
+  P.last = `ch${c.id}-exam-${n + 1}`; P.examOf = kind; save();
+  const chip = i => { const m = markOf(L[i]); return `<a href="${href(i)}" class="${m === 1 ? 'ok' : m === 0 ? 'no' : ''}" ${i === n ? 'aria-current="page"' : ''} aria-label="Question ${set.indexOf(i) + 1}${m === 1 ? ', solved' : m === 0 ? ', not right yet' : ''}">${set.indexOf(i) + 1}${m === 1 ? I.tick : ''}</a>`; };
+  app.innerHTML = frame(c, 'exam', `<div class="exam">${kinds.length > 1 ? `<nav class="kinds" aria-label="Exam">${kinds.map(k => `<a href="${href(k === kind ? n : next(k))}" ${k === kind ? 'aria-current="page"' : ''}>${k}</a>`).join('')}</nav>` : ''}<nav class="nums" aria-label="${kind} questions"></nav><article class="ques"><header><h2>${esc(q.ex)} ${q.y || 'level'}</h2><p>${q.y ? esc(q.d) : 'Practice question, not from a past paper'}</p></header><div id="ask"></div></article><div class="row" id="end"></div>
+<p class="note">${L.some(q => q.y) ? 'A year means that the question was asked in that exam. The numbers and options are the paper’s own; the wording is shortened a little and the pictures are redrawn. ' : ''}${L.some(q => !q.y) ? 'A question marked “level” was written for this app. ' : ''}The step by step answers are ours.</p></div>`);
+  const marks = () => { $('.nums').innerHTML = set.map(chip).join(''); }; marks();
+  const go = set[at + 1] ?? (kinds.length > 1 ? next(kinds[(kinds.indexOf(kind) + 1) % kinds.length]) : null);
+  $('#end').innerHTML = at + 1 < set.length ? `<a class="btn quiet" href="${href(go)}">Next question</a>` : go != null ? `<a class="btn quiet" href="${href(go)}">Go to ${kindOf(L[go])} questions</a>` : '<a class="btn quiet" href="#home">All chapters</a>';
+  const put = () => {
+    $('#ask').innerHTML = `<div class="q">${para(q.q)}${q.v ? `<div class="fig">${q.v}</div>` : ''}${q.o ? `<div class="ops">${q.o.map((t, i) => `<button type="button" data-i="${i}"><span>${T(t)}</span></button>`).join('')}</div>` : `<form class="typed"><label for="num">Type your answer as a number</label><div class="row"><input id="num" inputmode="decimal" autocomplete="off" enterkeyhint="go"><button type="button" class="btn">Check</button></div><p class="say no" role="alert"></p></form>`}<div class="row" id="peek"><button type="button" class="btn quiet" data-show>Show the answer</button></div><div class="fb" aria-live="polite"></div></div>`;
+    const fb = $('#ask .fb');
+    /* got: true, false, or null when only the answer was asked for */
+    const end = (got, picked) => {
+      $('#peek').remove(); app.querySelectorAll('.ops button').forEach((b, i) => { b.disabled = true; if (i === q.a) { b.classList.add('yes'); b.insertAdjacentHTML('beforeend', '<em>Correct</em>'); } else if (i === picked) { b.classList.add('nope'); b.insertAdjacentHTML('beforeend', '<em>Your pick</em>'); } });
+      app.querySelectorAll('.typed input, .typed button').forEach(b => { b.disabled = true; });
+      fb.innerHTML = `<div class="sol pop"><h3 class="${got === false ? 'b' : 'g'}">${got ? 'Correct' : got === false ? 'Not this time' : 'The answer'}</h3><p>Answer: <b>${T(q.o ? q.o[q.a] : q.ans)}</b></p>${q.sv ? `<div class="fig">${q.sv}</div>` : ''}<h4>Step by step</h4><ol>${q.s.map(x => `<li><span>${T(x)}</span></li>`).join('')}</ol><p class="tip"><b>Remember:</b> ${T(q.tip)}</p></div><div class="row"><button type="button" class="btn quiet" data-again>Try it again</button><a class="btn quiet" href="#ch${c.id}-study-${q.les + 1}">Go over the lesson</a></div>`;
+      fb.querySelector('[data-again]').onclick = () => { Sound.play('tap'); put(); $('.ques').scrollIntoView?.({ block: 'start' }); };
+      $('#end a').classList.remove('quiet');
+      Sound.play(got ? 'good' : got === false ? 'bad' : 'tap');
+      if (got != null && markOf(q) !== 1) { P.exam = P.exam || {}; P.exam[q.id] = got ? 1 : 0; save(); if (got) addXP(15, 'exam question solved'); marks(); }
+      fb.scrollIntoView?.({ block: 'nearest' });
+    };
+    $('[data-show]').onclick = () => end(null);
+    if (q.o) $('.ops').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) end(+b.dataset.i === q.a, +b.dataset.i); };
+    else { const check = () => { const t = $('#num').value.trim().replace(',', '.').replace('−', '-'), v = t === '' ? NaN : Number(t), odd = Number.isNaN(v); $('.typed .say').textContent = odd ? 'Type a number, such as 2.5' : ''; if (!odd) end(Math.abs(v - q.n) <= q.tol + 1e-9); }; $('.typed button').onclick = check; $('.typed').onsubmit = e => { e.preventDefault(); check(); }; }
+  };
+  put(); const cur = $('.nums [aria-current]'), box = $('.nums'); if (box.scrollWidth > box.clientWidth) box.scrollLeft = cur.offsetLeft - 16;
+}
 
 /* ---------- vault ---------- */
 const VF = { q: '', c: '' };
@@ -2316,8 +3234,8 @@ function refreshBar() {
   bar.querySelector('#snd').onclick = () => { Sound.on = P.sound = !Sound.on; save(); refreshBar(); Sound.play('good'); };
 }
 function route(e) {
-  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game)(?:-(\d+))?$/), c = m && ch(m[1]);
-  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else if (h === 'check' && !TRIAL) selfCheck(); else home();
+  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game|exam)(?:-(\d+))?$/), c = m && ch(m[1]);
+  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c), exam: () => c.exam ? exam(c, m[3] ? m[3] - 1 : null) : study(c, null) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else if (h === 'check' && !TRIAL) selfCheck(); else home();
   refreshBar(); if (e) { scrollTo(0, 0); const t = app.querySelector('h1'); if (t) { t.tabIndex = -1; t.style.outline = 'none'; t.focus({ preventScroll: true }); } }
 }
 if (TRIAL) window.trial = () => ({ P, run, boss, BOOK, cur: mount.cur, frames: () => mount.frames || 0, one: (c, i, j) => { const q = ch(c).game[i][j](); app.innerHTML = '<div class="wrap game"><div id="ask"></div></div>'; ask($('#ask'), q, { hint: true, done(ok, h, fb) { fb.innerHTML = solution(ok, q); } }); return q; } });
