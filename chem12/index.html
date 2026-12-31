@@ -56,7 +56,7 @@ b.v{font-family:"Times New Roman",Cambria,Georgia,serif;font-size:1.08em}.run{ju
 .hero .go{margin:18px 0 22px}.hero svg{width:calc(100% + 32px);max-width:none;margin-inline:-16px}
 .stats{background:var(--on);color:#fff}
 .stats .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding-block:18px}
-.stats b{display:block;font:800 26px/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
+.stats b{display:block;font:800 clamp(18px,6.2vw,26px)/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
 .sec{padding-block:30px}.sec>h2+p{color:var(--soft);margin:6px 0 18px;max-width:60ch}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--panel);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:space-between}
@@ -82,7 +82,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .head{background:var(--hero);color:var(--on)}.head .wrap{display:flex;gap:14px;align-items:center;padding-block:16px}
 .head svg{width:60px;height:60px;flex:none}.head .wrap>div{flex:1}.head h1{font-size:clamp(25px,6vw,38px)}.head p{font-size:15px}
 .tabs{background:var(--hero);color:var(--on)}.tabs .wrap{display:flex;gap:4px}
-.tabs a{flex:1;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
+.tabs a{flex:1 1 auto;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
 .tabs a[aria-current]{background:var(--bg);color:var(--ink)}
 .study{display:grid;gap:22px;padding-block:18px 40px}
 .steps{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px;margin:-3px}
@@ -155,6 +155,11 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding
 @media(max-width:480px){.bar .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .chk{margin:16px 0;overflow-x:auto}.chk iframe{border:3px solid var(--ink);border-radius:16px;background:var(--bg);max-width:none}.rep{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.exam{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-block:18px 40px;max-width:820px}.kinds{display:flex;gap:6px;padding:4px;border-radius:15px;background:var(--panel)}.kinds a{flex:1;display:grid;place-items:center;min-height:46px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:750}.kinds a[aria-current]{background:var(--blue);color:var(--bg)}
+.nums{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px}.nums a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:46px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:750}.nums a[aria-current]{border-color:var(--ink)}.nums .ok{background:var(--green2);border-color:var(--green)}.nums .no{background:var(--red2);border-color:var(--red)}.nums .ok[aria-current],.nums .no[aria-current]{border-color:var(--ink)}.nums svg{width:16px;height:16px;fill:none;stroke:var(--green);stroke-width:3.5}
+.ques{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.ques h2{font-size:23px}.ques header p,.exam .note{color:var(--soft);font-size:15px}.ques .q>p{font-weight:500}.ques .sol{gap:12px}.ques .sol .fig svg{background:var(--bg)}.ques .sol h4{margin:0;font:800 17px/1.2 var(--round)}.ques .sol .tip{background:var(--sun2);border-radius:12px;padding:10px 14px}.ques .fb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.typed{display:grid;gap:8px}.typed label{font-weight:600;font-size:15px}.typed .row{flex-wrap:nowrap}.typed .btn{flex:none}.typed input{flex:1;width:120px;max-width:220px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 16px;font-size:18px}.typed .say:empty{display:none}
+.exb{grid-column:1/-1}.exb small{color:var(--soft);font-weight:650}
 </style>
 </head>
 <body>
@@ -2621,13 +2626,623 @@ const wlc = w => { const S = [[400, '#6a3fb0'], [440, '#3a55d8'], [480, '#2b9ad6
   });
 }
 
+/* ===== ex00.js ===== */
+/* shared pieces for the JEE and NEET questions in ex*.js */
+const EX = {
+  S: (b, l, h = 180) => G.svg(b, 360, h, l),
+  t: (x, y, s, c = 'ink', a = 'middle', z = 14) => G.tx(x, y, s, c, z, a),
+  D: 'stroke-dasharray="6 5"',
+  ST: ['Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false', 'Statement I is false but Statement II is true'],
+  AR: ['Both A and R are correct, and R explains A', 'Both A and R are correct, but R does not explain A', 'A is correct but R is not', 'A is not correct but R is'],
+  /* the d orbitals of an octahedral complex as boxes: t2g and eg electrons, at x with a label under them */
+  dbox: (x, y, t2, eg, l) => { const n = (k, m) => Array.from({ length: m }, (_, i) => (k > i ? 1 : 0) + (k > m + i ? 1 : 0)), b = 20; return n(eg, 2).map((e, i) => G.obox(x - 21 + i * 22, y, b, e)).join('') + n(t2, 3).map((e, i) => G.obox(x - 32 + i * 22, y + 48, b, e)).join('') + G.tx(x, y + 90, l, 'ink', 13); }
+};
+
+/* ===== ex01.js ===== */
+/* JEE and NEET questions for unit 1.
+   id: exam, paper, question; ex the exam; y the year; d where the question stands in the paper; les the lesson it belongs to, counted from 0;
+   q the question (a list gives several paragraphs); o four options in the order of the paper and a the place of the right one, counted from 0;
+   or n, tol and ans for a number to type; s the steps; v a picture with the question, sv one with the answer; tip follows the word "Remember:" */
+{
+  const { S, t, D, AR } = EX;
+  BOOK.find(c => c.id === '1').exam = [
+    { id: 'jm26-0402s1-q55', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 55', les: 13,
+      q: '19.5 g of fluoroacetic acid (molar mass 78 g mol⁻¹) in 500 g of water lowers the freezing point by 1.0 °C. What is the dissociation constant $K_a$ of the acid? $K_f = 1.86$ K kg mol⁻¹. Take molarity equal to molality.',
+      o: ['$10^{-6}$', '$4 × 10^{-4}$', '$3 × 10^{-5}$', '$3 × 10^{-3}$'], a: 3,
+      s: ['Amount: $[19.5|78] = 0.25$ mol in 0.5 kg of water, so $m = 0.5$ mol kg⁻¹.', 'Without dissociation: $1.86 × 0.5 = 0.93$ K. So $i = [1.0|0.93] = 1.075$.', 'The acid gives two ions: $i = 1 + α$, so $α = 0.075$.', '$K_a = [cα^2|1 - α] = [0.5 × (0.075)^2|0.925] = 3 × 10^{-3}$.'],
+      tip: 'The extra lowering of the freezing point counts the extra particles, and so it tells you $α$.' },
+    { id: 'jm26-0404s1-q75', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 75', les: 9,
+      q: 'A non-volatile solute is dissolved in 40 g of a solvent. The vapour pressure falls from 760 to 750 mm Hg, and the boiling point rises from 319.5 K to 320 K. $K_b = 0.3$ K kg mol⁻¹. How many moles of solvent are there? Take the solution as dilute, and give the nearest whole number.',
+      n: 5, tol: .15, ans: '5',
+      s: ['Rise of the boiling point: $0.5 = 0.3 × m$, so $m = [0.5|0.3] = 1.667$ mol kg⁻¹.', 'Moles of solute in 40 g of solvent: $1.667 × 0.040 = 0.0667$ mol.', 'For a dilute solution $[Δp|p°] = [n_2|n_1]$: $[10|760] = [0.0667|n_1]$.', '$n_1 = 0.0667 × 76 = 5.07$, so about 5 mol.'],
+      tip: 'Two colligative properties of one solution must give the same number of moles of solute. Use one to feed the other.' },
+    { id: 'jm26-0405s1-q54', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 54', les: 2,
+      q: 'What is the mole fraction of water in a 10% (w/w) solution of urea, «NH2CONH2», in water? Molar masses: H 1, C 12, N 14, O 16 g mol⁻¹.',
+      o: ['0.825', '0.032', '0.867', '0.967'], a: 3,
+      s: ['Take 100 g of solution: 10 g of urea and 90 g of water.', 'Urea: $[10|60] = 0.167$ mol. Water: $[90|18] = 5$ mol.', '$x = [5|5 + 0.167] = 0.968$. The closest option is 0.967.'],
+      tip: 'The two mole fractions add up to 1. Here 0.032 belongs to urea, so do not pick it by mistake.' },
+    { id: 'jm26-0405s2-q73', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 73', les: 11,
+      q: 'A solution of 20 g of haemoglobin in 1 L of water is separated from pure water by a semipermeable membrane at 300 K. In equilibrium the solution stands 80.0 mm higher. What is the molar mass of haemoglobin in kg mol⁻¹, to the nearest whole number? Take $g = 10$ m s⁻², $R = 8.3$ J K⁻¹ mol⁻¹ and a density of 1000 kg m⁻³.',
+      n: 62, tol: .5, ans: '62 kg mol⁻¹',
+      s: ['The column of liquid gives the osmotic pressure: $Π = hρg = 0.080 × 1000 × 10 = 800$ Pa.', '$Π = cRT$, so $c = [800|8.3 × 300] = 0.321$ mol m⁻³.', '1 L holds 20 g, so 1 m³ holds 20 kg.', '$M = [20|0.321] = 62.25$ kg mol⁻¹, so about 62.'],
+      tip: 'Work in SI units throughout: Pa, m³, kg. Then $R = 8.3$ needs no conversion.' },
+    { id: 'jm26-0406s1-q56', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 56', les: 6,
+      q: '0.25 mol of a non-volatile solute is dissolved in 1 mol of a volatile solvent. The vapour pressure of the solution is $x$% of that of the pure solvent. What is $x$?',
+      o: ['50', '60', '70', '80'], a: 3,
+      s: ['Raoult’s law: $p = x_1 p°$, where $x_1$ is the mole fraction of the solvent.', '$x_1 = [1|1 + 0.25] = 0.8$.', 'The vapour pressure is 80% of that of the pure solvent.'],
+      tip: 'Divide by the total number of moles, not by the moles of solvent. With $[0.25|1]$ you would get 75%.' },
+    { id: 'ne26-c50-q71', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 71', les: 7,
+      q: ['Which statements are correct?', 'A. An ideal solution obeys Raoult’s law over the whole range of concentration.', 'B. A mixture of chloroform and acetone shows a negative deviation from Raoult’s law.', 'C. A mixture of aniline and phenol shows a positive deviation from Raoult’s law.'],
+      o: ['A and B only', 'B and C only', 'A only', 'A and C only'], a: 0,
+      s: ['A is the definition of an ideal solution: correct.', 'B: chloroform and acetone form hydrogen bonds with each other. The molecules leave less easily, so the vapour pressure is lower than expected. Correct.', 'C: aniline and phenol also attract each other more strongly than their own kind. The deviation is negative, not positive.'],
+      tip: 'New hydrogen bonds between the two liquids mean a negative deviation.' },
+    { id: 'ne24-q1-q67', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 67', les: 4,
+      q: 'The Henry’s law constants $K_H$ of three gases in water are A 145, B $2 × 10^{-5}$ and C 35 kbar. What is the order of their solubility in water at the same pressure?',
+      o: ['B > A > C', 'B > C > A', 'A > C > B', 'A > B > C'], a: 1,
+      s: ['Henry’s law: $p = K_H x$, so $x = [p|K_H]$.', 'At the same pressure a small $K_H$ means a large solubility.', '$K_H$: B < C < A. Solubility: B > C > A.'],
+      tip: 'A high value of $K_H$ means that the gas does not like the liquid.' },
+    { id: 'ne24-q1-q94', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 94', les: 11,
+      q: 'The plot shows the osmotic pressure Π in bar against the concentration in mol L⁻¹. It is a straight line with a slope of 25.73 L bar mol⁻¹. At what temperature was it measured? $R = 0.083$ L bar mol⁻¹ K⁻¹.',
+      v: S(G.ln(60, 150, 330, 150) + G.ln(60, 150, 60, 16) + G.ln(60, 150, 300, 34, 'blue', 3) + G.ln(140, 111, 220, 111, 'soft', 2, D) + G.ln(220, 111, 220, 73, 'soft', 2, D) + t(230, 98, 'slope 25.73', 'red', 'start') + t(44, 28, 'Π') + t(300, 170, 'concentration'), 'A straight line through the origin: osmotic pressure against concentration, with slope 25.73', 180),
+      o: ['37 °C', '310 °C', '25.73 °C', '12.05 °C'], a: 0,
+      s: ['$Π = cRT$, so the slope of the line is $RT$.', '$T = [25.73|0.083] = 310$ K.', 'In °C: $310 - 273 = 37$.'],
+      tip: 'The number 310 is there among the options with the wrong unit. The formula gives kelvin.' },
+    { id: 'ne21-m1-q64', ex: 'NEET', y: 2021, d: 'Booklet M1, question 64', les: 11,
+      q: '10 g each of glucose, urea and sucrose are dissolved in 250 mL of water. Their osmotic pressures at 273 K are $P_1$, $P_2$ and $P_3$, in this order. How do they compare?',
+      o: ['$P_2 > P_1 > P_3$', '$P_1 > P_2 > P_3$', '$P_2 > P_3 > P_1$', '$P_3 > P_1 > P_2$'], a: 0,
+      s: ['$Π = cRT$, and none of the three splits into ions. So only the number of moles counts.', 'Molar masses: glucose 180, urea 60, sucrose 342 g mol⁻¹.', 'The same mass gives most moles for urea and fewest for sucrose.', '$P_2 > P_1 > P_3$.'],
+      tip: 'Same mass, smaller molar mass: more particles and a higher osmotic pressure.' },
+    { id: 'ne21-m1-q93', ex: 'NEET', y: 2021, d: 'Booklet M1, question 93', les: 5,
+      q: 'Benzene and octane are mixed in a molar ratio of 3 : 2. At 45 °C the vapour pressure of benzene is 280 mm Hg and that of octane is 420 mm Hg. What is the vapour pressure of the mixture, if it is ideal?',
+      o: ['160 mm Hg', '168 mm Hg', '336 mm Hg', '350 mm Hg'], a: 2,
+      s: ['Mole fractions: benzene $[3|5]$, octane $[2|5]$.', 'Raoult’s law: $p = [3|5] × 280 + [2|5] × 420$.', '$p = 168 + 168 = 336$ mm Hg.'],
+      tip: 'The answer must lie between the two pure values, and nearer to the liquid that there is more of. This rules out 160 and 168 at once.' }
+  ];
+}
+
+/* ===== ex02.js ===== */
+/* JEE and NEET questions for unit 2: see ex01.js for the format */
+BOOK.find(c => c.id === '2').exam = [
+  { id: 'jm26-0402s2-q73', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 73', les: 15,
+    q: ['A fuel cell burns methanol. The half-reactions are', '«CO2 + 6 H^+ + 6 e^- -> CH3OH + H2O», $E° = 0.02$ V', '«O2 + 4 H^+ + 4 e^- -> 2 H2O», $E° = 1.23$ V', 'The cell works at 80% efficiency. The work from 1 mol of methanol is used to compress an ideal gas against a constant pressure of 1 kPa. By how much does the volume change, in m³? Give the nearest whole number. $F = 96500$ C mol⁻¹.'],
+    n: 560, tol: 2, ans: '560 m³',
+    s: ['$E° = 1.23 - 0.02 = 1.21$ V, and one mole of methanol gives 6 mol of electrons.', '$nFE° = 6 × 96500 × 1.21 = 700590$ J.', '80% of it is work: $0.8 × 700590 = 560472$ J.', '$w = pΔV$, so $ΔV = [560472|1000] = 560$ m³.'],
+    tip: 'Electrical work is $nFE$. Count the electrons for one mole of the fuel, not for one mole of oxygen.' },
+  { id: 'jm26-0404s2-q73', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 73', les: 4,
+    q: 'A cell is made of the electrodes «M^{x+}»|M with $E° = +0.15$ V and «Fe^{3+}»|Fe with $E° = -0.036$ V. Its potential is 0.2057 V when the reaction quotient is $10^{-2}$. M is a metal of the p block. What is $x$? Take $[2.303RT|F] = 0.059$ V.',
+    n: 2, tol: .01, ans: '2',
+    s: ['M has the higher potential, so it is the cathode: $E° = 0.15 - (-0.036) = 0.186$ V.', 'Nernst: $0.2057 = 0.186 - [0.059|n] log 10^{-2} = 0.186 + [0.118|n]$.', '$[0.118|n] = 0.0197$, so $n = 6$.', 'Iron gives 3 electrons, so two iron atoms give 6. The metal ion takes $x$, and 6 is the common multiple of 3 and $x$: $x = 2$ (tin fits, «Sn^{2+}»).'],
+    tip: '$n$ in the Nernst equation is the number of electrons in the balanced cell reaction, not the charge of one ion.' },
+  { id: 'jm26-0405s2-q57', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 57', les: 4,
+    q: 'A silver rod stands in a solution of «AgNO3» with $⟦"Ag"^+⟧ = x$ M, and a zinc rod in 1 M «ZnSO4». The cell gives 1.60 V at 298 K. What is $log x$? $E°$: «Zn^{2+}»|Zn −0.76 V, «Ag^+»|Ag +0.80 V. Take $[2.303RT|F] = 0.059$ V.',
+    o: ['$[2|3.9]$', '$[4|5.9]$', '$[2.9|2]$', '$[5.9|4]$'], a: 1,
+    s: ['Cell reaction: «Zn + 2 Ag^+ -> Zn^{2+} + 2 Ag», with $n = 2$ and $E° = 1.56$ V.', '$1.60 = 1.56 - [0.059|2] log [1|x^2] = 1.56 + 0.059 log x$.', '$log x = [0.04|0.059] = [4|5.9]$.'],
+    tip: 'The silver ion enters squared. The 2 from the square cancels the 2 under 0.059.' },
+  { id: 'jm26-0405s2-q74', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 74', les: 8,
+    q: 'A $x$% (w/w) solution of a salt MX in water has a molar conductivity of 123.5 S cm² mol⁻¹. In a cell with a cell constant of 1.3 cm⁻¹ its conductance is $1.9 × 10^{-3}$ S. The molar mass of MX is 75 g mol⁻¹ and the density of the solution is 1.0 g mL⁻¹. What is $x$ in the form $n × 10^{-2}$? Give $n$ to the nearest whole number.',
+    n: 15, tol: .1, ans: '15',
+    s: ['Conductivity: $κ = 1.9 × 10^{-3} × 1.3 = 2.47 × 10^{-3}$ S cm⁻¹.', 'Concentration: $c = [1000κ|Λ_m] = [2.47|123.5] = 0.02$ mol L⁻¹.', 'Mass in 1 L: $0.02 × 75 = 1.5$ g in 1000 g of solution.', 'This is 0.15% = $15 × 10^{-2}$%.'],
+    tip: 'Conductance times cell constant gives the conductivity. The 1000 changes cm³ into litres.' },
+  { id: 'jm26-0408s2-q56', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 56', les: 6,
+    q: 'The standard potentials are $X$ volt for «Fe^{2+}»|Fe and $Y$ volt for «Fe^{3+}»|Fe. What is the standard potential of «Fe^{3+}»|«Fe^{2+}»?',
+    o: ['$2X - 3Y$', '$3Y - 2X$', '$3Y + 2X$', '$Y + X$'], a: 1,
+    s: ['Potentials cannot be added, but Gibbs energies can: $ΔG° = -nFE°$.', '«Fe^{3+} + 3 e^- -> Fe»: $-3FY$. «Fe^{2+} + 2 e^- -> Fe»: $-2FX$.', 'The first minus the second is «Fe^{3+} + e^- -> Fe^{2+}»: $-3FY + 2FX = -1 × F × E°$.', '$E° = 3Y - 2X$.'],
+    tip: 'Multiply each potential by its number of electrons, subtract, and divide by the electrons that are left.' },
+  { id: 'ne26-c50-q56', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 56', les: 6,
+    q: 'What is $E°$ of «Fe^{3+}»|«Fe^{2+}», if $E°$ of «Fe^{3+}»|Fe is −0.04 V and $E°$ of «Fe^{2+}»|Fe is −0.44 V?',
+    o: ['+0.40 V', '+0.76 V', '−0.48 V', '+0.92 V'], a: 1,
+    s: ['Use $nE°$, which is $-[ΔG°|F]$.', '«Fe^{3+}» to Fe: $3 × (-0.04) = -0.12$. «Fe^{2+}» to Fe: $2 × (-0.44) = -0.88$.', '«Fe^{3+}» to «Fe^{2+}»: $-0.12 - (-0.88) = +0.76$, with one electron.', '$E° = +0.76$ V.'],
+    tip: 'The simple difference 0.40 V is among the options. It is wrong, because the numbers of electrons differ.' },
+  { id: 'ne26-c50-q62', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 62', les: 10,
+    q: 'For a strong electrolyte XY the plot of $Λ_m$ (in S cm² mol⁻¹) against $√{c}$ (with $c$ in mol L⁻¹) has a slope of −90.0. At 0.01 M, $Λ_m$ is 145.0. The limiting molar conductivity of «X^+» is 74.0. What is that of «Y^-»?',
+    o: ['80.0', '100.0', '90.0', '76.0'], a: 0,
+    s: ['For a strong electrolyte $Λ_m = Λ_m° - A√{c}$, with $A = 90.0$.', '$145.0 = Λ_m° - 90.0 × 0.1$, so $Λ_m° = 154.0$ S cm² mol⁻¹.', 'Kohlrausch: $Λ_m° = λ°("X"^+) + λ°("Y"^-)$.', '$λ°("Y"^-) = 154.0 - 74.0 = 80.0$ S cm² mol⁻¹.'],
+    tip: 'Go back to zero concentration first. Kohlrausch’s law holds for limiting values only.' },
+  { id: 'ne24-q1-q92', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 92', les: 11,
+    q: 'A current of 9.6487 A flows through a solution of «CuSO4» for 100 s. What mass of copper is deposited? Molar mass of copper 63 g mol⁻¹, $F = 96487$ C mol⁻¹.',
+    o: ['3.15 g', '0.315 g', '31.5 g', '0.0315 g'], a: 1,
+    s: ['Charge: $9.6487 × 100 = 964.87$ C.', 'Electrons: $[964.87|96487] = 0.01$ mol.', '«Cu^{2+} + 2 e^- -> Cu»: 0.005 mol of copper.', 'Mass: $0.005 × 63 = 0.315$ g.'],
+    tip: 'Copper needs two electrons for each atom. Without this step you get 0.63 g.' },
+  { id: 'ne24-q1-q77', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 77', les: 11,
+    q: ['Match each change with the charge that it needs.', 'A. 1 mol of «H2O» to «O2», B. 1 mol of «MnO4^-» to «Mn^{2+}», C. 1.5 mol of Ca from molten «CaCl2», D. 1 mol of FeO to «Fe2O3»', 'I. 3F, II. 2F, III. 1F, IV. 5F'],
+    o: ['A-II, B-IV, C-I, D-III', 'A-III, B-IV, C-I, D-II', 'A-II, B-III, C-I, D-IV', 'A-III, B-IV, C-II, D-I'], a: 0,
+    s: ['A: oxygen goes from −2 to 0, 2 electrons for each «H2O»: 2F.', 'B: Mn goes from +7 to +2: 5F.', 'C: «Ca^{2+}» takes 2 electrons, and $1.5 × 2 = 3$: 3F.', 'D: iron goes from +2 to +3: 1F.'],
+    tip: 'One faraday is one mole of electrons. Find the change of the oxidation number and multiply by the moles.' },
+  { id: 'ne21-m1-q70', ex: 'NEET', y: 2021, d: 'Booklet M1, question 70', les: 10,
+    q: 'The limiting molar conductivities of NaCl, HCl and «CH3COONa» are 126.45, 426.16 and 91.0 S cm² mol⁻¹. What is that of «CH3COOH»?',
+    o: ['201.28 S cm² mol⁻¹', '390.71 S cm² mol⁻¹', '698.28 S cm² mol⁻¹', '540.48 S cm² mol⁻¹'], a: 1,
+    s: ['By Kohlrausch’s law each ion brings its own share.', '«CH3COOH» = «CH3COONa» + HCl − NaCl: «Na^+» and «Cl^-» cancel.', '$91.0 + 426.16 - 126.45 = 390.71$ S cm² mol⁻¹.'],
+    tip: 'This is how one finds the limiting value of a weak acid, which cannot be read from a plot.' }
+];
+
+/* ===== ex03.js ===== */
+/* JEE and NEET questions for unit 3: see ex01.js for the format */
+{
+  const { S, t, D } = EX;
+  BOOK.find(c => c.id === '3').exam = [
+    { id: 'jm26-0402s1-q74', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 74', les: 12,
+      q: 'A reaction has a rate constant of $1.5 × 10^3$ s⁻¹ at 27 °C and an activation energy of 60 kJ mol⁻¹. At which temperature, in °C, is the rate constant $4.5 × 10^3$ s⁻¹? Give the nearest whole number. Take $log 3 = 0.48$, $R = 8.3$ J K⁻¹ mol⁻¹ and $ln 10 = 2.3$.',
+      n: 41, tol: .7, ans: '41 °C',
+      s: ['Arrhenius: $log [k_2|k_1] = [E_a|2.3R]([1|T_1] - [1|T_2])$.', '$0.48 = [60000|2.3 × 8.3]([1|300] - [1|T_2]) = 3143([1|300] - [1|T_2])$.', '$[1|300] - [1|T_2] = 1.527 × 10^{-4}$, so $[1|T_2] = 3.1806 × 10^{-3}$.', '$T_2 = 314.4$ K, which is 41 °C.'],
+      tip: 'A common rule says that the rate doubles for each 10 °C. Three times as fast after 14 °C fits well.' },
+    { id: 'jm26-0402s2-q72', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 72', les: 8,
+      q: 'In the first-order reaction «2 A(g) -> 4 B(g) + C(g)» you start with A alone in a closed vessel. After 30 minutes the total pressure is 300 mm Hg, and at the end of the reaction it is 600 mm Hg. What is the partial pressure of C after 30 minutes, in mm Hg?',
+      n: 20, tol: .1, ans: '20 mm Hg',
+      s: ['Two moles of A give five moles of gas, so $p_{end} = [5|2]p_0 = 600$ and $p_0 = 240$ mm Hg.', 'After 30 minutes: A $240 - 2x$, B $4x$, C $x$. Total: $240 + 3x$.', '$240 + 3x = 300$, so $x = 20$ mm Hg.', 'This is the partial pressure of C.'],
+      tip: 'The pressure at the end tells you the pressure at the start.' },
+    { id: 'jm26-0404s1-q57', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 57', les: 7,
+      q: 'What fraction of the reactant has decomposed after time $t$ in a first-order reaction with rate constant $k$?',
+      o: ['$1 - e^{kt}$', '$1 + e^{kt}$', '$1 + e^{-kt}$', '$1 - e^{-kt}$'], a: 3,
+      s: ['$⟦R⟧ = ⟦R⟧_0 e^{-kt}$, so the share that is left is $e^{-kt}$.', 'The share that has decomposed is $1 - e^{-kt}$.', 'Check: 0 at the start, close to 1 after a long time.'],
+      tip: 'Test such formulas at $t = 0$ and at very long times. The other three options fail at once.' },
+    { id: 'jm26-0405s1-q57', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 57', les: 8,
+      q: 'The gas reaction «A -> B + C» is of first order. You start with A alone at the pressure $p_i$. At time $t$ the total pressure is $p_t$. The rate constant is $k = [1|t] ln z$. What is $z$?',
+      o: ['$[p_i|2p_i - p_t]$', '$[2p_i|p_i - p_t]$', '$[p_i|3p_i - 2p_t]$', '$[3p_i|4p_i - p_t]$'], a: 0,
+      s: ['Let $x$ be the drop in the pressure of A. Then A has $p_i - x$, and B and C have $x$ each.', 'Total: $p_t = p_i + x$, so $x = p_t - p_i$.', 'Pressure of A: $p_i - (p_t - p_i) = 2p_i - p_t$.', '$k = [1|t] ln [p_i|2p_i - p_t]$, so $z = [p_i|2p_i - p_t]$.'],
+      tip: 'In the first-order law the pressure of A alone counts, not the total pressure.' },
+    { id: 'jm26-0406s1-q74', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 74', les: 9,
+      q: 'The splitting of sucrose in acid follows the first-order law with a half-life of 3.00 hours. What percentage of the sucrose is left after 6 hours?',
+      n: 25, tol: .1, ans: '25%',
+      s: ['6 hours are two half-lives.', 'After the first, 50% is left. After the second, half of that: 25%.'],
+      tip: 'After $n$ half-lives the share left is $([1|2])^n$.' },
+    { id: 'ne26-c50-q60', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 60', les: 6,
+      q: 'The reaction «2 A -> B» is of zero order with $k = 1.0$ mol L⁻¹ min⁻¹. The concentration of A at the start is 2 M. How long does it take until 75% of A has reacted?',
+      o: ['1.5 minutes', '0.75 minutes', '1.0 minutes', '2.0 minutes'], a: 1,
+      s: ['Rate $= -[1|2][d⟦A⟧|dt] = k$. So A disappears at $2k = 2.0$ mol L⁻¹ min⁻¹.', '75% of 2 M is 1.5 M.', 'Time: $[1.5|2.0] = 0.75$ minutes.'],
+      tip: 'The 2 in front of A counts: A is used up twice as fast as the reaction runs.' },
+    { id: 'ne26-c50-q64', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 64', les: 12,
+      q: 'The plot of $ln k$ ($k$ in min⁻¹) against $[1|T]$ is a straight line that cuts the vertical axis at 6. The activation energy is 6.64 kJ mol⁻¹. At what temperature is $k = e^2$ min⁻¹? $R = 8.3$ J K⁻¹ mol⁻¹.',
+      v: S(G.ln(60, 160, 330, 160) + G.ln(60, 160, 60, 14) + G.ln(60, 40, 290, 150, 'blue', 3) + t(46, 26, 'ln k', 'ink', 'end') + t(48, 45, '6', 'red', 'end') + G.dot(60, 40, 'red', 5) + t(300, 180, '1/T'), 'A falling straight line: ln k against 1/T, starting at 6 on the vertical axis', 190),
+      o: ['125 K', '150 K', '200 K', '250 K'], a: 2,
+      s: ['$ln k = ln A - [E_a|RT]$, and the line cuts the axis at $ln A = 6$.', '$k = e^2$ means $ln k = 2$, so $[E_a|RT] = 6 - 2 = 4$.', '$T = [6640|8.3 × 4] = 200$ K.'],
+      tip: 'On this plot the axis is cut at $ln A$ and the slope is $-[E_a|R]$.' },
+    { id: 'ne24-q1-q93', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 93', les: 12,
+      q: 'The rate of a reaction becomes four times as large when the temperature goes from 27 °C to 57 °C. What is the activation energy? $R = 8.314$ J K⁻¹ mol⁻¹, $log 4 = 0.6021$.',
+      o: ['38.04 kJ mol⁻¹', '380.4 kJ mol⁻¹', '3.80 kJ mol⁻¹', '3804 kJ mol⁻¹'], a: 0,
+      s: ['$log [k_2|k_1] = [E_a|2.303R] × [T_2 - T_1|T_1T_2]$.', '$0.6021 = [E_a|19.147] × [30|300 × 330]$.', '$E_a = 0.6021 × 19.147 × 3300 = 38040$ J mol⁻¹ = 38.04 kJ mol⁻¹.'],
+      tip: 'Typical activation energies lie between 40 and 200 kJ mol⁻¹. Use this to spot a slip in the power of ten.' },
+    { id: 'ne22-r2-q90', ex: 'NEET', y: 2022, d: 'Booklet R2, question 90', les: 7,
+      q: 'In a first-order reaction the concentration of the reactant falls from 0.1 M to 0.001 M in 5 minutes. What is the rate constant?',
+      o: ['0.2303 min⁻¹', '1.3818 min⁻¹', '0.9212 min⁻¹', '0.4606 min⁻¹'], a: 2,
+      s: ['$k = [2.303|t] log [⟦R⟧_0|⟦R⟧]$.', '$[0.1|0.001] = 100$ and $log 100 = 2$.', '$k = [2.303 × 2|5] = 0.9212$ min⁻¹.'],
+      tip: 'Only the ratio of the concentrations counts, so their unit does not matter.' },
+    { id: 'ne24-q1-q76', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 76', les: 12,
+      q: 'The activation energy of any reaction can be calculated if one knows the value of',
+      o: ['the rate constant at standard temperature', 'the probability of collision', 'the orientation of the reacting molecules during the collision', 'the rate constant at two different temperatures'], a: 3,
+      s: ['$log [k_2|k_1] = [E_a|2.303R]([1|T_1] - [1|T_2])$.', 'With $k_1$ and $k_2$ at two known temperatures only $E_a$ is unknown.', 'One rate constant is not enough, because the factor $A$ would be unknown as well.'],
+      tip: 'Two unknowns, $A$ and $E_a$, need two measurements.' }
+  ];
+}
+
+/* ===== ex04.js ===== */
+/* JEE and NEET questions for unit 4: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  /* five d boxes for an ion: d electrons, place, name under it */
+  const d5 = (d, x, y, l) => Array.from({ length: 5 }, (_, i) => G.obox(x + i * 26, y, 26, (d > i ? 1 : 0) + (d > i + 5 ? 1 : 0))).join('') + G.cf(x + 65, y + 48, l, 'ink', 14);
+  BOOK.find(c => c.id === '4').exam = [
+    { id: 'jm26-0402s2-q74', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 74', les: 9,
+      q: 'How many of these ions are paramagnetic? «Mn^{2+}», «Cu^{2+}», «Zn^{2+}», «Yb^{2+}», «Sc^{3+}», «La^{3+}», «Gd^{3+}», «Lu^{3+}», «Ti^{4+}», «Ce^{4+}»',
+      n: 3, tol: .1, ans: '3',
+      s: ['An ion is paramagnetic if it has at least one unpaired electron.', 'Unpaired electrons: «Mn^{2+}» $3d^5$ has five, «Cu^{2+}» $3d^9$ has one, «Gd^{3+}» $4f^7$ has seven.', 'All paired or empty: «Zn^{2+}» $3d^{10}$, «Yb^{2+}» and «Lu^{3+}» $4f^{14}$, and «Sc^{3+}», «La^{3+}», «Ti^{4+}», «Ce^{4+}» with no $d$ or $f$ electrons.', 'So 3 ions are paramagnetic.'],
+      tip: 'Empty, full and noble gas shells give no magnetism. Cross these ions out first.' },
+    { id: 'jm26-0404s2-q62', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 62', les: 8,
+      q: ['Take the oxidation state of manganese in its highest fluoride and in its highest oxide. Let $x$ be the difference between the two. Which of these ions have $x$ unpaired electrons?', 'A «Sc^{3+}», B «Zn^{2+}», C «V^{2+}», D «Fe^{2+}», E «Co^{2+}»'],
+      o: ['A and B only', 'C, D and E only', 'C and E only', 'B and E only'], a: 2,
+      s: ['Highest fluoride: «MnF4», so $+4$. Highest oxide: «Mn2O7», so $+7$. The difference is $x = 3$.', '«V^{2+}» is $3d^3$: three unpaired electrons. «Co^{2+}» is $3d^7$: three unpaired electrons.', '«Sc^{3+}» and «Zn^{2+}» have none, «Fe^{2+}» ($3d^6$) has four.', 'So C and E.'],
+      sv: S(d5(3, 30, 30, 'V^{2+}') + d5(7, 200, 30, 'Co^{2+}'), 'Two rows of five d boxes: the ion of vanadium has three single arrows, the ion of cobalt has two pairs and three single arrows', 100),
+      tip: 'Oxygen brings out higher states than fluorine because it can form double bonds with the metal.' },
+    { id: 'jm26-0405s1-q60', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 60', les: 12,
+      q: 'Which of these is NOT a property of the interstitial compounds of transition metals?',
+      o: ['They have high melting points', 'They are very soft and ionic', 'They conduct electricity like metals', 'They are chemically inert and have no fixed whole-number formula'], a: 1,
+      s: ['Small atoms such as H, C or N sit in the gaps of the metal lattice.', 'They hold the layers in place, so the solid becomes very hard and its melting point rises.', 'The metal bonding stays, so the solid still conducts. The compounds are neither soft nor ionic.'],
+      tip: 'Steel is the everyday example: a little carbon in the gaps makes iron harder.' },
+    { id: 'jm26-0406s2-q60', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 60', les: 4,
+      q: ['Compare chromium and manganese. Which statements are right?', 'A: the first ionisation enthalpy of Cr is higher than that of Mn. B: the second ionisation enthalpy of Cr is higher than that of Mn. C: the first ionisation enthalpy of Mn is higher than that of Cr. D: the second ionisation enthalpy of Mn is higher than that of Cr.'],
+      o: ['A and B only', 'B and C only', 'A and D only', 'C and D only'], a: 1,
+      s: ['Cr is $3d^5 4s^1$, Mn is $3d^5 4s^2$. Mn has the larger nuclear charge and a full $4s$ pair, so its first electron is held more tightly: C is right.', 'Now «Cr^+» is $3d^5$, a stable half-filled set. «Mn^+» is $3d^5 4s^1$ and loses its $4s$ electron easily.', 'So the second step costs more for Cr: B is right.'],
+      tip: 'Write the configuration of the ion that loses the electron, not the one of the atom.' },
+    { id: 'jm26-0405s2-q70', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 70', les: 13,
+      q: 'A paper strip is dipped into a solution of the compound X in dilute «H2SO4». In sulphur dioxide gas the strip turns green. What is X?',
+      o: ['potassium iodide with starch', '«KMnO4»', '«Pb(CH3COO)2»', '«K2Cr2O7»'], a: 3,
+      s: ['Sulphur dioxide is a reducing agent.', 'It turns orange dichromate into green «Cr^{3+}»: «Cr2O7^{2-} + 3 SO2 + 2 H^+ -> 2 Cr^{3+} + 3 SO4^{2-} + H2O».', 'Permanganate would lose its purple colour instead, because «Mn^{2+}» is almost colourless.'],
+      tip: 'Orange to green means dichromate. Purple to colourless means permanganate.' },
+    { id: 'ne26-c50-q67', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 67', les: 15,
+      q: 'Which of these lanthanoid ions has four unpaired electrons?',
+      o: ['«Nd^{3+}»', '«Ce^{3+}»', '«Tb^{3+}»', '«Ho^{3+}»'], a: 3,
+      s: ['Count the $4f$ electrons of $M^{3+}$: the atomic number minus 57.', 'Nd 60: $4f^3$, three unpaired. Ce 58: $4f^1$, one unpaired. Tb 65: $4f^8$, six unpaired.', 'Ho 67: $4f^{10}$. Seven orbitals hold three pairs and four single electrons.'],
+      tip: 'Beyond $f^7$ the number of unpaired electrons is 14 minus the number of $f$ electrons.' },
+    { id: 'ne26-c50-q85', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 85', les: 14,
+      q: 'Potassium permanganate is heated at 513 K. Which green, paramagnetic substance forms?',
+      o: ['«K2MnO4»', '«Mn3O4»', '«MnO»', '«KO2»'], a: 0,
+      s: ['«2 KMnO4 -> K2MnO4 + MnO2 + O2»', 'In «K2MnO4» manganese is $+6$, so it is $3d^1$ with one unpaired electron: paramagnetic.', 'The manganate ion «MnO4^{2-}» is green. The permanganate ion with $+7$ is purple and has no $d$ electron.'],
+      tip: 'Manganate is green and paramagnetic, permanganate is purple and diamagnetic.' },
+    { id: 'ne24-q1-q60', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 60', les: 7,
+      q: 'The value of $E°$ for the couple «Mn^{3+}»/«Mn^{2+}» is more positive than those of «Cr^{3+}»/«Cr^{2+}» and «Fe^{3+}»/«Fe^{2+}». This is because of the change of configuration from',
+      o: ['$d^5$ to $d^4$', '$d^5$ to $d^2$', '$d^4$ to $d^5$', '$d^3$ to $d^5$'], a: 2,
+      s: ['Mn is $3d^5 4s^2$. So «Mn^{3+}» is $d^4$ and «Mn^{2+}» is $d^5$.', 'The potential belongs to the reduction: «Mn^{3+} + e^- -> Mn^{2+}», that is $d^4$ to $d^5$.', 'The half-filled $d^5$ set is very stable, so «Mn^{3+}» takes the electron eagerly.'],
+      tip: 'The $E°$ values here are reduction potentials. Read the couple from left to right.' },
+    { id: 'ne24-q1-q63', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 63', les: 9,
+      q: ['Which two of these ions have the same spin-only magnetic moment?', 'A «Ti^{3+}», B «Cr^{2+}», C «Mn^{2+}», D «Fe^{2+}», E «Sc^{3+}»'],
+      o: ['B and D only', 'A and E only', 'B and C only', 'A and D only'], a: 0,
+      s: ['$μ = √(n(n + 2))$ depends only on the number $n$ of unpaired electrons.', 'A $d^1$: 1. B $d^4$: 4. C $d^5$: 5. D $d^6$: 4. E $d^0$: 0.', 'B and D both have four: $μ = √24 = 4.90$ BM.'],
+      tip: '$d^4$ and $d^6$ look different and still have the same number of unpaired electrons.' },
+    { id: 'ne21-m1-q85', ex: 'NEET', y: 2021, d: 'Booklet M1, question 85', les: 3,
+      q: 'Zirconium ($Z = 40$) and hafnium ($Z = 72$) have nearly the same atomic and ionic radii. Why?',
+      o: ['They belong to the same group', 'They have a diagonal relationship', 'Because of the lanthanoid contraction', 'They have similar chemical properties'], a: 2,
+      s: ['Down a group atoms normally grow with each new shell.', 'Between Zr and Hf the 14 lanthanoids fill the $4f$ shell, which screens the nuclear charge poorly.', 'The shrinking along the lanthanoids cancels the growth: 160 pm for Zr, 159 pm for Hf.'],
+      tip: 'Similar radii are the cause of the similar chemistry of Zr and Hf, not the other way round.' }
+  ];
+}
+
+/* ===== ex05.js ===== */
+/* JEE and NEET questions for unit 5: see ex01.js for the format */
+{
+  const { S, t, dbox } = EX;
+  BOOK.find(c => c.id === '5').exam = [
+    { id: 'jm26-0402s1-q71', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 71', les: 0,
+      q: ['5.33 g of «CrCl3·6H2O», a 1:3 electrolyte, is dissolved in water and passed through a cation exchanger. All the chloride ions that come out give 8.61 g of «AgCl» with silver nitrate.', 'The ratio of the moles of complex to the moles of «AgCl» is $x × 10^{-2}$. What is $x$, to the nearest whole number? Molar masses: Ag 108, Cr 52, Cl 35.5, H 1, O 16 g mol⁻¹.'],
+      n: 33, tol: .5, ans: '33',
+      s: ['Molar mass of «CrCl3·6H2O»: $52 + 106.5 + 108 = 266.5$ g mol⁻¹. So $[5.33|266.5] = 0.02$ mol.', '«AgCl»: $[8.61|143.5] = 0.06$ mol.', 'Ratio: $[0.02|0.06] = 0.333 = 33.3 × 10^{-2}$, so $x = 33$.', 'It fits: all three chlorides are outside the bracket, «[Cr(H2O)6]Cl3».'],
+      tip: 'Silver nitrate only catches chloride outside the square bracket. The number of moles of «AgCl» per mole tells you how many these are.' },
+    { id: 'jm26-0404s1-q62', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 62', les: 11,
+      q: ['Match each complex ion with its spin-only magnetic moment in BM.', 'A «[Cr(H2O)6]^{2+}», B «[Co(H2O)6]^{2+}», C «[Cu(H2O)6]^{2+}», D «[Mn(H2O)6]^{2+}»', 'I 3.87, II 5.92, III 4.90, IV 1.73'],
+      o: ['A-I, B-III, C-IV, D-II', 'A-II, B-I, C-III, D-IV', 'A-IV, B-II, C-I, D-III', 'A-III, B-I, C-IV, D-II'], a: 3,
+      s: ['Water is a weak ligand, so all four are high spin.', '«Cr^{2+}» $d^4$: 4 unpaired, $√24 = 4.90$. «Co^{2+}» $d^7$: 3 unpaired, $√15 = 3.87$.', '«Cu^{2+}» $d^9$: 1 unpaired, $√3 = 1.73$. «Mn^{2+}» $d^5$: 5 unpaired, $√35 = 5.92$.', 'A-III, B-I, C-IV, D-II.'],
+      tip: 'The moment is always a little below $n + 1$: about 1.7, 2.8, 3.9, 4.9 and 5.9 for one to five unpaired electrons.' },
+    { id: 'jm26-0405s2-q71', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 71', les: 13,
+      q: 'Add up the unpaired electrons of these five octahedral ions: $d^3$, $d^4$ low spin, $d^5$ high spin, $d^6$ high spin and $d^7$ low spin. What is the total?',
+      n: 15, tol: .1, ans: '15',
+      s: ['$d^3$: 3 unpaired. $d^4$ low spin: four electrons in $t_{2g}$, so 2 unpaired.', '$d^5$ high spin: 5 unpaired. $d^6$ high spin: 4 unpaired.', '$d^7$ low spin: $t_{2g}$ is full, 1 electron in $e_g$, so 1 unpaired.', 'Total: $3 + 2 + 5 + 4 + 1 = 15$.'],
+      sv: S(dbox(36, 24, 3, 0, 'd³') + dbox(108, 24, 4, 0, 'd⁴ low') + dbox(180, 24, 3, 2, 'd⁵ high') + dbox(252, 24, 4, 2, 'd⁶ high') + dbox(324, 24, 6, 1, 'd⁷ low'), 'Five octahedral ions with their electrons in three lower and two upper boxes: 3, 2, 5, 4 and 1 unpaired electrons', 130),
+      tip: 'Low spin fills the three lower boxes completely before any electron goes up.' },
+    { id: 'jm26-0406s2-q61', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 61', les: 10,
+      q: ['Which statements are right?', 'A: «[NiCl4]^{2-}» is $sp^3$, tetrahedral and paramagnetic. B: «[Ni(NH3)6]^{2+}» is $sp^3d^2$, octahedral and paramagnetic. C: «[Ni(CO)4]» is $sp^3$, tetrahedral and paramagnetic. D: «[Ni(CN)4]^{2-}» is $dsp^2$, square planar and diamagnetic.'],
+      o: ['A, B, C and D', 'B, C and D only', 'A, C and D only', 'A, B and D only'], a: 3,
+      s: ['«Ni^{2+}» is $3d^8$ with two unpaired electrons. Chloride and ammonia do not pair them up: A and B are right.', 'Cyanide is a strong ligand and pairs the electrons, which frees one $3d$ orbital: $dsp^2$, square planar, diamagnetic. D is right.', 'In «[Ni(CO)4]» nickel has the oxidation state 0 and becomes $3d^{10}$. It is tetrahedral but diamagnetic, so C is wrong.'],
+      tip: 'Find the oxidation state first. Nickel in «[Ni(CO)4]» is 0, not +2.' },
+    { id: 'jm26-0408s2-q71', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 71', les: 11,
+      q: 'How many of these are paramagnetic? «[MnBr4]^{2-}», «[NiCl4]^{2-}», «[Ni(CN)4]^{2-}», «[Ni(CO)4]», «[CoF6]^{3-}», «[Fe(CN)6]^{4-}», «[Mn(CN)6]^{3-}», «[Ti(CN)6]^{3-}», «[Cu(H2O)6]^{2+}», «[Co(C2O4)3]^{3-}»',
+      n: 6, tol: .1, ans: '6',
+      s: ['Paramagnetic: «[MnBr4]^{2-}» (5 unpaired), «[NiCl4]^{2-}» (2), «[CoF6]^{3-}» (4), «[Mn(CN)6]^{3-}» (2), «[Ti(CN)6]^{3-}» (1), «[Cu(H2O)6]^{2+}» (1).', 'All electrons paired: «[Ni(CN)4]^{2-}» (square planar $d^8$), «[Ni(CO)4]» ($d^{10}$), «[Fe(CN)6]^{4-}» and «[Co(C2O4)3]^{3-}» (low spin $d^6$).', 'So 6 are paramagnetic.'],
+      tip: 'An odd number of $d$ electrons always means paramagnetic. Only the even ones need a closer look.' },
+    { id: 'ne26-c50-q66', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 66', les: 13,
+      q: 'Which of these complex ions has the highest spin-only magnetic moment?',
+      o: ['«[Mn(CN)6]^{3-}»', '«[Fe(CN)6]^{3-}»', '«[Co(NH3)6]^{3+}»', '«[Ti(H2O)6]^{3+}»'], a: 0,
+      s: ['«Mn^{3+}» $d^4$ with the strong ligand cyanide: $t_{2g}^4$, 2 unpaired.', '«Fe^{3+}» $d^5$ with cyanide: $t_{2g}^5$, 1 unpaired. «Co^{3+}» $d^6$ with ammonia: $t_{2g}^6$, none.', '«Ti^{3+}» $d^1$: 1 unpaired.', 'The most is 2, in «[Mn(CN)6]^{3-}»: $μ = √8 = 2.83$ BM.'],
+      tip: 'More $d$ electrons do not mean more magnetism. A strong ligand pairs them up.' },
+    { id: 'ne26-c50-q68', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 68', les: 6,
+      q: 'What is the formula of tetraammineaquachloridocobalt(III) chloride?',
+      o: ['«[Co(NH3)4Cl2]·xH2O»', '«[Co(NH3)4]Cl3·xH2O»', '«[Co(NH3)4(H2O)Cl]Cl»', '«[Co(NH3)4(H2O)Cl]Cl2»'], a: 3,
+      s: ['Inside the bracket: four ammine, one aqua and one chlorido.', 'Cobalt is $+3$ and the chlorido ligand is $-1$, so the complex ion has the charge $+2$.', 'It needs two chloride ions outside: «[Co(NH3)4(H2O)Cl]Cl2».'],
+      tip: 'The name does not say how many counter ions there are. You find this from the charge.' },
+    { id: 'ne26-c50-q87', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 87', les: 0,
+      q: 'Which of these is a 1:3 electrolyte?',
+      o: ['«[CoCl2(NH3)4]Cl»', '«[CoCl(NH3)5]Cl2»', '«[Co(NH3)6]Cl3»', '«[Co(NH3)3(NO2)3]»'], a: 2,
+      s: ['Only what stands outside the bracket comes off as separate ions in water.', 'The first gives 1 cation and 1 anion, the second 1 and 2, the fourth none at all.', '«[Co(NH3)6]Cl3» gives one cation «[Co(NH3)6]^{3+}» and three chloride ions: 1:3.'],
+      tip: 'A 1:3 electrolyte gives four ions per formula and so conducts better than the others here.' },
+    { id: 'ne22-r2-q87', ex: 'NEET', y: 2022, d: 'Booklet R2, question 87', les: 14,
+      q: ['Put these complexes in the order of the energy of the visible light they absorb (en is ethane-1,2-diamine).', 'A «[Ni(H2O)2(en)2]^{2+}», B «[Ni(H2O)4(en)]^{2+}», C «[Ni(en)3]^{2+}»'],
+      o: ['B > A > C', 'A > B > C', 'C > B > A', 'C > A > B'], a: 3,
+      s: ['en is a stronger ligand than water, so it splits the $d$ level more.', 'The number of en ligands is 2 in A, 1 in B and 3 in C.', 'A bigger splitting $Δ_o$ means light of higher energy: C > A > B.'],
+      tip: 'Higher energy means a shorter wavelength. The order of the wavelengths would be the other way round.' },
+    { id: 'ne24-q1-q73', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 73', les: 9,
+      q: ['Match each complex with the type of isomerism it shows.', 'A «[Co(NH3)5(NO2)]Cl2», B «[Co(NH3)5(SO4)]Br», C «[Co(NH3)6][Cr(CN)6]», D «[Co(H2O)6]Cl3»', 'I solvate, II linkage, III ionisation, IV coordination'],
+      o: ['A-II, B-III, C-IV, D-I', 'A-I, B-III, C-IV, D-II', 'A-I, B-IV, C-III, D-II', 'A-II, B-IV, C-III, D-I'], a: 0,
+      s: ['A: «NO2^-» can bind through N or through O, so linkage (II).', 'B: sulphate and bromide can change places, so ionisation (III).', 'C: cation and anion are both complexes and can swap ligands, so coordination (IV).', 'D: water can sit inside or outside the bracket, so solvate (I).'],
+      tip: 'Look for the clue: a ligand with two binding ends, a second anion, two complex ions, or water.' }
+  ];
+}
+
+/* ===== ex06.js ===== */
+/* JEE and NEET questions for unit 6: see ex01.js for the format */
+{
+  const { S, t, ST } = EX;
+  BOOK.find(c => c.id === '6').exam = [
+    { id: 'jm26-0402s1-q64', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 64', les: 10,
+      q: ['Statement I: Benzyl chloride reacts faster than ethyl chloride in an $S_N1$ reaction.', 'Statement II: Hyperconjugation stabilises the ethyl carbocation less than resonance stabilises the benzyl carbocation.'],
+      o: ST, a: 0,
+      s: ['In $S_N1$ the slow step is the loss of chloride. The more stable the carbocation, the faster the reaction.', '«C6H5CH2^+» spreads its charge over the ring by resonance.', 'The ethyl cation has only the weaker help of three C–H bonds next to it.', 'So statement II is true and it explains statement I.'],
+      sv: G.sch('bzcl', '− Cl^-|slow step', null, 130).replace(/<text[^>]*>\?<\/text>/, G.cf(294, 60, 'C6H5CH2^+', 'ink', 17) + G.tx(294, 86, 'stable by resonance', 'green', 12)),
+      tip: 'Benzyl and allyl halides are primary but react fast in $S_N1$, because their cations have resonance.' },
+    { id: 'jm26-0402s2-q65', ex: 'JEE Main', y: 2026, d: '2 April, shift 2, question 65', les: 14,
+      q: ['Which statements about organic halides are right?', 'A: Alcohol is less polar than water, so alcoholic KOH favours elimination. B: «C6H5CH2Cl» is faster in $S_N1$ than «(C6H5)2CHCl». C: Aryl halides undergo nucleophilic substitution as easily as alkyl halides. D: Vinyl chloride is a haloalkene and allyl chloride is a haloalkyne. E: Alkyl chlorides can be made from ROH and «SOCl2», but aryl chlorides cannot be made this way from ArOH.'],
+      o: ['A, B and C only', 'B and D only', 'A and E only', 'D and E only'], a: 2,
+      s: ['A is right. Alcoholic KOH contains the strong base «RO^-», and the less polar solvent favours elimination.', 'B is wrong: two rings stabilise the cation better than one. C is wrong: the C–X bond at a ring has some double bond character.', 'D is wrong: allyl chloride, «CH2=CHCH2Cl», is a haloalkene too.', 'E is right: the C–O bond of a phenol also has double bond character and does not break.'],
+      tip: 'Whatever makes C–Cl at a ring strong also makes C–O at a ring strong.' },
+    { id: 'jm26-0404s1-q65', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 65', les: 5,
+      q: ['Match each named reaction with its reagent.', 'A Finkelstein, B Swarts, C Sandmeyer, D Fittig', 'I «SbF3», II Na in dry ether, III NaI, IV «Cu2Cl2»'],
+      o: ['A-I, B-IV, C-III, D-II', 'A-III, B-I, C-IV, D-II', 'A-IV, B-II, C-I, D-III', 'A-I, B-III, C-II, D-IV'], a: 1,
+      s: ['Finkelstein turns R–Cl or R–Br into R–I with NaI in dry acetone: III.', 'Swarts makes alkyl fluorides with metal fluorides such as «SbF3»: I.', 'Sandmeyer swaps the diazonium group for Cl with «Cu2Cl2»: IV.', 'Fittig joins two aryl halides with sodium in dry ether: II.'],
+      tip: 'The reagent names the new halogen: NaI brings iodine, «SbF3» brings fluorine, «Cu2Cl2» brings chlorine.' },
+    { id: 'jm26-0405s2-q72', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 72', les: 15,
+      q: ['RMgI and ice-cold water give a gas that takes up 1.4 dm³ per gram at STP. With iodine and «HIO3» this gas gives X. X and sodium in dry ether give Y.', 'What is the molar mass of Y in g mol⁻¹? Take 22.4 dm³ mol⁻¹ at STP.'],
+      n: 30, tol: .1, ans: '30 g mol⁻¹',
+      s: ['Molar mass of the gas: $[22.4|1.4] = 16$ g mol⁻¹, so it is methane, and R is «CH3».', '«CH3MgI + H2O -> CH4 + Mg(OH)I»', 'Iodination: «CH4 + I2 -> CH3I + HI». The iodic acid destroys HI, so the reaction does not run back. X is «CH3I».', 'Wurtz reaction: «2 CH3I + 2 Na -> C2H6 + 2 NaI». Y is ethane, 30 g mol⁻¹.'],
+      tip: 'A Grignard reagent and water always give the alkane RH.' },
+    { id: 'jm26-0408s2-q66', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 66', les: 7,
+      q: ['Statement I: The boiling points fall in the order 1-iodopropane, iodoethane, iodomethane, because of the van der Waals forces.', 'Statement II: 1,4-dichlorobenzene has a higher melting point than 1,2-dichlorobenzene, but a lower boiling point.'],
+      o: ST, a: 0,
+      s: ['I: a longer chain has more surface and more electrons, so the attraction grows. True.', 'II: the symmetrical para isomer packs better in the crystal, so it melts higher: 323 K against 256 K.', 'The ortho isomer is polar and the para isomer is not, so ortho boils higher: 453 K against 448 K. Statement II is true as well.'],
+      tip: 'Melting depends on how well molecules pack. Boiling depends on how strongly they attract each other.' },
+    { id: 'ne26-c50-q72', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 72', les: 15,
+      q: 'Cyclohexylmagnesium bromide reacts with cyclohexylamine. What is the organic product?',
+      o: ['dicyclohexylamine', '2-cyclohexylcyclohexylamine', 'bicyclohexyl', 'cyclohexane'], a: 3,
+      s: ['The amine has N–H bonds. Their hydrogen is acidic enough for a Grignard reagent.', 'The carbon with the partial negative charge simply takes this hydrogen: «C6H11MgBr + C6H11NH2 -> C6H12 + C6H11NHMgBr».', 'So the product is cyclohexane.'],
+      tip: 'Water, alcohols, acids, amines and terminal alkynes all destroy a Grignard reagent. This is why it is kept dry.' },
+    { id: 'ne24-q1-q53', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 53', les: 10,
+      q: 'Which compound reacts fastest in an $S_N1$ reaction?',
+      o: ['«C6H11CH2CH2Br», with a cyclohexyl ring', 'bromocyclohexane', 'bromobenzene', '«C6H5CH(CH3)Br»'], a: 3,
+      s: ['The rate depends on the stability of the carbocation.', 'First: a primary cation, very poor. Second: a secondary cation. Third: a phenyl cation, which practically never forms.', 'Fourth: the cation «C6H5CH^{+}CH3» is secondary and has resonance with the ring. It forms fastest.'],
+      tip: 'Check whether the bromine sits on the ring (slow) or on the carbon next to the ring (fast).' },
+    { id: 'ne22-r2-q58', ex: 'NEET', y: 2022, d: 'Booklet R2, question 58', les: 12,
+      q: 'Which statement about chirality is INCORRECT?',
+      o: ['A racemic mixture shows zero optical rotation', 'An $S_N1$ reaction gives a 1:1 mixture of both enantiomers', 'The product of an $S_N2$ reaction at a chiral carbon has the inverted arrangement', 'Enantiomers are mirror images that can be placed exactly on top of each other'], a: 3,
+      s: ['Enantiomers are mirror images that can NOT be placed on top of each other, like two hands.', 'The first statement is right because the two halves turn the light in opposite ways.', 'The second and third fit the mechanisms: a flat cation can be hit from both sides, a backside attack turns the centre over.'],
+      tip: 'If a mirror image fits exactly on the original, both are the same compound, which is then achiral.' },
+    { id: 'ne22-r2-q78', ex: 'NEET', y: 2022, d: 'Booklet R2, question 78', les: 6,
+      q: 'Which mixture is suitable for making chlorobenzene?',
+      o: ['aniline and HCl, with heating', 'benzene and «Cl2» with dry «FeCl3»', 'phenol, «NaNO2», HCl and CuCl', 'benzene and HCl'], a: 1,
+      s: ['Iron(III) chloride is a Lewis acid. It takes a chloride ion from «Cl2» and leaves the electrophile «Cl^+».', '«C6H6 + Cl2 -> C6H5Cl + HCl» by electrophilic substitution.', 'Aniline and HCl only give a salt. The Sandmeyer way needs aniline, not phenol. HCl has no electrophilic chlorine.'],
+      sv: G.sch('benzene', 'Cl2|FeCl3', 'phcl', 130),
+      tip: 'Aniline with «NaNO2», HCl and then CuCl would work as well. The third option only looks like it.' },
+    { id: 'ne21-m1-q68', ex: 'NEET', y: 2021, d: 'Booklet M1, question 68', les: 14,
+      q: '2-Bromopentane loses HBr and gives mainly pent-2-ene. Which rule does this follow?',
+      o: ['Saytzeff’s rule', 'Hund’s rule', 'Hofmann’s rule', 'Hückel’s rule'], a: 0,
+      s: ['A hydrogen can leave from carbon 1 or from carbon 3.', 'Carbon 3 gives pent-2-ene, with two alkyl groups at the double bond. Carbon 1 gives pent-1-ene, with one.', 'Saytzeff: the alkene with more alkyl groups at the double bond is the main product.'],
+      sv: G.sch('pe2br', 'KOH|alcohol', 'pe2', 130),
+      tip: 'Hydrogen leaves from the carbon that already has fewer hydrogen atoms.' }
+  ];
+}
+
+/* ===== ex07.js ===== */
+/* JEE and NEET questions for unit 7: see ex01.js for the format */
+{
+  const { S, t, ST } = EX;
+  BOOK.find(c => c.id === '7').exam = [
+    { id: 'jm26-0404s1-q66', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 66', les: 7,
+      q: 'How many of these compounds dissolve in aqueous NaOH? Benzaldehyde, 1-naphthol, p-(dimethylamino)phenol, p-cresol, benzoic acid, N,N-dimethylcyclohexylamine, 1-naphthoic acid, 1,4-di-tert-butylbenzene, 1-naphthylmethanol',
+      o: ['5', '4', '6', '3'], a: 0,
+      s: ['Water-insoluble compounds dissolve in NaOH if they are acidic enough to give a sodium salt.', 'Phenols do: 1-naphthol, p-(dimethylamino)phenol and p-cresol.', 'Carboxylic acids do: benzoic acid and 1-naphthoic acid.', 'Aldehyde, amine, hydrocarbon and alcohol do not. Total: 5.'],
+      tip: '1-Naphthylmethanol has its OH on a side chain. It is an alcohol, not a phenol.' },
+    { id: 'jm26-0404s2-q70', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 70', les: 9,
+      q: ['Match each compound with the test that it answers.', 'A cyclohexanol, B cyclohexylamine, C cyclohexanecarbaldehyde, D phenol', 'I Hinsberg test, II phthalein dye test, III Lucas test, IV Tollens test'],
+      o: ['A-III, B-I, C-IV, D-II', 'A-III, B-IV, C-I, D-II', 'A-I, B-III, C-II, D-IV', 'A-I, B-II, C-III, D-IV'], a: 0,
+      s: ['Lucas test: tells primary, secondary and tertiary alcohols apart, so A-III.', 'Hinsberg test: tells the classes of amines apart, so B-I.', 'Tollens test: an aldehyde gives a silver mirror, so C-IV.', 'Phenol and phthalic anhydride with concentrated «H2SO4» give phenolphthalein, which is pink in alkali, so D-II.'],
+      tip: 'Name the functional group first. Then only one test is left for it.' },
+    { id: 'jm26-0405s1-q67', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 67', les: 10,
+      q: 'Pentan-1-ol gives pent-1-ene with a reagent D. Butane-1,3-diol with an excess of D gives E. What are D and E?',
+      o: ['D is concentrated «H2SO4», E is «CH2=CHCH(OH)CH3»', 'D is PCC, E is «HOCH2CH2CH=CH2»', 'D is PCC, E is buta-1,3-diene', 'D is concentrated «H2SO4» or «H3PO4», E is buta-1,3-diene'], a: 3,
+      s: ['An alcohol becomes an alkene when it loses water. This needs a strong acid such as «H2SO4» or «H3PO4».', 'PCC is an oxidising agent and would give an aldehyde.', 'The diol has two OH groups. With an excess of acid it loses two molecules of water: «CH3CH(OH)CH2CH2OH -> CH2=CH-CH=CH2 + 2 H2O».'],
+      tip: 'The words “excess of D” tell you that both OH groups react.' },
+    { id: 'jm26-0405s1-q73', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 73', les: 12,
+      q: ['Phenol and dilute nitric acid at 298 K give two products. X is the one that is volatile in steam.', 'By how many percentage points is the oxygen content of X higher than that of phenol? Give the result as $x × 10^{-1}$ and type $x$, to the nearest whole number. Molar masses: C 12, H 1, N 14, O 16 g mol⁻¹.'],
+      n: 175, tol: 1, ans: '175',
+      s: ['The products are 2-nitrophenol and 4-nitrophenol. 2-Nitrophenol has its hydrogen bond inside the molecule, so it is the volatile one: X.', 'Phenol «C6H6O», 94 g mol⁻¹: $[16|94] × 100 = 17.02%$ oxygen.', 'X «C6H5NO3», 139 g mol⁻¹: $[48|139] × 100 = 34.53%$ oxygen.', 'Difference: $17.51 = 175 × 10^{-1}$, so $x = 175$.'],
+      sv: G.sch('phenol', 'dilute HNO3|298 K', 'ono2oh', 140),
+      tip: 'The para isomer binds its neighbours instead and stays behind in the flask.' },
+    { id: 'jm26-0406s2-q66', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 66', les: 16,
+      q: ['Benzyl phenyl ether, «C6H5-O-CH2C6H5», is heated with HI.', 'Statement I: The products are benzyl alcohol and iodobenzene.', 'Statement II: The bond between the oxygen and the «CH2» group breaks.'],
+      o: ST, a: 3,
+      s: ['HI first puts a proton on the oxygen.', 'The bond from oxygen to the ring has some double bond character and stays.', 'The benzyl side forms the stable cation «C6H5CH2^+», so the O–«CH2» bond breaks: statement II is true.', 'The products are phenol and benzyl iodide, so statement I is false.'],
+      tip: 'An ether with a ring on the oxygen always gives a phenol, never an aryl iodide.' },
+    { id: 'ne24-q1-q52', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 52', les: 3,
+      q: 'Allylcyclohexane, «C6H11CH2CH=CH2», is to become 3-cyclohexylpropanal, «C6H11CH2CH2CHO». Which reagents do this?',
+      o: ['(i) «H2O»/«H^+»; (ii) «CrO3»', '(i) «BH3»; (ii) «H2O2»/«OH^-»; (iii) PCC', '(i) «BH3»; (ii) «H2O2»/«OH^-»; (iii) alkaline «KMnO4»; (iv) «H3O^+»', '(i) «H2O»/«H^+»; (ii) PCC'], a: 1,
+      s: ['The oxygen has to go to the end carbon, against Markovnikov. Hydroboration and oxidation do this: «C6H11CH2CH2CH2OH».', 'PCC takes a primary alcohol to the aldehyde and stops there.', 'Alkaline «KMnO4» would go on to the acid. Water and acid would put the OH on the middle carbon.'],
+      tip: 'Two choices settle such questions: where the OH goes, and how far the oxidation goes.' },
+    { id: 'ne24-q1-q80', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 80', les: 9,
+      q: 'Which alcohol reacts with the Lucas reagent at once?',
+      o: ['butan-1-ol', 'butan-2-ol', '2-methylpropan-1-ol', '2-methylpropan-2-ol'], a: 3,
+      s: ['The Lucas reagent is concentrated HCl with «ZnCl2». It works through a carbocation.', 'Tertiary alcohols give the most stable cation and turn cloudy at once.', 'Only 2-methylpropan-2-ol, «(CH3)3COH», is tertiary. Butan-2-ol takes about five minutes, the primary ones do not react at room temperature.'],
+      sv: G.sch('tboh', 'HCl|ZnCl2', 'tbcl' in MOL ? 'tbcl' : '(CH3)3CCl', 130),
+      tip: 'Count the carbon atoms on the carbon that carries the OH group.' },
+    { id: 'ne24-q1-q86', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 86', les: 9,
+      q: ['Complete these two reactions of an alcohol:', '«3 ROH + PCl3 -> 3 RCl + A» and «ROH + PCl5 -> RCl + HCl + B»', 'What are A and B?'],
+      o: ['A «POCl3», B «H3PO3»', 'A «POCl3», B «H3PO4»', 'A «H3PO4», B «POCl3»', 'A «H3PO3», B «POCl3»'], a: 3,
+      s: ['First: three OH groups go to one phosphorus, which keeps its oxidation state $+3$: «P(OH)3», that is «H3PO3».', 'Second: one oxygen takes the place of two chlorine atoms at phosphorus $+5$: «POCl3».', 'So A is «H3PO3» and B is «POCl3».'],
+      tip: 'The oxidation state of phosphorus does not change: $+3$ gives «H3PO3», $+5$ gives «POCl3».' },
+    { id: 'ne22-r2-q51', ex: 'NEET', y: 2022, d: 'Booklet R2, question 51', les: 7,
+      q: ['Statement I: The acid strength of the mononitrophenols is higher than that of phenol because the nitro group withdraws electrons.', 'Statement II: o-, m- and p-nitrophenol have the same acid strength because each has one nitro group.'],
+      o: ['Statement I is incorrect but Statement II is correct', 'Both statements are correct', 'Both statements are incorrect', 'Statement I is correct but Statement II is incorrect'], a: 3,
+      s: ['The nitro group spreads the negative charge of the phenoxide ion, so the ion is more stable and the phenol more acidic. Statement I is correct.', 'From the ortho and para place this works by resonance. From the meta place only the weaker inductive effect is left.', 'The $pK_a$ values are 7.2 (ortho), 8.3 (meta) and 7.1 (para), against 10.0 for phenol. Statement II is incorrect.'],
+      tip: 'The place of a group matters as much as its kind. Draw the resonance forms for ortho and para.' },
+    { id: 'ne21-m1-q60', ex: 'NEET', y: 2021, d: 'Booklet M1, question 60', les: 4,
+      q: 'Propanone reacts with «C2H5MgBr» in dry ether. Then water and acid are added. What is the IUPAC name of the product?',
+      o: ['2-methylpropan-2-ol', 'pentan-2-ol', 'pentan-3-ol', '2-methylbutan-2-ol'], a: 3,
+      s: ['The ethyl group with its partial negative charge attacks the carbonyl carbon.', 'The carbon now carries two methyl groups, the ethyl group and «O^-». Water makes this an OH group: «CH3C(OH)(CH3)CH2CH3».', 'The longest chain has four carbon atoms, with OH and a methyl group on carbon 2: 2-methylbutan-2-ol.'],
+      sv: G.sch('prpn', '1. C2H5MgBr|2. H3O^+', 'mb2ol' in MOL ? 'mb2ol' : '(CH3)2C(OH)C2H5', 130),
+      tip: 'A ketone and a Grignard reagent always give a tertiary alcohol.' }
+  ];
+}
+
+/* ===== ex08.js ===== */
+/* JEE and NEET questions for unit 8: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  BOOK.find(c => c.id === '8').exam = [
+    { id: 'jm26-0404s1-q72', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 72', les: 17,
+      q: ['Benzene goes through three steps: (i) «CH3Cl», dry «AlCl3»; (ii) «Cl2», «FeCl3»; (iii) «K2Cr2O7», «H2SO4». The main product is X, with chlorine opposite to the other group.', 'P g of X and an excess of «NaHCO3» give 11.2 dm³ of gas at STP. What is P, to the nearest whole number? Take 22.4 dm³ mol⁻¹ at STP. Molar masses: C 12, H 1, O 16, Cl 35.5 g mol⁻¹.'],
+      n: 78, tol: .5, ans: '78 g',
+      s: ['Step (i) gives toluene, step (ii) mainly 4-chlorotoluene, step (iii) turns «CH3» into COOH: X is 4-chlorobenzoic acid, «ClC6H4COOH».', 'Molar mass: $7 × 12 + 5 + 35.5 + 32 = 156.5$ g mol⁻¹.', 'One COOH group gives one «CO2»: $[11.2|22.4] = 0.5$ mol.', '$P = 0.5 × 156.5 = 78.25$ g, so 78.'],
+      tip: 'The oxidation comes last here. With COOH already on the ring, chlorine would go to the meta place.' },
+    { id: 'jm26-0404s2-q66', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 66', les: 19,
+      q: ['Put these compounds in the order of their acid strength.', 'A phenol, B p-nitrophenol, C p-methoxyphenol, D p-nitrobenzoic acid, E benzoic acid'],
+      o: ['B > D > E > A > C', 'D > B > E > A > C', 'C > A > B > D > E', 'D > E > B > A > C'], a: 3,
+      s: ['Carboxylic acids are stronger than phenols: D and E come first.', 'A nitro group withdraws electrons and makes an acid stronger: D > E and B > A.', 'A methoxy group in the para place pushes electrons in: A > C.', 'The $pK_a$ values fit: D 3.4, E 4.2, B 7.1, A 10.0, C 10.2.'],
+      tip: 'Sort by the kind of acid first and by the groups on the ring second.' },
+    { id: 'jm26-0405s2-q65', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 65', les: 22,
+      q: 'Propanenitrile, «CH3CH2CN», goes through these steps: (i) «OH^-», «H2O», heat; (ii) «H3O^+»; (iii) «Cl2», red phosphorus; (iv) «H2O». What is the main product?',
+      o: ['2-chloropropanoic acid', '3-chloropropanoic acid', '1-chloropropane', '2-chloropropane'], a: 0,
+      s: ['Steps (i) and (ii): the nitrile is hydrolysed to propanoic acid, «CH3CH2COOH».', 'Steps (iii) and (iv): chlorine and red phosphorus replace a hydrogen on the α-carbon. This is the Hell-Volhard-Zelinsky reaction.', 'The α-carbon is carbon 2: «CH3CHClCOOH», 2-chloropropanoic acid.'],
+      tip: 'The Hell-Volhard-Zelinsky reaction needs an α-hydrogen, and it only works on the α-carbon.' },
+    { id: 'jm26-0406s2-q64', ex: 'JEE Main', y: 2026, d: '6 April, shift 2, question 64', les: 13,
+      q: ['Propyne and water with «HgSO4» and dilute «H2SO4» give x. Ethanenitrile and «CH3MgBr», followed by «H3O^+», give y.', 'x and y are heated with «Ba(OH)2». What forms?'],
+      o: ['2-methylpent-4-en-3-one', '4-methylpent-3-en-2-one', '4-methylpent-1-ene', '2-methylpent-3-one'], a: 1,
+      s: ['x: water adds to propyne the Markovnikov way and gives an enol, which turns into propanone.', 'y: «CH3CN» and «CH3MgBr» give propanone too.', 'So it is an aldol reaction of propanone with itself. Heating takes out water: «(CH3)2C=CHCOCH3».', 'The name counts from the C=O end: 4-methylpent-3-en-2-one.'],
+      sv: G.sch('prpn', 'Ba(OH)2|heat', 'mesit', 130),
+      tip: 'Every alkyne except ethyne gives a ketone with water and «HgSO4».' },
+    { id: 'jm26-0408s2-q72', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 72', les: 13,
+      q: ['Benzene, CO and HCl with dry «AlCl3»/CuCl give x. Benzene and «CH3COCl» with dry «AlCl3» give y.', 'x and y are heated with dilute alkali and give z. How many π electrons does one molecule of z have?'],
+      n: 16, tol: .1, ans: '16',
+      s: ['x is benzaldehyde (Gattermann-Koch reaction), y is acetophenone (Friedel-Crafts acylation).', 'Crossed aldol reaction with loss of water: z is «C6H5CH=CHCOC6H5», 1,3-diphenylprop-2-en-1-one.', 'π electrons: two rings with 6 each, C=C with 2, C=O with 2.', 'Total: $12 + 2 + 2 = 16$.'],
+      tip: 'Benzaldehyde has no α-hydrogen, so acetophenone has to supply the carbon that attacks.' },
+    { id: 'ne26-c50-q86', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 86', les: 4,
+      q: 'Toluene is treated with (i) «CrO2Cl2» in «CS2» and (ii) «H3O^+». Which statement is right for the product P?',
+      o: ['It fizzes strongly with «NaHCO3»', 'It can be made from benzene, dry «AlCl3» and «CH3COCl»', 'It gives a white precipitate with bromine water', 'It can be made from benzoyl chloride with hydrogen and palladium on «BaSO4»'], a: 3,
+      s: ['This is the Etard reaction: chromyl chloride takes the side chain only as far as the aldehyde. P is benzaldehyde.', 'The Rosenmund reduction gives benzaldehyde too: «C6H5COCl + H2 -> C6H5CHO + HCl». So the fourth statement is right.', 'Fizzing needs an acid. The second way gives acetophenone. White precipitates with bromine water come from phenol and aniline.'],
+      sv: G.sch('toluene', '1. CrO2Cl2|2. H3O^+', 'bzal', 140),
+      tip: '«BaSO4» poisons the palladium a little, so that the hydrogenation stops at the aldehyde.' },
+    { id: 'ne24-q1-q68', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 68', les: 11,
+      q: 'What is Fehling’s solution A?',
+      o: ['aqueous copper sulphate', 'alkaline copper sulphate', 'alkaline sodium potassium tartrate (Rochelle salt)', 'aqueous sodium citrate'], a: 0,
+      s: ['Fehling’s reagent is kept as two solutions, which you mix just before the test.', 'A is blue copper sulphate in water. B is Rochelle salt in sodium hydroxide.', 'The tartrate holds the copper ions in solution, so that the alkali does not throw them down as «Cu(OH)2».'],
+      tip: 'Copper with citrate is Benedict’s solution. It needs no mixing.' },
+    { id: 'ne22-r2-q77', ex: 'NEET', y: 2022, d: 'Booklet R2, question 77', les: 9,
+      q: ['Match each product with the reagent that makes it from a carbonyl compound.', '(a) cyanohydrin, (b) acetal, (c) Schiff’s base, (d) oxime', '(i) «NH2OH», (ii) «RNH2», (iii) alcohol, (iv) HCN'],
+      o: ['a-iv, b-iii, c-ii, d-i', 'a-iii, b-iv, c-ii, d-i', 'a-ii, b-iii, c-iv, d-i', 'a-i, b-iii, c-ii, d-iv'], a: 0,
+      s: ['Cyanohydrin: HCN adds to C=O, so (iv).', 'Acetal: two molecules of alcohol add in the presence of dry HCl gas, so (iii).', 'Schiff’s base, «R2C=NR»: from a primary amine, so (ii).', 'Oxime, «R2C=NOH»: from hydroxylamine, so (i).'],
+      tip: 'HCN and alcohols add. Ammonia derivatives add and then lose water, which leaves C=N.' },
+    { id: 'ne22-r2-q73', ex: 'NEET', y: 2022, d: 'Booklet R2, question 73', les: 6,
+      q: ['Statement I: Aldehydes and ketones boil at higher temperatures than hydrocarbons of similar molar mass, because dipole-dipole forces hold their molecules weakly together.', 'Statement II: They boil at lower temperatures than alcohols of similar molar mass, because they have no hydrogen bonds between their molecules.'],
+      o: ['Statement I is incorrect but Statement II is correct', 'Both statements are correct', 'Both statements are incorrect', 'Statement I is correct but Statement II is incorrect'], a: 1,
+      s: ['The C=O group is polar, so the molecules attract each other more than hydrocarbon molecules do. Statement I is correct.', 'There is no hydrogen on an oxygen atom, so they cannot form hydrogen bonds with each other as alcohols do. Statement II is correct.', 'Example with molar masses of 58 to 60: butane 273 K, propanal 322 K, propanone 329 K, propan-1-ol 370 K.'],
+      tip: 'They can take part in hydrogen bonds with water. That is why the small ones mix with it.' },
+    { id: 'ne21-m1-q95', ex: 'NEET', y: 2021, d: 'Booklet M1, question 95', les: 22,
+      q: 'Sodium propanoate, «CH3CH2COONa», is heated with NaOH and one more reagent. The products are ethane, «CH3CH3», and «Na2CO3». Which reagent is missing?',
+      o: ['«B2H6»', 'red phosphorus', 'CaO', 'DIBAL-H'], a: 2,
+      s: ['The product has one carbon atom less than the acid: the salt has lost its COO group as carbonate. This is decarboxylation.', 'It is done with soda lime, a mixture of NaOH and CaO.', 'CaO keeps the mixture dry and stops it from melting and attacking the glass.'],
+      tip: 'The alkane from decarboxylation always has one carbon atom less than the acid.' }
+  ];
+}
+
+/* ===== ex09.js ===== */
+/* JEE and NEET questions for unit 9: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  BOOK.find(c => c.id === '9').exam = [
+    { id: 'jm26-0404s1-q67', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 67', les: 13,
+      q: 'Aniline is treated with bromine water to give A. A with «NaNO2» and HCl in the cold gives B. B with «HBF4», and then with «NaNO2» and copper powder and heat, gives C. What is C?',
+      o: ['1-bromo-4-nitrobenzene', '1,3,5-tribromo-2-nitrobenzene', '4-bromo-1-nitrobenzene', '1,3,5-tribromobenzene'], a: 1,
+      s: ['Bromine water puts bromine on every ortho and para place: A is 2,4,6-tribromoaniline.', '«NaNO2» and HCl in the cold turn «NH2» into the diazonium group «N2^+»: B.', 'With «HBF4» the fluoroborate forms. With «NaNO2» and copper the «NO2» group takes its place.', 'C has «NO2» between two bromine atoms and a third bromine opposite: 1,3,5-tribromo-2-nitrobenzene.'],
+      sv: G.sch('tbrani', 'NaNO2, HCl|cold', 'tbrdz', 150),
+      tip: 'Heating the fluoroborate alone would give the aryl fluoride. «NaNO2» with copper gives the nitro compound.' },
+    { id: 'jm26-0404s2-q67', ex: 'JEE Main', y: 2026, d: '4 April, shift 2, question 67', les: 8,
+      q: 'Which of these bases forms the strongest conjugate acid?',
+      o: ['aniline', 'p-anisidine (4-methoxyaniline)', 'p-nitroaniline', 'p-toluidine (4-methylaniline)'], a: 2,
+      s: ['The weaker a base is, the stronger is its conjugate acid.', 'Methoxy and methyl groups push electrons towards nitrogen and make the base stronger.', 'The nitro group pulls the lone pair of nitrogen away. So p-nitroaniline is the weakest base, and its conjugate acid is the strongest.'],
+      tip: 'Turn the question round: the strongest conjugate acid belongs to the weakest base.' },
+    { id: 'jm26-0405s1-q66', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 66', les: 9,
+      q: ['Which of these reactions give benzyl isocyanide, «C6H5CH2NC»?', 'A: «C6H5CH2Br + AgCN». B: «C6H5CH2NH2 + CHCl3 + NaOH». C: «C6H5Br + AgCN». D: «C6H5NH2 + CHCl3 + NaOH». E: «C6H5CH2CH2Br + KCN».'],
+      o: ['A and B only', 'A and C only', 'B and D only', 'D and E only'], a: 0,
+      s: ['A: «AgCN» is mainly covalent, so nitrogen attacks and the isocyanide forms.', 'B: the carbylamine reaction turns a primary amine into an isocyanide with the same carbon group: benzyl isocyanide.', 'C: bromobenzene does not react. D gives phenyl isocyanide. E gives a nitrile with a longer chain.'],
+      tip: '«KCN» gives nitriles, «AgCN» gives isocyanides.' },
+    { id: 'jm26-0406s1-q68', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 68', les: 5,
+      q: ['Put these compounds in the order of rising boiling points.', 'A «n-C4H9OH», B «n-C4H9NH2», C «n-C4H10», D «(C2H5)2NH»'],
+      o: ['C < B < A < D', 'D < C < B < A', 'C < D < B < A', 'D < B < A < C'], a: 2,
+      s: ['Butane has no hydrogen bonds: lowest, 273 K.', 'Diethylamine has one N–H bond, butylamine has two. More N–H bonds mean more hydrogen bonds: 329 K and 351 K.', 'Oxygen is more electronegative than nitrogen, so butan-1-ol has the strongest hydrogen bonds: 390 K.', 'C < D < B < A.'],
+      tip: 'For amines of the same formula the boiling points fall from primary to secondary to tertiary.' },
+    { id: 'jm26-0406s1-q72', ex: 'JEE Main', y: 2026, d: '6 April, shift 1, question 72', les: 14,
+      q: ['Diazoaminobenzene, «C6H5-N=N-NH-C6H5», is warmed to 40 to 45 °C with a little HCl and an excess of aniline. A yellow compound X forms.', 'What is the percentage of nitrogen in X, to the nearest whole number? Molar masses: C 12, H 1, N 14 g mol⁻¹.'],
+      n: 21, tol: .5, ans: '21%',
+      s: ['The diazo group moves from the nitrogen to the para place of the ring. X is p-aminoazobenzene, «C6H5-N=N-C6H4-NH2».', 'It has the same formula as the starting compound: «C12H11N3».', 'Molar mass: $144 + 11 + 42 = 197$ g mol⁻¹.', 'Nitrogen: $[42|197] × 100 = 21.3%$, so 21.'],
+      sv: S(G.fit('pnaz', 180, 70, 330, 120, 26), 'Two benzene rings joined by a nitrogen to nitrogen double bond, with an amino group at the far end of one ring', 140),
+      tip: 'A rearrangement keeps the formula, so you can find the percentage even without the structure of X.' },
+    { id: 'ne26-c50-q79', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 79', les: 3,
+      q: ['Which of these reactions give aniline as the main product?', 'A: «C6H5CN» with «LiAlH4», then water. B: «C6H5CONH2» with «Br2» and KOH. C: nitrobenzene with «NaBH4». D: acetanilide with dilute HCl and heat.'],
+      o: ['A and B only', 'B and D only', 'A and C only', 'C and D only'], a: 1,
+      s: ['A gives benzylamine, «C6H5CH2NH2», with one more carbon.', 'B is the Hofmann bromamide reaction: the C=O group is lost and aniline is left.', 'C: «NaBH4» does not reduce a nitro group. You need tin or iron with HCl, or «H2» with a catalyst.', 'D: hydrolysis of the amide sets aniline free (as its salt, and as the base after alkali).'],
+      tip: 'Count the carbon atoms. Aniline has only the six of the ring.' },
+    { id: 'ne26-c50-q84', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 84', les: 7,
+      q: ['Statement I: p-Nitrotoluene and acidic «KMnO4» give an acid that is stronger than benzoic acid.', 'Statement II: p-Nitrotoluene and tin with HCl, followed by neutralising, give an amine that is more basic than aniline.'],
+      o: EX.ST, a: 0,
+      s: ['I: «KMnO4» turns «CH3» into COOH. In 4-nitrobenzoic acid the nitro group withdraws electrons, so the acid is stronger ($pK_a$ 3.4 against 4.2). True.', 'II: tin and HCl turn «NO2» into «NH2». In 4-methylaniline the methyl group pushes electrons in, so the base is stronger than aniline. True.'],
+      tip: 'Withdrawing groups help acids and hurt bases. Groups that push electrons in do the opposite.' },
+    { id: 'ne24-q1-q79', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 79', les: 11,
+      q: ['Statement I: Aniline does not undergo Friedel-Crafts alkylation.', 'Statement II: Aniline cannot be prepared by the Gabriel synthesis.'],
+      o: ['Both statements are correct', 'Both statements are incorrect', 'Statement I is correct but Statement II is incorrect', 'Statement I is incorrect but Statement II is correct'], a: 0,
+      s: ['I: the lone pair of aniline binds the Lewis acid «AlCl3». The nitrogen becomes positive and the ring is switched off. Correct.', 'II: the Gabriel synthesis needs a nucleophilic substitution on a halide. Aryl halides do not react with the phthalimide ion. Correct.'],
+      tip: 'The Gabriel synthesis gives only primary amines with an alkyl group.' },
+    { id: 'ne24-q1-q88', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 88', les: 4,
+      q: '1-Iodopropane and NaCN give A. Partial hydrolysis of A with «OH^-» gives B. B with NaOH and «Br2» gives C as the main product. What is C?',
+      o: ['propylamine', 'butylamine', 'butanamide', 'α-bromobutanoic acid'], a: 0,
+      s: ['A is butanenitrile, «CH3CH2CH2CN»: one carbon more.', 'Partial hydrolysis stops at the amide. B is butanamide, «CH3CH2CH2CONH2».', '«Br2» and NaOH: the Hofmann bromamide reaction takes out the C=O group. C is propylamine, «CH3CH2CH2NH2».'],
+      tip: 'Cyanide adds a carbon atom and the Hofmann reaction takes it away again.' },
+    { id: 'ne22-r2-q86', ex: 'NEET', y: 2022, d: 'Booklet R2, question 86', les: 12,
+      q: 'Benzonitrile, «C6H5CN», goes through these steps: (i) «LiAlH4», then water; (ii) «NaNO2» and HCl; (iii) water. What is the product?',
+      o: ['benzyl alcohol', 'benzamide', '«C6H5CH2N2^{+} Cl^{-}»', 'benzyl chloride'], a: 0,
+      s: ['«LiAlH4» reduces the nitrile to benzylamine, «C6H5CH2NH2».', 'With nitrous acid this primary amine gives a diazonium ion. It is not stable, because the «N2^+» group sits on a side chain and not on the ring.', 'It loses nitrogen at once, and water takes its place: benzyl alcohol, «C6H5CH2OH».'],
+      sv: G.sch('C6H5CH2NH2', 'NaNO2, HCl|H2O', 'bzoh', 140),
+      tip: 'Only diazonium groups that sit directly on a benzene ring survive, and only in the cold.' }
+  ];
+}
+
+/* ===== ex10.js ===== */
+/* JEE and NEET questions for unit 10: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  BOOK.find(c => c.id === '10').exam = [
+    { id: 'jm26-0402s1-q69', ex: 'JEE Main', y: 2026, d: '2 April, shift 1, question 69', les: 14,
+      q: ['Match each vitamin with its chemical name.', 'A vitamin «B1», B vitamin «B2», C vitamin «B6», D vitamin C', 'I pyridoxine, II ascorbic acid, III thiamine, IV riboflavin'],
+      o: ['A-II, B-I, C-III, D-IV', 'A-IV, B-III, C-II, D-I', 'A-III, B-IV, C-I, D-II', 'A-I, B-III, C-II, D-IV'], a: 2,
+      s: ['Vitamin «B1» is thiamine: III.', 'Vitamin «B2» is riboflavin: IV.', 'Vitamin «B6» is pyridoxine: I.', 'Vitamin C is ascorbic acid: II.'],
+      tip: 'All four dissolve in water. Except for «B12» the body cannot store them for long.' },
+    { id: 'jm26-0404s1-q69', ex: 'JEE Main', y: 2026, d: '4 April, shift 1, question 69', les: 8,
+      q: ['Match each amino acid with its one-letter symbol and its kind.', 'A arginine, B aspartic acid, C lysine, D glutamic acid', 'I D, non-essential; II R, essential; III E, non-essential; IV K, essential'],
+      o: ['A-II, B-I, C-IV, D-III', 'A-IV, B-III, C-II, D-I', 'A-III, B-IV, C-I, D-II', 'A-II, B-IV, C-I, D-III'], a: 0,
+      s: ['Essential amino acids have to come from food. In the list of the book, arginine and lysine are among them.', 'Arginine is R (II), lysine is K (IV).', 'The body can make the two acidic ones: aspartic acid is D (I), glutamic acid is E (III).'],
+      tip: 'Some letters do not match the name: D and E stand for the two acids, K for lysine, R for arginine.' },
+    { id: 'jm26-0405s1-q69', ex: 'JEE Main', y: 2026, d: '5 April, shift 1, question 69', les: 4,
+      q: ['Which statements about glucose are right?', 'A: The ring form of glucose has two anomers. B: The anomers differ only in the arrangement at C-1. C: The α form has a higher melting point than the β form. D: The specific rotation is +19° for the α form and +112° for the β form. E: The α and the β form crystallise from a concentrated solution at 303 K and at 371 K.'],
+      o: ['A and B only', 'B and C only', 'A, B and D only', 'A, B and E only'], a: 3,
+      s: ['Closing the ring makes C-1 a new chiral centre. This gives two anomers, α and β: A and B are right.', 'α melts at 419 K and β at 423 K, so C is wrong.', 'The rotations are +112° for α and +19° for β, so D has them the wrong way round.', 'α crystallises at 303 K and β from a hot solution at 371 K: E is right.'],
+      sv: S(G.ln(153, 50, 105, 50) + G.ln(105, 50, 70, 80) + G.ln(70, 80, 105, 110) + G.ln(105, 110, 165, 110) + G.ln(165, 110, 205, 80) + G.ln(205, 80, 176, 58) + t(165, 55, 'O') + t(222, 74, 'C-1', 'red', 'start') + G.ln(205, 80, 205, 116, 'red', 2.5) + t(205, 134, 'OH', 'red') + t(262, 116, 'α: OH below', 'red', 'start', 12) + G.ln(205, 80, 205, 40, 'blue', 2.5) + t(205, 34, 'OH', 'blue') + t(262, 40, 'β: OH above', 'blue', 'start', 12), 'The six ring of glucose. At carbon 1 the OH group points down in the alpha form and up in the beta form', 150),
+      tip: 'In water both forms change into each other until the rotation settles at +52.5°.' },
+    { id: 'jm26-0405s2-q68', ex: 'JEE Main', y: 2026, d: '5 April, shift 2, question 68', les: 12,
+      q: 'Which statement about the tertiary structure of proteins is INCORRECT?',
+      o: ['It gives a fibrous or a globular shape', 'Hydrogen bonds, disulphide links, van der Waals and electrostatic forces hold it together', 'It stays intact when the pH changes', 'A linear chain folds first into a secondary and then into a tertiary structure'], a: 2,
+      s: ['A change of the pH changes the charges on the side chains. This breaks electrostatic attractions and hydrogen bonds.', 'The protein unfolds: it is denatured. So the third statement is wrong.', 'Only the primary structure, the order of the amino acids, survives.'],
+      tip: 'Milk that turns sour shows it: the acid makes the milk protein clump.' },
+    { id: 'jm26-0408s2-q70', ex: 'JEE Main', y: 2026, d: '8 April, shift 2, question 70', les: 8,
+      q: 'Which amino acid gives a violet colour with neutral «FeCl3» solution?',
+      o: ['threonine', 'serine', 'tyrosine', 'cysteine'], a: 2,
+      s: ['The violet colour with neutral «FeCl3» is the test for a phenol.', 'Tyrosine has the side chain «-CH2-C6H4-OH», with the OH group on a benzene ring.', 'Serine and threonine have alcohol OH groups, cysteine has an SH group.'],
+      tip: 'An OH group on a ring and an OH group on a chain behave differently in the «FeCl3» test.' },
+    { id: 'ne26-c50-q50', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 50', les: 11,
+      q: 'Which statement about peptides and proteins is right?',
+      o: ['A tertiary structure is made of two or more subunits', 'Only proteins with a quaternary structure are biologically active', 'In a β-pleated sheet, hydrogen bonds between the peptide chains hold them together', 'An α-helix is a left-handed screw held by hydrogen bonds within the chain'], a: 2,
+      s: ['The first describes the quaternary structure.', 'Many active proteins consist of a single chain, so the second is wrong.', 'In the β-sheet, stretched chains lie side by side with hydrogen bonds between them: right.', 'The α-helix is a right-handed screw, so the fourth is wrong.'],
+      tip: 'Helix: hydrogen bonds inside one chain. Sheet: hydrogen bonds between neighbouring chains.' },
+    { id: 'ne26-c50-q80', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 80', les: 14,
+      q: ['Match each vitamin with a good source.', 'A vitamin A, B vitamin «B12», C vitamin E, D vitamin K', 'I meat, II sunflower oil, III green leafy vegetables, IV carrots'],
+      o: ['A-II, B-III, C-IV, D-I', 'A-IV, B-I, C-II, D-III', 'A-IV, B-II, C-I, D-III', 'A-III, B-I, C-IV, D-II'], a: 1,
+      s: ['Carrots contain carotene, which the body turns into vitamin A: IV.', 'Vitamin «B12» comes from meat, fish, egg and curd: I.', 'Vitamin E comes from vegetable oils: II. Vitamin K comes from green leaves: III.'],
+      tip: 'Vitamin «B12» is hardly found in plants.' },
+    { id: 'ne24-q1-q74', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 74', les: 4,
+      q: ['With which of these reagents does glucose NOT react?', 'A Tollens reagent, B Schiff’s reagent, C HCN, D «NH2OH», E «NaHSO3»'],
+      o: ['B and C only', 'A and D only', 'B and E only', 'E and D only'], a: 2,
+      s: ['Glucose reduces Tollens reagent, adds HCN and forms an oxime with «NH2OH», like an aldehyde.', 'It gives no colour with Schiff’s reagent and no addition product with «NaHSO3».', 'The reason: nearly all of it is in the ring form, where the CHO group is not free.'],
+      tip: 'These two missing reactions were a clue that glucose is a ring.' },
+    { id: 'ne22-r2-q63', ex: 'NEET', y: 2022, d: 'Booklet R2, question 63', les: 13,
+      q: 'Which statement about enzymes is INCORRECT?',
+      o: ['They are very specific for one reaction and one substrate', 'They are biocatalysts', 'Like chemical catalysts, they lower the activation energy', 'They are polysaccharides'], a: 3,
+      s: ['Almost all enzymes are globular proteins, not polysaccharides.', 'Their folded shape has an active site that fits one substrate, which makes them so specific.', 'Like every catalyst they open a path with a lower activation energy.'],
+      tip: 'Names that end in -ase are enzymes. Names that end in -ose are sugars.' },
+    { id: 'ne21-m1-q76', ex: 'NEET', y: 2021, d: 'Booklet M1, question 76', les: 14,
+      q: 'A lack of which vitamin causes a shortage of red blood cells?',
+      o: ['vitamin «B12»', 'vitamin «B6»', 'vitamin «B1»', 'vitamin «B2»'], a: 0,
+      s: ['A lack of vitamin «B12» causes pernicious anaemia: the haemoglobin in the blood has too few red cells to carry it.', 'A lack of «B1» causes beri-beri, of «B2» cracked corners of the mouth, of «B6» convulsions.'],
+      tip: 'Vitamin «B12» contains cobalt. It is the only vitamin with a metal.' }
+  ];
+}
+
 /* ===== app ===== */
 /* pictures that move only for a moment after something is changed: no Pause button there. Made by test/quiet.js */
 for (const q of '1.1 1.8 1.10 2.6 2.7 2.10 3.5 3.11 3.12 3.13 4.4 4.6 4.8 4.9 4.13 4.16 4.18 5.7 5.9 5.10 5.12 5.13 5.14 5.17 6.4 6.7 6.8 6.13 6.16 6.17 6.18 6.19 7.5 7.6 7.8 7.9 7.12 7.13 7.14 7.16 7.18 8.4 8.5 8.6 8.7 8.10 8.11 8.13 8.15 8.16 8.18 8.20 8.22 8.23 9.4 9.5 9.6 9.8 9.10 9.11 9.12 9.14 9.16 10.1 10.3 10.7 10.10 10.11 10.15 10.16 10.17 a1.1'.split(' ')) { const [c, l] = q.split('.'), C = BOOK.find(b => b.id === c); if (C) (l === 'lab' ? C.lab : C.lessons[l - 1]).w.quiet = 1; }
 /* ---------- self check: plays the whole app by touch, in a phone-sized copy with its own store ----------
    work(win, o) drives a copy of the app the way a finger does and returns { log, bad }. o.wait(seconds) lets time pass; o.real is false in the stand-in used by the tests. */
 async function work(win, o) {
-  const d = win.document, log = [], bad = [], n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|null|Infinity|\[object/;
+  const d = win.document, log = [], bad = [], n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0, exam: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|null|Infinity|\[object/;
   let at = '', here = '', errs = 0; const did = new Set(), no = (...a) => { const t = at + (here && ` [${here}]`) + ': ' + a.join(' '); if (bad.includes(t)) return; bad.push(t); o.note && o.note(t, true); }, ok = (c, ...a) => { if (!c) no(...a); return c; }, say1 = t => { log.push(t); o.note && o.note(t); };
   const X = () => win.trial(), $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
   win.onerror = m => { errs++; no('error', m); };
@@ -2646,12 +3261,15 @@ async function work(win, o) {
     if (real) { const r = h.getBoundingClientRect(); ok(r.width >= 38, 'small handle', id, Math.round(r.width)); el = d.elementFromPoint(a, b); if (!ok(el && el.closest('.hd'), 'handle covered', id)) return; }
     ev(el, 'pointerdown', a, b); for (let i = 1; i <= 8; i++) { ev($('#wid .pic'), 'pointermove', a + (p - a) * i / 8, b + (q - b) * i / 8); if (real) await wait(.016); } ev($('#wid .pic'), 'pointerup', p, q);
   };
-  const go = async h => { if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 30 && real && win.location.hash !== '#' + h; i++) { n.slow = (n.slow || 0) + 1; await wait(.5); win.location.hash = h; } /* a browser ignores new addresses for some seconds when they come too fast, faster than any person taps */ for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
+  /* a browser drops page changes after about 200 in ten seconds, so the check stays well under that */
+  const nav = []; if (real) win.addEventListener('hashchange', () => nav.push(Date.now()));
+  const calm = async () => { while (real && nav.filter(t => t > Date.now() - 1e4).length > 110) await wait(.25); };
+  const go = async h => { await calm(); if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 30 && real && win.location.hash !== '#' + h; i++) { n.slow = (n.slow || 0) + 1; await wait(.5); win.location.hash = h; } /* a browser ignores new addresses for some seconds when they come too fast, faster than any person taps */ for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
   const clean = what => {
     const t = $('#app').textContent; ok(!JUNK.test(t), 'junk text', what, (t.match(/.{0,30}([^A-Za-z]NaN(?![a-zO])|undefined|null|Infinity|\[object).{0,20}/) || [''])[0]); if (!real) return;
     const W = win.innerWidth; ok(d.documentElement.scrollWidth <= W, 'page wider than the screen', what, d.documentElement.scrollWidth, W);
     for (const s of $$('#app .pic svg, #app .fig svg')) { const r = s.getBoundingClientRect(); for (const e of s.querySelectorAll('text')) { const q = e.getBoundingClientRect(); if (q.width && (q.left < r.left - 3 || q.right > r.right + 3 || q.top < r.top - 4 || q.bottom > r.bottom + 4)) no('label outside its picture', what, e.textContent); } }
-    for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .ord button, #app .out dd, #app .out dt')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
+    for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .tabs a, #app .kinds a, #app .nums a, #app .ord button, #app .out dd, #app .out dt')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
   };
   const pic = () => ($('#wid .pic')?.innerHTML || '') + ($('#wid .out')?.innerHTML || '');
   const ctl = () => X().cur.controls(), ctlEl = (i, k) => $(k == null ? `#wid .ctl [data-i="${i}"]` : `#wid .ctl button[data-i="${i}"][data-k="${k}"]`);
@@ -2694,7 +3312,7 @@ async function work(win, o) {
     if (q.kind === 'order') { const bs = [...root.querySelectorAll('.ord button')], L = q.order.map(norm), seq = right ? L : [L[1], L[0], ...L.slice(2)]; await tap(bs[0], 'order item'); await tap(bs[0], 'order item again'); ok(bs.every(b => b.getAttribute('aria-pressed') === 'false'), 'order cannot be undone'); for (const t of seq) await tap(bs.find(b => b.lastElementChild.textContent === t), 'order item ' + t); return tap(root.querySelector('[data-go]'), 'check the order'); }
     const bs = [...root.querySelectorAll('.ops button')], a = norm(q.o[0]); ok(bs.length === 4, 'four options'); return tap(bs.find(b => (b.firstElementChild.textContent === a) === right), 'option');
   };
-  const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
+  const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'exam', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
   const PART = {
     async lessons() { for (const c of book) for (let i = 0; i < c.lessons.length; i++) {
       const l = c.lessons[i], was = bad.length; await go(`ch${c.id}-study-${i + 1}`); clean('at start'); await widget(); missed(at, l.w); ok($('#wid .pic svg') || $('#wid .out')?.textContent, 'widget is empty');
@@ -2712,6 +3330,19 @@ async function work(win, o) {
       const was = bad.length; await go(`ch${c.id}-game`); at = `game ${c.id} ${mode}`; await tap($('#go') || $('#again'), 'start'); let left = 0;
       for (let k = 0; k < 13 && $('#ask'); k++) { const r = X().run, st = r.st; ok(st === Math.floor(k / 2), 'stage order'); if (k === 1) await tap($('#ask [data-hint]'), 'hint'); clean('stage ' + (st + 1)); await answer(r.q, mode === 'win'); await wait(.02); ok($('#ask .sol li'), 'no solution'); left = X().run.hearts; await tap($('#ask .fb button'), 'next'); await wait(.02); }
       const t = $('#app').textContent; ok(mode === 'win' ? /You reached the flag/.test(t) && X().P.stars[c.id] === 3 && left === 3 : /Out of hearts/.test(t) && left === 0, 'end of game'); ok($$('.res > div').length, 'accuracy list'); clean('result'); n.games++; say1(`Game ${c.id}, ${mode === 'win' ? 'all right, 3 stars' : 'all wrong, out of hearts'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
+    /* every JEE or NEET question: wrong, tried again, right, then only shown; the marks, the links and the switch between the exams */
+    async exam() { for (const c of book) { const L = c.exam; await go(`ch${c.id}-exam`); ok($$('.tabs a').length === (L ? 4 : 3), 'tabs'); if (!L) { ok($('.les'), 'no questions, so the lessons should show'); continue; }
+      const mark = i => (X().P.exam || {})[L[i].id], K = [...new Set(L.map(q => q.ex.split(' ')[0]))], of = q => q.ex.split(' ')[0]; if (X().P.exam) for (const q of L) delete X().P.exam[q.id];
+      for (let i = 0; i < L.length; i++) { const q = L[i], was = bad.length, set = L.filter(x => of(x) === of(q)); await go(`ch${c.id}-exam-${i + 1}`);
+        const give = async right => { if (q.o) return tap($$('.ops button')[right ? q.a : (q.a + 1 + i % (q.o.length - 1)) % q.o.length], 'option'); const f = $('#num'), type = async v => { f.value = v; await tap($('.typed button'), 'check'); await wait(.02); }; if (!right) { await type(''); ok(/Type a number/.test($('.typed .say').textContent) && !$('.sol'), 'an empty answer is taken'); } await type(right ? String(q.n).replace('.', i % 2 ? '.' : ',') : String(q.n * 2 + 1)); };
+        const sol = (re, what) => { ok(re.test($('.fb h3')?.textContent), what); ok($$('.fb li').length === q.s.length && q.s.length > 1, 'steps', what); ok($('.fb .tip'), 'reminder', what); ok(!$$('.ops button, .typed button, .typed input').some(b => !b.disabled), 'can still be answered', what); ok(!q.o || $$('.ops .yes').length === 1 && $$('.ops button')[q.a].classList.contains('yes'), 'right option not shown', what); clean(what); };
+        ok($('.ques h2').textContent === `${q.ex} ${q.y || 'level'}`, 'heading'); ok($('.kinds [aria-current]')?.textContent === of(q) || K.length === 1, 'exam not marked'); ok($$('.nums a').length === set.length && +$('.nums [aria-current]').textContent === set.indexOf(q) + 1, 'number strip'); ok(!q.v || $('.ques .fig svg'), 'picture missing'); clean('question');
+        await give(false); await wait(.02); sol(/^Not this time$/, 'wrong answer'); ok(mark(i) === 0 && $('.nums [aria-current]').classList.contains('no'), 'wrong answer not kept'); await tap($('[data-again]'), 'try again');
+        const xp = X().P.xp; await give(true); await wait(.02); sol(/^Correct$/, 'right answer'); ok(mark(i) === 1 && $('.nums [aria-current]').classList.contains('ok') && X().P.xp === xp + 15, 'right answer not kept'); await tap($('[data-again]'), 'try again');
+        await tap($('[data-show]'), 'show the answer'); await wait(.02); sol(/^The answer$/, 'answer shown'); ok(mark(i) === 1 && X().P.xp === xp + 15, 'looking at the answer changed the mark'); const les = $('.fb a').getAttribute('href'), to = $('#end a').getAttribute('href'); await tap($('.fb a'), 'lesson link'); await wait(.05); ok(win.location.hash === les && (x => x($('.les h2').textContent) === x((e => { e.innerHTML = T(c.lessons[q.les].t); return e.textContent; })(d.createElement('div'))))(t => t.replace(/\u00a0/g, ' ')), 'lesson link', les);
+        await go(`ch${c.id}-exam-${i + 1}`); await tap($('#end a'), 'next question'); await wait(.05); ok(win.location.hash === to && ($('.ques') || to === '#home'), 'next', to); n.exam++; say1(`Exam question ${c.id}.${i + 1}, ${q.ex} ${q.y || 'level'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); }
+      const was = bad.length; at = `exam ${c.id} links`; for (const k of K.length > 1 ? K.concat(K) : []) { await go(`ch${c.id}-exam`); await tap($$('.kinds a').find(a => a.textContent === k), 'exam ' + k); await wait(.05); ok($('.kinds [aria-current]').textContent === k && $('.ques h2').textContent.startsWith(k), 'exam ' + k); await go('home'); await go(`ch${c.id}-exam`); ok($('.ques h2').textContent.startsWith(k), 'last exam not remembered', k); for (let j = 0; j < $$('.nums a').length; j++) { await tap($$('.nums a')[j], 'number ' + (j + 1)); await wait(.05); ok(+$('.nums [aria-current]').textContent === j + 1, 'number ' + (j + 1)); } }
+      await go('home'); const b = $(`a[href="#ch${c.id}-exam"]`); ok(b && b.textContent.includes(`${L.length}/${L.length}`), 'card count', b && b.textContent); clean('home'); await tap(b, 'card button'); await wait(.05); ok($('.ques'), 'card button'); say1(`Exam questions of ${c.id}: ${L.length}, links ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
     async vault() { const was = bad.length; await go('vault'); clean('vault'); const all = $$('.vault article').length, q = $('#vq'), type = async t => { q.value = t; q.dispatchEvent(o.event ? o.event('input') : new win.Event('input', { bubbles: true })); await wait(.02); }; for (const t of ['nernst', 'osmotic', 'aldol']) { await type(t); const k = $$('.vault article').length; ok(k > 0 && k < all, 'search', t, k); } await type('zzz'); ok(/Nothing/.test($('#vn').textContent), 'empty search'); await type('');
       const hrefs = $$('.vault a').map(a => a.getAttribute('href')); for (let i = 0; i < hrefs.length; i += o.every || 1) { await go('vault'); await tap($$('.vault a')[i], 'jump to lesson'); await wait(.04); ok(win.location.hash === hrefs[i] && $('.les h2'), 'vault link', hrefs[i]); n.links++; } say1(`Vault: ${all} cards, ${n.links} links ${bad.length > was ? 'PROBLEM' : 'fine'}`); },
     async arena() { for (const mode of ['all right', 'half right', 'stopped early']) { const was = bad.length; await go('arena'); at = 'arena ' + mode; if ($('#again')) { await tap($('#again'), 'again'); await wait(.03); } await tap($('#go'), 'start'); await wait(.03); const b = X().boss, N = b.qs.length; let r = 0;
@@ -2723,12 +3354,12 @@ async function work(win, o) {
   return { log, bad, n, did };
 }
 function selfCheck() {
-  app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Unit"><span>Unit</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
+  app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, exam question, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'exam', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Unit"><span>Unit</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
   const pick1 = { w: '375', p: 'everything', u: 'all' }; app.querySelector('.ctl').onclick = e => { const b = e.target.closest('button'); if (!b) return; for (const k of ['w', 'p', 'u']) if (b.dataset[k]) { pick1[k] = b.dataset[k]; app.querySelectorAll(`[data-${k}]`).forEach(x => x.setAttribute('aria-pressed', x === b)); } };
   $('#go').onclick = async () => {
-    $('#go').disabled = true; $('#rep').textContent = 'Nothing found so far.'; const st = $('#st'), rep = $('#rep'), box = $('#fr'), t0 = Date.now(); try { localStorage.removeItem(KEY + '-trial'); } catch { }
+    $('#go').disabled = true; $('#rep').textContent = 'Nothing found so far.'; const st = $('#st'), rep = $('#rep'), box = $('#fr'), t0 = Date.now(); try { localStorage.removeItem(KEY + '-trial' + pick1.w); } catch { }
     const f = document.createElement('iframe'); f.title = 'The app at phone size'; f.style.cssText = `width:${pick1.w}px;height:680px`; const load = () => new Promise((yes, stop) => { let k = 0; const t = setInterval(() => { let w = null; try { w = f.contentWindow.trial && f.contentWindow; } catch { } if (w) { clearInterval(t); yes(w); } else if (++k > 100) { clearInterval(t); stop(Error('This copy of the app cannot open a second copy of itself. Use the page on the Study site.')); } }, 100); });
-    f.src = location.pathname + '?trial=' + Date.now(); box.innerHTML = ''; box.append(f); let lines = 0;
+    f.src = location.pathname + '?trial=' + Date.now() + '&w=' + pick1.w; box.innerHTML = ''; box.append(f); let lines = 0;
     try {
       const w = await load(), r = await work(w, { wait: s => new Promise(r => setTimeout(r, s * 1000)), parts: pick1.p === 'everything' ? null : [pick1.p, 'saving'], only: pick1.u === 'all' ? null : [pick1.u], every: pick1.p === 'vault' ? 1 : 9, note: (t, b) => { st.textContent = `${++lines}. ${t.slice(0, 90)}`; if (b) rep.textContent = (rep.textContent.startsWith('Nothing') ? '' : rep.textContent + '\n') + t; }, reload: async () => { f.contentWindow.trial = null; f.contentWindow.location.reload(); await new Promise(r => setTimeout(r, 300)); return load(); } });
       rep.textContent = `${r.bad.length ? r.bad.length + ' PROBLEMS' : 'NO PROBLEMS'} at ${pick1.w} px, ${pick1.p}, unit ${pick1.u}, ${Math.round((Date.now() - t0) / 1000)} s\n${Object.entries(r.n).map(e => e.join(' ')).join(', ')}\n${r.bad.join('\n')}\n\n${r.log.join('\n')}`; st.textContent = 'Finished'; window.checkDone = r;
@@ -2737,7 +3368,7 @@ function selfCheck() {
   };
 }
 /* ---------- saved progress ---------- */
-const TITLE = 'NCERT Class 12 Chemistry', TRIAL = /[?&]trial\b/.test(location.search || ''), KEY = 'ncert-chemistry-12-studio' + (TRIAL ? '-trial' : ''); // the self check plays in its own store
+const TITLE = 'NCERT Class 12 Chemistry', TRIAL = /[?&]trial\b/.test(location.search || ''), KEY = 'ncert-chemistry-12-studio' + (TRIAL ? '-trial' + ((location.search || '').match(/&w=(\d+)/) || ['', ''])[1] : ''); // the self check plays in its own store
 const FRESH = () => ({ xp: 0, lessons: {}, missions: {}, stars: {}, high: {}, streak: 0, best: 0, boss: null, sound: true, last: '' });
 let P = FRESH();
 try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { }
@@ -2772,6 +3403,8 @@ const doneLessons = c => c.lessons.filter((_, i) => P.lessons[c.id + '-' + i]).l
 const doneMissions = c => c.lab.mis.filter((_, i) => P.missions[c.id + '-' + i]).length;
 const labDone = c => doneMissions(c) === c.lab.mis.length;
 const progress = c => (doneLessons(c) + (labDone(c) ? 1 : 0) + (P.stars[c.id] || 0)) / (c.lessons.length + 4) * 100;
+const EXAMS = ['JEE', 'NEET']; // the exams this app's subject is part of: ['JEE'] in the Maths apps, ['NEET'] in the Biology apps
+const kindOf = q => q.ex.split(' ')[0], markOf = q => (P.exam || {})[q.id], solved = c => c.exam.filter(q => markOf(q) === 1).length; // a mark is 1 once solved, 0 after a wrong answer
 const name = c => c.id[0] === 'a' ? 'Appendices' : `Unit ${c.id}`;
 const app = document.getElementById('app'), $ = s => app.querySelector(s);
 
@@ -2835,7 +3468,7 @@ function home() {
   const go = P.last && ch(P.last.split('-')[0].slice(2)) ? P.last : `ch${BOOK[0].id}-study-1`;
   app.innerHTML = `<div class="bug roll">${['><a', ...Array(8).fill(' aria-hidden="true"><a tabindex="-1"')].map(k => `<p class="wrap"${k.replace('><a', '>For bug report and feedback please write to <a')} href="mailto:ssubash130@gmail.com?subject=Bug%20report%20or%20feedback%20on%20the%20Class%2012%20Chemistry%20app">ssubash130@gmail.com</a></p>`).join('')}</div><section class="hero"><div class="wrap"><div><h1>${TITLE}: Interactive Study &amp; Game Studio</h1><p>Cells, crystals of colour, reactions and living molecules in three steps: study each idea by moving things, test it in the lab, then win its game.</p><a class="go" href="#${go}">${P.last ? 'Carry on' : 'Start unit 1'}</a></div>${heroPic}</div></section>
 <section class="stats" aria-label="Your progress"><div class="wrap"><div><b>${P.xp}</b><span>Total XP</span></div><div><b>${Math.round(D / L * 100)}%</b><span>Study done, ${D} of ${L} lessons</span></div><div><b>${S}/${BOOK.length * 3}</b><span>Stars earned</span></div><div><b>${rank()}</b><span>Rank, best streak ${P.best}</span></div></div></section>
-<div class="wrap"><section class="sec"><h2>Units</h2><p>Each card shows your lessons, lab missions and game stars.</p><div class="cards">${BOOK.map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}</div></article>`).join('')}</div>
+<div class="wrap"><section class="sec"><h2>Units</h2><p>Each card shows your lessons, lab missions and game stars.</p><div class="cards">${BOOK.map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}${c.exam ? `<a class="btn quiet exb" href="#ch${c.id}-exam">${EXAMS.join('/')} questions <small>${solved(c)}/${c.exam.length}</small></a>` : ''}</div></article>`).join('')}</div>
 <div class="duo"><div class="slab"><h2>Reference vault</h2><p>${sum(BOOK.map(c => c.vault.length))} laws, reactions and definitions, each linked to its lesson.</p><a class="btn" href="#vault">Search the vault</a></div><div class="slab r"><h2>Final arena</h2><p>${BOOK.length * 2} questions against the clock, two from every unit.${P.boss ? ` Your best grade is <b>${P.boss.g}</b> (${P.boss.p}%).` : ''}</p><a class="btn" href="#arena">Enter the arena</a></div></div></section></div>
 <footer><div class="wrap row"><span>Follows NCERT Chemistry, Textbook for Class XII, Parts I and II (2026-27). An independent study aid, not an NCERT product. Progress is saved in this browser only.</span><a class="btn quiet" href="#check">Check it on this device</a><button type="button" class="btn quiet" id="reset">Reset progress</button></div></footer>`;
   runLine($('.bug'));
@@ -2847,7 +3480,7 @@ function confirmBox(t, p, yes, then) {
 }
 
 /* ---------- chapter ---------- */
-const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Unit steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game']].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
+const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Unit steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game'], ...(c.exam ? [['exam', EXAMS.join('/')]] : [])].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
 function study(c, n) {
   if (n == null) { n = c.lessons.findIndex((_, i) => !P.lessons[c.id + '-' + i]); if (n < 0) n = 0; }
   n = cl(n, 0, c.lessons.length - 1); const l = c.lessons[n], key = c.id + '-' + n;
@@ -2925,10 +3558,44 @@ function result(c, won) {
   const r = run, s = won ? r.hearts : 0, best = r.score > (P.high[c.id] || 0);
   if (s > (P.stars[c.id] || 0)) P.stars[c.id] = s; if (best) P.high[c.id] = r.score;
   const xp = Math.round(r.score / 20); save(); if (won) { Sound.play('level'); party(); } if (xp) addXP(xp, 'game score');
-  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'hop' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button><a class="btn quiet" href="#home">All units</a></div></div>`);
+  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'hop' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button>${c.exam ? `<a class="btn quiet" href="#ch${c.id}-exam">${EXAMS.join('/')} questions</a>` : ''}<a class="btn quiet" href="#home">All units</a></div></div>`);
   $('#again').onclick = () => { start(c); game(c); scrollTo(0, 0); }; scrollTo(0, 0);
 }
 const rows = a => a.map(([t, x, n, href, l]) => `<div><span>${esc(t)}</span><span>${x} of ${n}${x < n ? `, <a href="${href}">${l}</a>` : ''}</span>${track(x / n * 100)}</div>`).join('');
+
+/* ---------- exam questions ----------
+   c.exam lists a chapter's questions (src/ex*.js). A question has four options in o, with the right one at place a, or a number n to type in, right to within tol. */
+function exam(c, n) {
+  const L = c.exam, kinds = EXAMS.filter(k => L.some(q => kindOf(q) === k)), of = k => L.map((_, i) => i).filter(i => kindOf(L[i]) === k), next = k => { const s = of(k), i = s.find(i => markOf(L[i]) !== 1); return i ?? s[0]; };
+  if (n == null || !L[n]) n = next(kinds.includes(P.examOf) ? P.examOf : kinds[0]);
+  const q = L[n], kind = kindOf(q), set = of(kind), at = set.indexOf(n), href = i => `#ch${c.id}-exam-${i + 1}`, para = t => [].concat(t).map(x => `<p>${T(x)}</p>`).join('');
+  P.last = `ch${c.id}-exam-${n + 1}`; P.examOf = kind; save();
+  const chip = i => { const m = markOf(L[i]); return `<a href="${href(i)}" class="${m === 1 ? 'ok' : m === 0 ? 'no' : ''}" ${i === n ? 'aria-current="page"' : ''} aria-label="Question ${set.indexOf(i) + 1}${m === 1 ? ', solved' : m === 0 ? ', not right yet' : ''}">${set.indexOf(i) + 1}${m === 1 ? I.tick : ''}</a>`; };
+  app.innerHTML = frame(c, 'exam', `<div class="exam">${kinds.length > 1 ? `<nav class="kinds" aria-label="Exam">${kinds.map(k => `<a href="${href(k === kind ? n : next(k))}" ${k === kind ? 'aria-current="page"' : ''}>${k}</a>`).join('')}</nav>` : ''}<nav class="nums" aria-label="${kind} questions"></nav><article class="ques"><header><h2>${esc(q.ex)} ${q.y || 'level'}</h2><p>${q.y ? esc(q.d) : 'Practice question, not from a past paper'}</p></header><div id="ask"></div></article><div class="row" id="end"></div>
+<p class="note">${L.some(q => q.y) ? 'A year means that the question was asked in that exam. The numbers and options are the paper’s own; the wording is shortened a little and the pictures are redrawn. ' : ''}${L.some(q => !q.y) ? 'A question marked “level” was written for this app. ' : ''}The step by step answers are ours.</p></div>`);
+  const marks = () => { $('.nums').innerHTML = set.map(chip).join(''); }; marks();
+  const go = set[at + 1] ?? (kinds.length > 1 ? next(kinds[(kinds.indexOf(kind) + 1) % kinds.length]) : null);
+  $('#end').innerHTML = at + 1 < set.length ? `<a class="btn quiet" href="${href(go)}">Next question</a>` : go != null ? `<a class="btn quiet" href="${href(go)}">Go to ${kindOf(L[go])} questions</a>` : '<a class="btn quiet" href="#home">All units</a>';
+  const put = () => {
+    $('#ask').innerHTML = `<div class="q">${para(q.q)}${q.v ? `<div class="fig">${q.v}</div>` : ''}${q.o ? `<div class="ops">${q.o.map((t, i) => `<button type="button" data-i="${i}"><span>${T(t)}</span></button>`).join('')}</div>` : `<form class="typed"><label for="num">Type your answer as a number</label><div class="row"><input id="num" inputmode="decimal" autocomplete="off" enterkeyhint="go"><button type="button" class="btn">Check</button></div><p class="say no" role="alert"></p></form>`}<div class="row" id="peek"><button type="button" class="btn quiet" data-show>Show the answer</button></div><div class="fb" aria-live="polite"></div></div>`;
+    const fb = $('#ask .fb');
+    /* got: true, false, or null when only the answer was asked for */
+    const end = (got, picked) => {
+      $('#peek').remove(); app.querySelectorAll('.ops button').forEach((b, i) => { b.disabled = true; if (i === q.a) { b.classList.add('yes'); b.insertAdjacentHTML('beforeend', '<em>Correct</em>'); } else if (i === picked) { b.classList.add('nope'); b.insertAdjacentHTML('beforeend', '<em>Your pick</em>'); } });
+      app.querySelectorAll('.typed input, .typed button').forEach(b => { b.disabled = true; });
+      fb.innerHTML = `<div class="sol pop"><h3 class="${got === false ? 'b' : 'g'}">${got ? 'Correct' : got === false ? 'Not this time' : 'The answer'}</h3><p>Answer: <b>${T(q.o ? q.o[q.a] : q.ans)}</b></p>${q.sv ? `<div class="fig">${q.sv}</div>` : ''}<h4>Step by step</h4><ol>${q.s.map(x => `<li><span>${T(x)}</span></li>`).join('')}</ol><p class="tip"><b>Remember:</b> ${T(q.tip)}</p></div><div class="row"><button type="button" class="btn quiet" data-again>Try it again</button><a class="btn quiet" href="#ch${c.id}-study-${q.les + 1}">Go over the lesson</a></div>`;
+      fb.querySelector('[data-again]').onclick = () => { Sound.play('tap'); put(); $('.ques').scrollIntoView?.({ block: 'start' }); };
+      $('#end a').classList.remove('quiet');
+      Sound.play(got ? 'good' : got === false ? 'bad' : 'tap');
+      if (got != null && markOf(q) !== 1) { P.exam = P.exam || {}; P.exam[q.id] = got ? 1 : 0; save(); if (got) addXP(15, 'exam question solved'); marks(); }
+      fb.scrollIntoView?.({ block: 'nearest' });
+    };
+    $('[data-show]').onclick = () => end(null);
+    if (q.o) $('.ops').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) end(+b.dataset.i === q.a, +b.dataset.i); };
+    else { const check = () => { const t = $('#num').value.trim().replace(',', '.').replace('−', '-'), v = t === '' ? NaN : Number(t), odd = Number.isNaN(v); $('.typed .say').textContent = odd ? 'Type a number, such as 2.5' : ''; if (!odd) end(Math.abs(v - q.n) <= q.tol + 1e-9); }; $('.typed button').onclick = check; $('.typed').onsubmit = e => { e.preventDefault(); check(); }; }
+  };
+  put(); const cur = $('.nums [aria-current]'), box = $('.nums'); if (box.scrollWidth > box.clientWidth) box.scrollLeft = cur.offsetLeft - 16;
+}
 
 /* ---------- vault ---------- */
 const VF = { q: '', c: '' };
@@ -2980,8 +3647,8 @@ function refreshBar() {
   bar.querySelector('#snd').onclick = () => { Sound.on = P.sound = !Sound.on; save(); refreshBar(); Sound.play('good'); };
 }
 function route(e) {
-  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game)(?:-(\d+))?$/), c = m && ch(m[1]);
-  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else if (h === 'check' && !TRIAL) selfCheck(); else home();
+  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game|exam)(?:-(\d+))?$/), c = m && ch(m[1]);
+  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c), exam: () => c.exam ? exam(c, m[3] ? m[3] - 1 : null) : study(c, null) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else if (h === 'check' && !TRIAL) selfCheck(); else home();
   refreshBar(); if (e) { scrollTo(0, 0); const t = app.querySelector('h1'); if (t) { t.tabIndex = -1; t.style.outline = 'none'; t.focus({ preventScroll: true }); } }
 }
 if (TRIAL) window.trial = () => ({ P, run, boss, BOOK, cur: mount.cur, one: (c, i, j) => { const q = ch(c).game[i][j](); app.innerHTML = '<div class="wrap game"><div id="ask"></div></div>'; ask($('#ask'), q, { hint: true, done(ok, h, fb) { fb.innerHTML = solution(ok, q); } }); return q; } });
