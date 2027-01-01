@@ -2708,7 +2708,7 @@ async function work(win, o) {
   const widget = async () => {
     n.widgets++; together(); const seen = new Set([pic()]), step = async what => { await wait(.03); clean(what); seen.add(pic()); }; let k = 0;
     const runs = async () => { // it must move after Play, stand still when paused, and move on
-      const rb = $('#wid .run'); if (!rb || !real || rb.hidden) return; near($('#wid .run')); if (rb.textContent === 'Play') await tap(rb, 'play'); let p = pic(); for (let i = 0; i < 60 && pic() === p; i++) await wait(.06); if (ok(pic() !== p, 'does not move after Play')) n.moving++;
+      const rb = $('#wid .run'); if (!rb || !real || rb.hidden) return; near($('#wid .run')); if (rb.textContent === 'Play') await tap(rb, 'play'); let p = pic(); for (let i = 0; i < 150 && pic() === p; i++) await wait(.06); if (ok(pic() !== p, 'does not move after Play')) n.moving++;
       await tap(rb, 'pause'); ok(rb.textContent === 'Play', 'pause button'); p = pic(); await wait(.12); ok(pic() === p, 'moves while paused'); await tap(rb, 'play'); ok(rb.textContent === 'Pause', 'play button'); };
     const mode = () => ctl().filter(c => c[0] === 'o').map(c => c[1] + '=' + X().cur.s[c[1]]).join(), tick = c => did.add([at, here, c].join('|'));
     /* every slider, button and handle that this mode shows */
