@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Questions side by side</title><style>body{margin:0;font:13px sans-serif;display:flex;flex-wrap:wrap;gap:4px}iframe{border:1px solid #999}</style><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Questions side by side</title><style>body{margin:0;font:13px sans-serif;display:flex;flex-wrap:wrap;gap:4px}iframe{border:1px solid #999}</style><body><script>
 /* view.html?w=320&h=900&n=ch6-exam-11,ch6-exam-12&a=1 : questions of the trial page side by side at phone width; a=1 opens the answers, y scrolls down */
 const q = new URLSearchParams(location.search), w = q.get('w') || 320, h = q.get('h') || 900, y = +(q.get('y') || 0);
 for (const n of (q.get('n') || '').split(',')) { const f = document.createElement('iframe'); f.style.cssText = `width:${w}px;height:${h}px`; f.src = './?w=' + w + '&trial=' + n + '#' + n; f.onload = () => setTimeout(() => { const d = f.contentDocument; if (q.get('a')) d.querySelector('[data-show]')?.click(); setTimeout(() => f.contentWindow.scrollTo(0, y || d.querySelector(q.get('a') ? '.fb' : '.ques').getBoundingClientRect().top + f.contentWindow.scrollY - 70), 200); }, 400); document.body.append(f); }
-</script></html>
+</script></body></html>
