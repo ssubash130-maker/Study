@@ -57,7 +57,7 @@ b.v{font-family:"Times New Roman",Cambria,Georgia,serif;font-size:1.08em}.run{ju
 .hero .go{margin:18px 0 22px}.hero svg{width:calc(100% + 32px);max-width:none;margin-inline:-16px}
 .stats{background:var(--on);color:#fff}
 .stats .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding-block:18px}
-.stats b{display:block;font:800 26px/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
+.stats b{display:block;font:800 clamp(18px,6.2vw,26px)/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
 .sec{padding-block:30px}.sec>h2+p{color:var(--soft);margin:6px 0 18px;max-width:60ch}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--panel);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:space-between}
@@ -83,7 +83,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .head{background:var(--hero);color:var(--on)}.head .wrap{display:flex;gap:14px;align-items:center;padding-block:16px}
 .head svg{width:60px;height:60px;flex:none}.head .wrap>div{flex:1}.head h1{font-size:clamp(25px,6vw,38px)}.head p{font-size:15px}
 .tabs{background:var(--hero);color:var(--on)}.tabs .wrap{display:flex;gap:4px}
-.tabs a{flex:1;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
+.tabs a{flex:1 1 auto;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
 .tabs a[aria-current]{background:var(--bg);color:var(--ink)}
 .study{display:grid;gap:22px;padding-block:18px 40px}
 .steps{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px;margin:-3px}
@@ -159,6 +159,11 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding
 .chk{margin:16px 0;overflow-x:auto}.chk iframe{border:3px solid var(--ink);border-radius:16px;background:var(--bg);max-width:none}.rep{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
 .unit{margin:26px 0 12px;font-size:20px}.cards+.unit{margin-top:30px}
 .beat{transform-box:fill-box;transform-origin:50% 50%;animation:beat 1.1s ease-in-out 5}@keyframes beat{0%,45%,100%{transform:none}15%{transform:scale(1.06)}30%{transform:scale(.97)}}
+.exam{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-block:18px 40px;max-width:820px}.kinds{display:flex;gap:6px;padding:4px;border-radius:15px;background:var(--panel)}.kinds a{flex:1;display:grid;place-items:center;min-height:46px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:750}.kinds a[aria-current]{background:var(--blue);color:var(--bg)}
+.nums{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px}.nums a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:46px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:750}.nums a[aria-current]{border-color:var(--ink)}.nums .ok{background:var(--green2);border-color:var(--green)}.nums .no{background:var(--red2);border-color:var(--red)}.nums .ok[aria-current],.nums .no[aria-current]{border-color:var(--ink)}.nums svg{width:16px;height:16px;fill:none;stroke:var(--green);stroke-width:3.5}
+.ques{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.ques h2{font-size:23px}.ques header p,.exam .note{color:var(--soft);font-size:15px}.ques .q>p{font-weight:500}.ques .sol{gap:12px}.ques .sol .fig svg{background:var(--bg)}.ques .sol h4{margin:0;font:800 17px/1.2 var(--round)}.ques .sol .tip{background:var(--sun2);border-radius:12px;padding:10px 14px}.ques .fb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.typed{display:grid;gap:8px}.typed label{font-weight:600;font-size:15px}.typed .row{flex-wrap:nowrap}.typed .btn{flex:none}.typed input{flex:1;width:120px;max-width:220px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 16px;font-size:18px}.typed .say:empty{display:none}
+.exb{grid-column:1/-1}.exb small{color:var(--soft);font-weight:650}
 </style>
 </head>
 <body>
@@ -3791,13 +3796,614 @@ G.cr = (k, x, y, z = 1, c = 0) => G.at(x, y, CR[k](c), 0, z);
   });
 }
 
+/* ===== ex00.js ===== */
+/* shared pieces for the NEET questions in ex*.js */
+const EX = {
+  S: (b, l, h = 180) => G.svg(b, 360, h, l),
+  t: (x, y, s, c = 'ink', a = 'middle', z = 14) => G.tx(x, y, s, c, z, a),
+  D: 'stroke-dasharray="6 5"',
+  ST: ['Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false', 'Statement I is false but Statement II is true'],
+  AR: ['Both A and R are correct, and R explains A', 'Both A and R are correct, but R does not explain A', 'A is correct but R is not', 'A is not correct but R is']
+};
+
+/* ===== ex01.js ===== */
+/* NEET questions for chapter 1. y and d are given only for a question that was read in the paper itself or in a source that reproduces it (exam-tab/sources.csv);
+   les is the lesson to look at again, counted from 0; o keeps the order of the options in the paper, and a is the right one, counted from 0. Our own questions have ids that start with own and no y. */
+BOOK.find(c => c.id === '1').exam = [
+  { id: 'ne26-c50-q118', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 118', les: 4,
+    q: ['Match the ranks with the names used for mango.', 'A family, B genus, C class, D phylum, E order', 'I Sapindales, II Dicotyledonae, III Anacardiaceae, IV Angiospermae, V *Mangifera*'],
+    o: ['A-I, B-V, C-II, D-IV, E-III', 'A-II, B-I, C-III, D-IV, E-V', 'A-II, B-III, C-V, D-I, E-IV', 'A-III, B-V, C-II, D-IV, E-I'], a: 3,
+    s: ['Names of plant families end in -aceae: Anacardiaceae, A-III.', 'The genus is the first part of the scientific name *Mangifera indica*: B-V.', 'Names of plant orders end in -ales: Sapindales, E-I.', 'The class is Dicotyledonae, and the division above it is Angiospermae: C-II and D-IV.'],
+    tip: 'For plants -aceae means family and -ales means order. The list for mango then solves itself.' },
+  { id: 'ne26-c50-q119', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 119', les: 4,
+    q: ['Put these taxonomic categories in ascending order.', '(a) genus, (b) class, (c) order, (d) phylum, (e) family, (f) kingdom, (g) species'],
+    o: ['(g), (a), (e), (c), (b), (d), (f)', '(a), (c), (d), (g), (f), (b), (e)', '(g), (c), (d), (b), (e), (a), (f)', '(f), (c), (b), (g), (d), (e), (a)'], a: 0,
+    s: ['Ascending starts at the lowest rank, the species.', 'Species, genus, family, order, class, phylum, kingdom.', 'In letters: g, a, e, c, b, d, f.'],
+    tip: 'Only two options start with the species, and only one of them goes on with the genus.' },
+  { id: 'ne26-c50-q125', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 125', les: 5,
+    q: 'What does a genus represent?',
+    o: ['An individual plant or animal', 'A population of plants and animals', 'A group of closely related species', 'A group of closely related families'], a: 2,
+    s: ['Related species have more characters in common with each other than with species of other genera.', 'Together they make a genus, such as *Panthera* with lion, leopard and tiger.', 'Related families make an order.'],
+    tip: 'Every rank is a group of the rank just below it. Below the genus is the species.' },
+  { id: 'ne21-m1-q161', ex: 'NEET', y: 2021, d: 'Booklet M1, question 161', les: 6,
+    q: 'Which of these animals belongs to the family Muscidae?',
+    o: ['Fire fly', 'Grasshopper', 'Cockroach', 'House fly'], a: 3,
+    s: ['The name of a family is made from the name of a genus.', 'The house fly is *Musca domestica*. Its family is Muscidae, its order Diptera.', 'The fire fly is a beetle. Grasshopper and cockroach belong to other orders too.'],
+    tip: 'Look for the genus in the family name: Musc-idae from *Musca*.' },
+  { id: 'own11-1-1', ex: 'NEET', les: 2,
+    q: 'Which of these is the scientific name of mango, written by the rules of nomenclature for a printed text?',
+    o: ['*Mangifera Indica*', '*Mangifera indica*', 'mangifera indica', '*mangifera indica*'], a: 1,
+    s: ['The genus comes first and starts with a capital letter.', 'The specific epithet comes second and starts with a small letter.', 'In print both words are in italics, by hand each is underlined on its own.'],
+    tip: 'Check three things in this order: first letter, second letter, italics.' }
+];
+
+/* ===== ex02.js ===== */
+/* NEET questions for chapter 2: see ex01.js for the format */
+BOOK.find(c => c.id === '2').exam = [
+  { id: 'ne24-q1-q101', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 101', les: 9,
+    q: ['Match each fungus with its common name.', 'A *Rhizopus*, B *Ustilago*, C *Puccinia*, D *Agaricus*', 'I mushroom, II smut fungus, III bread mould, IV rust fungus'],
+    o: ['A-III, B-II, C-IV, D-I', 'A-I, B-III, C-II, D-IV', 'A-III, B-II, C-I, D-IV', 'A-IV, B-III, C-II, D-I'], a: 0,
+    s: ['*Rhizopus* is the bread mould: A-III.', '*Ustilago* makes the black smut on cereals: B-II.', '*Puccinia* makes the rust on wheat: C-IV.', '*Agaricus* is the mushroom: D-I.'],
+    tip: 'Smut, rust and mushroom are all Basidiomycetes. Only the bread mould is not.' },
+  { id: 'ne24-q1-q131', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 131', les: 9,
+    q: 'Which of these is **not** a criterion for the classification of fungi?',
+    o: ['Morphology of mycelium', 'Mode of nutrition', 'Mode of spore formation', 'Fruiting body'], a: 1,
+    s: ['The classes of fungi are based on the morphology of the mycelium, the mode of spore formation and the development of fruiting bodies.', 'The mode of nutrition is the same kind in all of them: fungi are heterotrophs.', 'So it cannot separate one class from another.'],
+    tip: 'A criterion has to differ between the groups.' },
+  { id: 'ne22-r2-q161', ex: 'NEET', y: 2022, d: 'Booklet R2, question 161', les: 8,
+    q: 'Which structures serve *Penicillium* for asexual reproduction?',
+    o: ['Buds', 'Zoospores', 'Conidia', 'Gemmules'], a: 2,
+    s: ['*Penicillium* is a sac fungus, an Ascomycete.', 'Ascomycetes make their asexual spores, the conidia, on the outside of special hyphae, the conidiophores.', 'Yeast buds, zoospores swim in Phycomycetes, and gemmules belong to sponges.'],
+    tip: 'Conidia sit free on the tip like beads on a string. Ascospores are closed in a sac.' },
+  { id: 'ne22-r2-q171', ex: 'NEET', y: 2022, d: 'Booklet R2, question 171', les: 3,
+    q: ['Statement I: Mycoplasma can pass through filters of less than 1 micron pore size.', 'Statement II: Mycoplasma are bacteria with a cell wall.'],
+    o: ['Statement I is false but Statement II is true', 'Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false'], a: 3,
+    s: ['Mycoplasma are the smallest living cells known, about 0.3 µm. They pass through such a filter: I is true.', 'They completely lack a cell wall, so II is false.'],
+    tip: 'Both facts belong together: without a stiff wall the small cell can squeeze through.' },
+  { id: 'ne22-r2-q196', ex: 'NEET', y: 2022, d: 'Booklet R2, question 196', les: 3,
+    q: 'Which statement is right?',
+    o: ['Mycoplasma have DNA, ribosomes and a cell wall', 'Cyanobacteria are a group of autotrophic organisms in the kingdom Monera', 'Bacteria are exclusively heterotrophic organisms', 'Slime moulds are saprophytic organisms in the kingdom Monera'], a: 1,
+    s: ['Mycoplasma have no cell wall: wrong.', 'Cyanobacteria have chlorophyll *a* like green plants and make their own food. As prokaryotes they belong to Monera: right.', 'Some bacteria are autotrophs, with light or with chemical energy: wrong.', 'Slime moulds are saprophytes, but they belong to Protista: wrong.'],
+    tip: 'Be careful with “exclusively”. One autotrophic bacterium is enough to make the sentence false.' }
+];
+
+/* ===== ex03.js ===== */
+/* NEET questions for chapter 3: see ex01.js for the format */
+BOOK.find(c => c.id === '3').exam = [
+  { id: 'ne24-q1-q141', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 141', les: 3,
+    q: ['Which statements about the brown algae, Phaeophyceae, are right?', 'A: Asexual reproduction is usually by biflagellate zoospores. B: Sexual reproduction is by the oogamous method only. C: Stored food is mannitol or laminarin. D: The major pigments are chlorophyll *a*, *c*, carotenoids and xanthophyll. E: Vegetative cells have a cellulosic wall, usually covered on the outside by a gelatinous coating of algin.'],
+    o: ['A, B, C and D only', 'B, C, D and E only', 'A, C, D and E only', 'A, B, C and E only'], a: 2,
+    s: ['Zoospores of brown algae are pear-shaped with two unequal flagella: A is right.', 'Sexual reproduction may be isogamous, anisogamous or oogamous. So “only” makes B wrong.', 'C, D and E are the marks of the class: mannitol or laminarin, fucoxanthin with chlorophyll *a* and *c*, and algin.'],
+    tip: 'Three of the four options contain B. Settle B first, and the answer is there.' },
+  { id: 'ne22-r2-q106', ex: 'NEET', y: 2022, d: 'Booklet R2, question 106', les: 3,
+    q: 'Which of these pairs is matched **wrongly**?',
+    o: ['*Volvox*: starch', '*Ectocarpus*: fucoxanthin', '*Ulothrix*: mannitol', '*Porphyra*: floridean starch'], a: 2,
+    s: ['*Volvox* and *Ulothrix* are green algae. Their stored food is starch.', 'Mannitol is the stored food of brown algae, such as *Ectocarpus*, which are brown because of fucoxanthin.', '*Porphyra* is a red alga and stores floridean starch.'],
+    tip: 'Sort the algae by colour first: two green, one brown, one red.' },
+  { id: 'ne22-r2-q139', ex: 'NEET', y: 2022, d: 'Booklet R2, question 139', les: 10,
+    q: ['Match each plant with its life cycle.', '(a) *Spirogyra*, (b) fern, (c) *Funaria*, (d) *Cycas*', '(i) dominant diploid sporophyte with a highly reduced gametophyte of few cells, (ii) dominant haploid free-living gametophyte, (iii) dominant diploid sporophyte that alternates with a reduced gametophyte called prothallus, (iv) dominant haploid leafy gametophyte that alternates with a partly dependent sporophyte'],
+    o: ['a-ii, b-iv, c-i, d-iii', 'a-iv, b-i, c-ii, d-iii', 'a-ii, b-iii, c-iv, d-i', 'a-iii, b-iv, c-i, d-ii'], a: 2,
+    s: ['*Spirogyra* is an alga. Its whole body is haploid, and only the zygote is diploid: a-ii.', 'The green fern plant is the sporophyte, and its small gametophyte is the prothallus: b-iii.', '*Funaria* is a moss. The leafy plant is the gametophyte, and the sporophyte sits on it: c-iv.', '*Cycas* is a gymnosperm. The gametophyte is only a few cells: d-i.'],
+    tip: 'From algae to seed plants the sporophyte grows and the gametophyte shrinks.' },
+  { id: 'ne21-m1-q103', ex: 'NEET', y: 2021, d: 'Booklet M1, question 103', les: 5,
+    q: 'Where are gemmae found?',
+    o: ['In mosses', 'In pteridophytes', 'In some gymnosperms', 'In some liverworts'], a: 3,
+    s: ['Gemmae are green, many-celled, asexual buds.', 'They grow in small cups on the thallus of liverworts such as *Marchantia*.', 'They fall off and grow into new plants.'],
+    tip: 'Gemma cups look like small bowls on the flat body of *Marchantia*.' },
+  { id: 'ne21-m1-q113', ex: 'NEET', y: 2021, d: 'Booklet M1, question 113', les: 7,
+    q: 'Genera like *Selaginella* and *Salvinia* produce two kinds of spores. What are such plants called?',
+    o: ['Homosorus', 'Heterosorus', 'Homosporous', 'Heterosporous'], a: 3,
+    s: ['Most pteridophytes have spores of one kind: they are homosporous.', '*Selaginella* and *Salvinia* make large megaspores and small microspores.', 'Hetero means different, so they are heterosporous. This is a first step towards the seed.'],
+    tip: 'A sorus is a cluster of sporangia. Here the spores differ, so the word ends in -sporous.' }
+];
+
+/* ===== ex04.js ===== */
+/* NEET questions for chapter 4: see ex01.js for the format */
+BOOK.find(c => c.id === '4').exam = [
+  { id: 'ne24-q1-q168', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 168', les: 9,
+    q: ['Match the two lists.', 'A *Pleurobrachia*, B radula, C stomochord, D air bladder', 'I Mollusca, II Ctenophora, III Osteichthyes, IV Hemichordata'],
+    o: ['A-IV, B-II, C-III, D-I', 'A-II, B-I, C-IV, D-III', 'A-II, B-IV, C-I, D-III', 'A-IV, B-III, C-II, D-I'], a: 1,
+    s: ['*Pleurobrachia* is a comb jelly: A-II.', 'The radula is the rasping tongue of molluscs: B-I.', 'The stomochord lies in the collar of hemichordates: C-IV.', 'The air bladder keeps bony fish afloat: D-III.'],
+    tip: 'Radula and air bladder are the safe ones. Each leaves only one or two options.' },
+  { id: 'ne24-q1-q183', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 183', les: 3,
+    q: ['Which statements are right?', 'A: Annelids are true coelomates. B: Poriferans are pseudocoelomates. C: Aschelminthes are acoelomates. D: Platyhelminthes are pseudocoelomates.'],
+    o: ['B only', 'A only', 'C only', 'D only'], a: 1,
+    s: ['Annelids have a body cavity lined by mesoderm: A is right.', 'Sponges have no body cavity at all: B is wrong.', 'Aschelminthes are the pseudocoelomates, and Platyhelminthes are acoelomates: C and D have them the wrong way round.'],
+    tip: 'Flatworms: none. Roundworms: false. Ringed worms and all after them: true.' },
+  { id: 'ne24-q1-q187', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 187', les: 10,
+    q: ['Which statements are right for non-chordates?', 'A: The pharynx is perforated by gill slits. B: The notochord is absent. C: The central nervous system is dorsal. D: The heart is dorsal, if present. E: A post-anal tail is absent.'],
+    o: ['A and C only', 'A, B and D only', 'B, D and E only', 'B, C and D only'], a: 2,
+    s: ['Chordates have a notochord, a dorsal hollow nerve cord, gill slits in the pharynx, a ventral heart and a post-anal tail.', 'Non-chordates have the opposite: no notochord (B), a dorsal heart (D) and no post-anal tail (E).', 'A and C describe chordates.'],
+    tip: 'Know the chordate list and turn every line round.' },
+  { id: 'ne21-m1-q165', ex: 'NEET', y: 2021, d: 'Booklet M1, question 165', les: 13,
+    q: 'Which of these organisms has hollow, pneumatic long bones?',
+    o: ['*Neophron*', '*Hemidactylus*', '*Macropus*', '*Ornithorhynchus*'], a: 0,
+    s: ['Hollow long bones with air cavities make birds light for flight.', '*Neophron* is the vulture, a bird.', '*Hemidactylus* is the wall lizard, *Macropus* the kangaroo and *Ornithorhynchus* the platypus.'],
+    tip: 'The fact is easy, the names are the hurdle. Learn the examples of each class.' },
+  { id: 'ne21-m1-q176', ex: 'NEET', y: 2021, d: 'Booklet M1, question 176', les: 9,
+    q: ['Which statements are right?', '(a) Metagenesis is observed in helminths. (b) Echinoderms are triploblastic and coelomate animals. (c) Round worms have the organ-system level of body organisation. (d) Comb plates in ctenophores help in digestion. (e) A water vascular system is characteristic of echinoderms.'],
+    o: ['(c), (d) and (e)', '(a), (b) and (c)', '(a), (d) and (e)', '(b), (c) and (e)'], a: 3,
+    s: ['Metagenesis, the change between polyp and medusa, belongs to coelenterates such as *Obelia*: (a) is wrong.', 'The comb plates carry cilia and serve locomotion: (d) is wrong.', 'The other three are right: (b), (c) and (e).'],
+    tip: 'Two wrong statements are enough to find the option without them.' }
+];
+
+/* ===== ex05.js ===== */
+/* NEET questions for chapter 5: see ex01.js for the format */
+BOOK.find(c => c.id === '5').exam = [
+  { id: 'ne24-q1-q140', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 140', les: 9,
+    q: ['Match each plant with its feature.', 'A rose, B pea, C cotton, D mango', 'I twisted aestivation, II perigynous flower, III drupe, IV marginal placentation'],
+    o: ['A-II, B-IV, C-I, D-III', 'A-I, B-II, C-III, D-IV', 'A-IV, B-III, C-II, D-I', 'A-II, B-III, C-IV, D-I'], a: 0,
+    s: ['In rose the ovary sits in the middle of a cup, and the other whorls on its rim: perigynous, A-II.', 'In pea the ovules stand in two rows along one ridge: marginal, B-IV.', 'In cotton each petal overlaps the next one: twisted, C-I.', 'Mango is a fleshy fruit with a stony endocarp, a drupe: D-III.'],
+    tip: 'Start with the mango. It is the only fruit you have to match with a fruit type.' },
+  { id: 'ne24-q1-q145', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 145', les: 10,
+    q: ['Match each kind of stamens with its example.', 'A monoadelphous, B diadelphous, C polyadelphous, D epiphyllous', 'I *Citrus*, II pea, III lily, IV China rose'],
+    o: ['A-IV, B-II, C-I, D-III', 'A-IV, B-I, C-II, D-III', 'A-I, B-II, C-IV, D-III', 'A-III, B-I, C-IV, D-II'], a: 0,
+    s: ['One bundle: China rose, A-IV.', 'Two bundles: pea, B-II.', 'More than two bundles: *Citrus*, C-I.', 'Epiphyllous means attached to the perianth, as in lily: D-III.'],
+    tip: 'Mono, di, poly count the bundles. Pea has nine stamens in one and a single one beside it.' },
+  { id: 'ne22-r2-q120', ex: 'NEET', y: 2022, d: 'Booklet R2, question 120', les: 7,
+    q: ['Which plants have zygomorphic flowers?', '(a) mustard, (b) gulmohur, (c) *Cassia*, (d) *Datura*, (e) chilli'],
+    o: ['(c), (d) and (e) only', '(a), (b) and (c) only', '(b) and (c) only', '(d) and (e) only'], a: 2,
+    s: ['A zygomorphic flower can be cut into two equal halves in one vertical plane only.', 'Gulmohur and *Cassia* are of this kind, like pea and bean.', 'Mustard, *Datura* and chilli can be cut in any radial plane. They are actinomorphic.'],
+    tip: 'Star or face? A star can be cut in many ways, a face in one.' },
+  { id: 'ne22-r2-q104', ex: 'NEET', y: 2022, d: 'Booklet R2, question 104', les: 9,
+    q: 'Which plant shows vexillary aestivation and diadelphous stamens?',
+    o: ['*Solanum nigrum*', '*Colchicum autumnale*', '*Pisum sativum*', '*Allium cepa*'], a: 2,
+    s: ['In vexillary aestivation the large standard overlaps the two wings, and these overlap the keel.', 'This is the flower of pea and bean, and pea also has stamens in two bundles.', 'Pea is *Pisum sativum*. The others are a member of the potato family and two of the lily family.'],
+    tip: 'Both marks belong to the butterfly flower. Then only the Latin name of pea is missing.' },
+  { id: 'ne24-q1-q110', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 110', les: 7,
+    q: 'Which of these is an example of an actinomorphic flower?',
+    o: ['*Datura*', '*Cassia*', '*Pisum*', '*Sesbania*'], a: 0,
+    s: ['An actinomorphic flower has radial symmetry.', '*Datura* has a round funnel that looks the same from all sides.', '*Cassia*, *Pisum* and *Sesbania* have one plane of symmetry only. They are zygomorphic.'],
+    tip: 'Actino means ray: every ray from the centre is a possible cut.' }
+];
+
+/* ===== ex06.js ===== */
+/* NEET questions for chapter 6: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  const stoma = (x, y, l) => G.re(20, 12, 250, 166, 'green2', 'green', 2.5, 'rx="8"') + G.pa('M20 70L78 82M20 128L80 112M196 78L270 60M196 116L270 138M110 12L120 52M170 178L160 142', 'none', 'green', 2.5) +
+    G.ov(x, y, 60, 48, 'sun2', 'sun', 2.5) + G.pa(`M${x} ${y - 36}C${x - 52} ${y - 36} ${x - 52} ${y + 36} ${x} ${y + 36}C${x - 16} ${y + 16} ${x - 16} ${y - 16} ${x} ${y - 36}Z`, 'blue2', 'blue', 2) + G.pa(`M${x} ${y - 36}C${x + 52} ${y - 36} ${x + 52} ${y + 36} ${x} ${y + 36}C${x + 16} ${y + 16} ${x + 16} ${y - 16} ${x} ${y - 36}Z`, 'blue2', 'blue', 2) +
+    G.pa(`M${x} ${y - 34}C${x - 15} ${y - 15} ${x - 15} ${y + 15} ${x} ${y + 34}M${x} ${y - 34}C${x + 15} ${y - 15} ${x + 15} ${y + 15} ${x} ${y + 34}`, 'none', 'ink', 6) +
+    [[232, 34, 'A'], [x + 52, y - 12, 'B'], [x + 28, y + 6, 'C'], [x, y + 2, 'D']].map(([a, b, n], i) => G.ln(a, b, 292, 34 + i * 38, 'ink', 1.8) + G.dot(a, b, 'ink', 3.5) + t(300, 39 + i * 38, l ? n + ' ' + l[i] : n, l && i === 2 ? 'red' : 'ink', 'start', l ? 12 : 15)).join('');
+  BOOK.find(c => c.id === '6').exam = [
+    { id: 'ne24-q1-q123', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 123', les: 1,
+      q: 'The drawing shows a part of the epidermis of a leaf. Which component has thin outer walls and highly thickened inner walls?',
+      v: S(stoma(138, 95), 'A stoma in the epidermis with four labels. A points to a large cell of the epidermis, B to a cell around the stoma, C to one of the two bean-shaped cells, D to the gap between them', 190),
+      o: ['C', 'D', 'A', 'B'], a: 0,
+      s: ['A is a normal epidermal cell, B a subsidiary cell, D the stomatal pore.', 'C is a guard cell. Its wall towards the pore, the inner one, is thick, and the outer wall is thin.', 'When the cell takes up water, the thin outer wall bulges out and pulls the thick inner wall with it. The pore opens.'],
+      tip: 'The uneven wall is the trick by which guard cells bend.' },
+    { id: 'ne24-q1-q116', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 116', les: 2,
+      q: ['Statement I: Parenchyma is living but collenchyma is dead tissue.', 'Statement II: Gymnosperms lack xylem vessels, but the presence of xylem vessels is characteristic of angiosperms.'],
+      o: EX.ST, a: 3,
+      s: ['Collenchyma cells are living. Their corners are thickened, and they support young stems and petioles.', 'The dead tissue is sclerenchyma. So I is false.', 'In gymnosperms only tracheids carry the water. Vessels are a mark of angiosperms: II is true.'],
+      tip: 'Parenchyma and collenchyma live, sclerenchyma is dead when it does its work.' },
+    { id: 'ne24-q1-q133', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 133', les: 9,
+      q: 'Bulliform cells are responsible for which of these?',
+      o: ['Inward curling of leaves in monocots', 'Protecting the plant from salt stress', 'Increased photosynthesis in monocots', 'Providing large spaces for storage of sugars'], a: 0,
+      s: ['Bulliform cells are large, empty, colourless cells in the upper epidermis of grasses.', 'Full of water they keep the leaf flat.', 'Under water stress they go flaccid and the leaf curls inwards. So less water is lost.'],
+      tip: 'They work like a hinge: full means open, empty means rolled up.' },
+    { id: 'ne21-m1-q134', ex: 'NEET', y: 2021, d: 'Booklet M1, question 134', les: 0,
+      q: ['Match the two lists.', '(a) cells with active cell division capacity, (b) tissue with all cells similar in structure and function, (c) tissue with different types of cells, (d) dead cells with highly thickened walls and a narrow lumen', '(i) vascular tissues, (ii) meristematic tissue, (iii) sclereids, (iv) simple tissue'],
+      o: ['a-ii, b-iv, c-i, d-iii', 'a-iv, b-iii, c-ii, d-i', 'a-i, b-ii, c-iii, d-iv', 'a-iii, b-ii, c-iv, d-i'], a: 0,
+      s: ['Dividing cells make a meristem: a-ii.', 'All cells of one kind is a simple tissue: b-iv.', 'Xylem and phloem are built from several kinds of cells: c-i.', 'Sclereids are the dead, thick-walled cells in nut shells and the gritty pulp of pear: d-iii.'],
+      tip: 'Simple means one kind of cell, complex means several.' },
+    { id: 'ne21-m1-q141', ex: 'NEET', y: 2021, d: 'Booklet M1, question 141', les: 3,
+      q: 'Which pair is right?',
+      o: ['Large colourless empty cells in the epidermis of grass leaves: subsidiary cells', 'In dicot leaves, the large thick-walled cells around the vascular bundles: conjunctive tissue', 'Cells of medullary rays that form part of the cambial ring: interfascicular cambium', 'Loose parenchyma cells that rupture the epidermis and form a lens-shaped opening in bark: spongy parenchyma'], a: 2,
+      s: ['The empty cells in grass leaves are bulliform cells.', 'The cells around the bundles of a dicot leaf are bundle sheath cells.', 'Between two bundles medullary ray cells become dividing again and close the ring: interfascicular cambium. This pair is right.', 'The lens-shaped openings in bark are lenticels.'],
+      tip: 'Inter-fascicular means between the bundles. That is where the medullary rays are.' }
+  ];
+}
+
+/* ===== ex07.js ===== */
+/* NEET questions for chapter 7: see ex01.js for the format */
+BOOK.find(c => c.id === '7').exam = [
+  { id: 'ne26-c50-q103', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 103', les: 4,
+    q: 'With which organ do frogs respire in water?',
+    o: ['Skin', 'Buccal cavity', 'Lungs', 'Trachea'], a: 0,
+    s: ['Under water the frog cannot take in air, so lungs and buccal cavity do not help.', 'Oxygen dissolved in the water diffuses through the moist skin into the blood. This is cutaneous respiration.', 'On land it uses buccal cavity, skin and lungs.'],
+    tip: 'The skin works always: in water, on land and in winter sleep.' },
+  { id: 'ne26-c50-q135', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 135', les: 7,
+    q: 'How many pairs of cranial nerves arise from the brain of a frog?',
+    o: ['6', '9', '10', '12'], a: 2,
+    s: ['The peripheral nervous system of the frog has cranial and spinal nerves.', 'There are ten pairs of cranial nerves.', 'Twelve pairs is the number in humans.'],
+    tip: 'Frog ten, human twelve. The option 12 is there for those who mix them up.' },
+  { id: 'own11-7-1', ex: 'NEET', les: 5,
+    q: ['Statement I: The heart of a frog has two atria and one ventricle.', 'Statement II: The sinus venosus joins the left atrium and receives blood from the lungs.'],
+    o: EX.ST, a: 2,
+    s: ['The heart of the frog has three chambers, two atria and one ventricle: I is true.', 'The sinus venosus is a triangular structure that joins the **right** atrium.', 'It gets blood through the large veins, the vena cava, from the body. So II is false.'],
+    tip: 'Venosus comes from vein: blood from the body, right side.' },
+  { id: 'own11-7-2', ex: 'NEET', les: 8,
+    q: ['By which features can you tell a male frog from a female one?', 'A: sound-producing vocal sacs, B: webbed digits of the feet, C: a copulatory pad on the first digit of the fore limbs, D: a nictitating membrane over the eyes'],
+    o: ['A and B only', 'A and C only', 'B and D only', 'A, C and D only'], a: 1,
+    s: ['Vocal sacs and the copulatory pad are present in males only: A and C.', 'Both sexes swim with webbed feet and protect their eyes with the membrane, so B and D do not help.'],
+    tip: 'Calling and holding on: both belong to the mating of the male.' },
+  { id: 'own11-7-3', ex: 'NEET', les: 6,
+    q: ['Match the two lists for the frog.', 'A hepatic portal system, B renal portal system, C ureters of the male, D main nitrogenous waste', 'I urinogenital duct, II between intestine and liver, III urea, IV between the lower parts of the body and the kidney'],
+    o: ['A-II, B-IV, C-I, D-III', 'A-IV, B-II, C-I, D-III', 'A-II, B-IV, C-III, D-I', 'A-I, B-IV, C-II, D-III'], a: 0,
+    s: ['Hepatic means of the liver: the connection between intestine and liver, A-II.', 'Renal means of the kidney: between the lower parts of the body and the kidney, B-IV.', 'In males the ureters carry urine and sperms and open into the cloaca: C-I.', 'The frog excretes urea, it is ureotelic: D-III.'],
+    tip: 'Hepatic is liver, renal is kidney. Two Greek and Latin roots solve half of it.' }
+];
+
+/* ===== ex08.js ===== */
+/* NEET questions for chapter 8: see ex01.js for the format */
+BOOK.find(c => c.id === '8').exam = [
+  { id: 'ne24-q1-q112', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 112', les: 9,
+    q: ['Match each part of the cell with its feature.', 'A nucleolus, B centriole, C leucoplasts, D golgi apparatus', 'I site of formation of glycolipid, II organisation like a cartwheel, III site for active ribosomal RNA synthesis, IV for storing nutrients'],
+    o: ['A-III, B-II, C-IV, D-I', 'A-II, B-III, C-I, D-IV', 'A-III, B-IV, C-II, D-I', 'A-I, B-II, C-III, D-IV'], a: 0,
+    s: ['The nucleolus makes ribosomal RNA: A-III.', 'Nine triplets with spokes give the centriole its cartwheel look: B-II.', 'Leucoplasts store starch, oils or proteins: C-IV.', 'The golgi apparatus is the site where glycoproteins and glycolipids form: D-I.'],
+    tip: 'The cartwheel is unmistakable. Only two options give it to the centriole.' },
+  { id: 'ne24-q1-q164', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 164', les: 14,
+    q: ['Match the two lists.', 'A axoneme, B cartwheel pattern, C crista, D satellite', 'I centriole, II cilia and flagella, III chromosome, IV mitochondria'],
+    o: ['A-IV, B-III, C-II, D-I', 'A-IV, B-II, C-III, D-I', 'A-II, B-IV, C-I, D-III', 'A-II, B-I, C-IV, D-III'], a: 3,
+    s: ['The axoneme is the core of a cilium or flagellum: A-II.', 'The cartwheel is seen at the near end of a centriole: B-I.', 'Cristae are the folds of the inner membrane of mitochondria: C-IV.', 'A satellite is a small part beyond a secondary constriction of a chromosome: D-III.'],
+    tip: 'Crista and mitochondrion is the pair everyone knows. It already picks the option.' },
+  { id: 'ne24-q1-q195', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 195', les: 12,
+    q: ['Statement I: Mitochondria and chloroplasts are both double membrane bound organelles.', 'Statement II: The inner membrane of mitochondria is relatively less permeable than that of the chloroplast.'],
+    o: EX.ST, a: 2,
+    s: ['Both organelles have an outer and an inner membrane: I is true.', 'The book says of the chloroplast that its inner membrane is relatively less permeable.', 'Statement II turns this round, so it is false by the official key.'],
+    tip: 'In comparisons check who is compared with whom. A swapped pair looks almost right.' },
+  { id: 'ne21-m1-q170', ex: 'NEET', y: 2021, d: 'Booklet M1, question 170', les: 9,
+    q: 'Which organelles belong to the endomembrane system?',
+    o: ['Endoplasmic reticulum, mitochondria, ribosomes and lysosomes', 'Endoplasmic reticulum, golgi complex, lysosomes and vacuoles', 'Golgi complex, mitochondria, ribosomes and lysosomes', 'Golgi complex, endoplasmic reticulum, mitochondria and lysosomes'], a: 1,
+    s: ['The organelles of the system work together: material goes from one to the next.', 'These are the ER, the golgi complex, lysosomes and vacuoles.', 'Mitochondria, chloroplasts and peroxisomes work on their own, so they are not counted. Ribosomes have no membrane.'],
+    tip: 'Cross out every option with mitochondria. One is left.' },
+  { id: 'ne22-r2-q181', ex: 'NEET', y: 2022, d: 'Booklet R2, question 181', les: 9,
+    q: 'Which statement about the endoplasmic reticulum is **wrong**?',
+    o: ['SER are the sites for lipid synthesis', 'RER has ribosomes attached to the ER', 'SER is devoid of ribosomes', 'In prokaryotes only RER is present'], a: 3,
+    s: ['Rough ER carries ribosomes and makes proteins. Smooth ER has none and makes lipids. So the first three are right.', 'Prokaryotes have no organelles bound by membranes, and so no ER of any kind.', 'Their ribosomes lie free or on the plasma membrane.'],
+    tip: 'Prokaryotes: ribosomes yes, everything else with a membrane inside no.' }
+];
+
+/* ===== ex09.js ===== */
+/* NEET questions for chapter 9: see ex01.js for the format */
+BOOK.find(c => c.id === '9').exam = [
+  { id: 'ne24-q1-q118', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 118', les: 13,
+    q: 'Malonate inhibits the enzyme succinic dehydrogenase. Of what is this a classical example?',
+    o: ['Cofactor inhibition', 'Feedback inhibition', 'Competitive inhibition', 'Enzyme activation'], a: 2,
+    s: ['Malonate closely resembles succinate, the substrate of the enzyme.', 'Both compete for the same binding site.', 'While malonate sits there, succinate cannot bind, and the reaction slows down. This is competitive inhibition.'],
+    tip: 'Look-alike of the substrate: competitive.' },
+  { id: 'ne24-q1-q161', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 161', les: 5,
+    q: ['Match each enzyme with the bond it breaks.', 'A lipase, B nuclease, C protease, D amylase', 'I peptide bond, II ester bond, III glycosidic bond, IV phosphodiester bond'],
+    o: ['A-IV, B-II, C-III, D-I', 'A-III, B-II, C-I, D-IV', 'A-II, B-IV, C-I, D-III', 'A-IV, B-I, C-III, D-II'], a: 2,
+    s: ['In a fat, fatty acids are joined to glycerol by ester bonds: A-II.', 'Nucleotides are joined by phosphodiester bonds: B-IV.', 'Amino acids are joined by peptide bonds: C-I.', 'The sugars of starch are joined by glycosidic bonds: D-III.'],
+    tip: 'Protein and peptide is the surest pair. It leaves two options, and amylase decides.' },
+  { id: 'ne24-q1-q192', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 192', les: 12,
+    q: ['Put these steps of the catalytic cycle of an enzyme in order.', 'A: The substrate enzyme complex is formed. B: The free enzyme is ready to bind another substrate. C: Products are released. D: The chemical bonds of the substrate are broken. E: The substrate binds to the active site.'],
+    o: ['E, A, D, C, B', 'A, E, B, D, C', 'B, A, C, D, E', 'E, D, C, B, A'], a: 0,
+    s: ['First the substrate fits into the active site: E.', 'The enzyme closes around it, and the complex is formed: A.', 'Bonds break, and the enzyme product complex is there: D.', 'The products leave (C), and the enzyme is free again (B).'],
+    tip: 'A cycle ends where it began: with a free enzyme.' },
+  { id: 'ne22-r2-q182', ex: 'NEET', y: 2022, d: 'Booklet R2, question 182', les: 7,
+    q: 'Glucose has the molecular formula «C6H12O6». Two glucose molecules are joined by a dehydration reaction to maltose. What is the formula of maltose?',
+    o: ['«C12H24O11»', '«C12H20O10»', '«C12H24O12»', '«C12H22O11»'], a: 3,
+    s: ['Two glucose molecules together have the atoms of «C12H24O12».', 'Dehydration takes out one molecule of water, «H2O».', '24 − 2 = 22 hydrogen and 12 − 1 = 11 oxygen: «C12H22O11».'],
+    tip: 'One bond, one water. A chain of ten glucose units loses nine.' },
+  { id: 'ne22-r2-q146', ex: 'NEET', y: 2022, d: 'Booklet R2, question 146', les: 2,
+    q: ['Which statements about lipids are right?', '(a) Lecithin found in the plasma membrane is a glycolipid. (b) Saturated fatty acids possess one or more C=C bonds. (c) Gingely oil has a lower melting point, hence it remains as oil in winter. (d) Lipids are generally insoluble in water but soluble in some organic solvents. (e) When a fatty acid is esterified with glycerol, monoglycerides are formed.'],
+    o: ['(a), (b) and (d) only', '(a), (b) and (c) only', '(a), (d) and (e) only', '(c), (d) and (e) only'], a: 3,
+    s: ['Lecithin contains phosphorus. It is a phospholipid: (a) is wrong.', 'Saturated means no C=C double bond: (b) is wrong.', '(c), (d) and (e) are right. With one fatty acid glycerol gives a monoglyceride, with three a triglyceride.'],
+    tip: 'Three options contain (a). One wrong statement removes them all.' }
+];
+
+/* ===== ex10.js ===== */
+/* NEET questions for chapter 10: see ex01.js for the format */
+BOOK.find(c => c.id === '10').exam = [
+  { id: 'ne24-q1-q170', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 170', les: 0,
+    q: ['Put these stages of the somatic cell cycle in order.', 'A gap 2 phase, B cytokinesis, C synthesis phase, D karyokinesis, E gap 1 phase'],
+    o: ['C-E-D-A-B', 'E-B-D-A-C', 'B-D-E-A-C', 'E-C-A-D-B'], a: 3,
+    s: ['Interphase comes first: gap 1, synthesis, gap 2, so E, C, A.', 'Then the nucleus divides, karyokinesis: D.', 'At last the cytoplasm divides, cytokinesis: B.'],
+    tip: 'G1, S, G2, M: and in M the nucleus goes before the cytoplasm.' },
+  { id: 'ne24-q1-q124', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 124', les: 9,
+    q: ['Statement I: Chromosomes become gradually visible under the light microscope during the leptotene stage.', 'Statement II: The beginning of the diplotene stage is recognised by the dissolution of the synaptonemal complex.'],
+    o: EX.ST, a: 0,
+    s: ['Leptotene is the first step of prophase I. The chromosomes start to condense and become visible: I is true.', 'The synaptonemal complex forms in zygotene and holds the partners together.', 'When it dissolves, the partners begin to separate except at the chiasmata. This is diplotene: II is true.'],
+    tip: 'Lepto thin, zygo paired, pachy thick, diplo double, dia apart.' },
+  { id: 'ne21-m1-q152', ex: 'NEET', y: 2021, d: 'Booklet M1, question 152', les: 1,
+    q: 'The fruit fly has 8 chromosomes (2n) in each cell. If the number of chromosomes in the G1 phase of interphase is 8, what is their number after the S phase?',
+    o: ['8', '16', '4', '32'], a: 0,
+    s: ['In the S phase the DNA is copied. Its amount doubles from 2C to 4C.', 'The two copies stay together as sister chromatids at one centromere.', 'Chromosomes are counted by their centromeres, so there are still 8.'],
+    tip: 'S doubles the DNA. Only anaphase doubles the number.' },
+  { id: 'ne21-m1-q149', ex: 'NEET', y: 2021, d: 'Booklet M1, question 149', les: 1,
+    q: ['Match each phase with what happens in it.', '(a) S phase, (b) G2 phase, (c) quiescent stage, (d) G1 phase', '(i) proteins are synthesised, (ii) inactive phase, (iii) interval between mitosis and initiation of DNA replication, (iv) DNA replication'],
+    o: ['a-iii, b-ii, c-i, d-iv', 'a-iv, b-ii, c-iii, d-i', 'a-iv, b-i, c-ii, d-iii', 'a-ii, b-iv, c-iii, d-i'], a: 2,
+    s: ['S stands for synthesis of DNA: a-iv.', 'In G2 proteins are made for the coming mitosis: b-i.', 'Quiescent means resting. Cells in G0 do not divide any more: c-ii.', 'G1 lies between mitosis and the start of replication: d-iii.'],
+    tip: 'Quiescent and inactive mean the same. This pair leaves one option.' },
+  { id: 'ne22-r2-q155', ex: 'NEET', y: 2022, d: 'Booklet R2, question 155', les: 11,
+    q: 'Which statement about meiosis is **wrong**?',
+    o: ['At the end of meiosis II four haploid cells are formed', 'There are two stages in meiosis, meiosis I and II', 'DNA replication occurs in the S phase of meiosis II', 'Pairing of homologous chromosomes and recombination occurs in meiosis I'], a: 2,
+    s: ['DNA is copied once, before meiosis I.', 'Between the two divisions lies only a short interkinesis without replication.', 'One copying and two divisions: that is how 4C becomes four cells with 1C each.'],
+    tip: 'If the DNA were copied again, the number could not end up at half.' }
+];
+
+/* ===== ex11.js ===== */
+/* NEET questions for chapter 11: see ex01.js for the format */
+BOOK.find(c => c.id === '11').exam = [
+  { id: 'ne24-q1-q135', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 135', les: 10,
+    q: 'How many molecules of ATP and NADPH are needed for every molecule of «CO2» fixed in the Calvin cycle?',
+    o: ['2 ATP and 3 NADPH', '2 ATP and 2 NADPH', '3 ATP and 3 NADPH', '3 ATP and 2 NADPH'], a: 3,
+    s: ['One «CO2» and RuBP give two molecules of 3-PGA.', 'Reduction of these two takes 2 ATP and 2 NADPH.', 'Regeneration of RuBP takes 1 more ATP.', 'Together 3 ATP and 2 NADPH.'],
+    tip: 'For one glucose multiply by six: 18 ATP and 12 NADPH.' },
+  { id: 'ne24-q1-q143', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 143', les: 12,
+    q: ['Statement I: In C3 plants some «O2» binds to RuBisCO, hence «CO2» fixation is decreased.', 'Statement II: In C4 plants mesophyll cells show very little photorespiration while bundle sheath cells do not show photorespiration.'],
+    o: EX.ST, a: 2,
+    s: ['The active site of RuBisCO takes both «CO2» and «O2». What goes to oxygen is lost for fixation: I is true.', 'In C4 plants the mesophyll cells have no RuBisCO, so they cannot show photorespiration at all.', 'RuBisCO is in the bundle sheath cells. There «CO2» is pumped up to a high level. Statement II gives the mesophyll cells a photorespiration they do not have, so it is false.'],
+    tip: 'No RuBisCO, no photorespiration. First ask which cell holds the enzyme.' },
+  { id: 'ne21-m1-q106', ex: 'NEET', y: 2021, d: 'Booklet M1, question 106', les: 11,
+    q: 'What is the first stable product of «CO2» fixation in sorghum?',
+    o: ['Pyruvic acid', 'Oxaloacetic acid', 'Succinic acid', 'Phosphoglyceric acid'], a: 1,
+    s: ['Sorghum is a C4 plant, like maize.', 'In its mesophyll cells PEP with three carbon atoms takes up «CO2».', 'The product has four carbon atoms: oxaloacetic acid.', 'Phosphoglyceric acid is the first product in C3 plants.'],
+    tip: 'The question is really “C3 or C4?”. Sorghum, maize and sugarcane are C4.' },
+  { id: 'ne21-m1-q144', ex: 'NEET', y: 2021, d: 'Booklet M1, question 144', les: 7,
+    q: 'Which statement is **wrong**?',
+    o: ['Both ATP and NADPH + «H+» are synthesised during non-cyclic photophosphorylation', 'Stroma lamellae have PS I only and lack NADP reductase', 'Grana lamellae have both PS I and PS II', 'Cyclic photophosphorylation involves both PS I and PS II'], a: 3,
+    s: ['In the grana both photosystems work in series and make ATP and NADPH.', 'Stroma lamellae have neither PS II nor NADP reductase.', 'There the electron runs in a circle around PS I alone and gives only ATP. So the last statement is wrong.'],
+    tip: 'Cyclic: one photosystem, one product.' },
+  { id: 'ne22-r2-q117', ex: 'NEET', y: 2022, d: 'Booklet R2, question 117', les: 11,
+    q: ['Statement I: The primary «CO2» acceptor in C4 plants is phosphoenolpyruvate, found in the mesophyll cells.', 'Statement II: The mesophyll cells of C4 plants lack the enzyme RuBisCO.'],
+    o: ['Statement I is false but Statement II is true', 'Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false'], a: 1,
+    s: ['PEP carboxylase in the mesophyll cells joins «CO2» to PEP: I is true.', 'RuBisCO is only in the bundle sheath cells, where the Calvin cycle runs: II is true.'],
+    tip: 'Mesophyll: PEP case, catches «CO2». Bundle sheath: RuBisCO, makes sugar.' }
+];
+
+/* ===== ex12.js ===== */
+/* NEET questions for chapter 12: see ex01.js for the format */
+BOOK.find(c => c.id === '12').exam = [
+  { id: 'ne24-q1-q142', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 142', les: 5,
+    q: 'Which step of the TCA cycle does **not** involve the oxidation of a substrate?',
+    o: ['Malic acid → oxaloacetic acid', 'Succinic acid → malic acid', 'Succinyl-CoA → succinic acid', 'Isocitrate → α-ketoglutaric acid'], a: 2,
+    s: ['A step with oxidation hands hydrogen to «NAD+» or FAD.', 'Isocitrate and malic acid give NADH, succinic acid gives «FADH2».', 'From succinyl-CoA to succinic acid no hydrogen is taken away. A GTP is made there instead, by substrate level phosphorylation.'],
+    tip: 'Look for NADH or «FADH2» at the arrow. Without them it is no oxidation.' },
+  { id: 'ne24-q1-q149', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 149', les: 4,
+    q: ['Match each process with the place where it runs.', 'A citric acid cycle, B glycolysis, C electron transport system, D proton gradient', 'I cytoplasm, II mitochondrial matrix, III intermembrane space of mitochondria, IV inner mitochondrial membrane'],
+    o: ['A-I, B-II, C-III, D-IV', 'A-II, B-I, C-IV, D-III', 'A-III, B-IV, C-I, D-II', 'A-IV, B-III, C-II, D-I'], a: 1,
+    s: ['Glycolysis happens in the cytoplasm: B-I.', 'The citric acid cycle runs in the matrix: A-II.', 'The electron carriers sit in the inner membrane: C-IV.', 'They pump protons into the intermembrane space: D-III.'],
+    tip: 'Follow the glucose from outside to inside, and the protons back out.' },
+  { id: 'ne21-m1-q136', ex: 'NEET', y: 2021, d: 'Booklet M1, question 136', les: 6,
+    q: 'Which statement is **wrong**?',
+    o: ['During aerobic respiration the role of oxygen is limited to the terminal stage', 'In the ETC one molecule of NADH + «H+» gives rise to 2 ATP molecules, and one «FADH2» gives rise to 3 ATP molecules', 'ATP is synthesised through complex V', 'Oxidation-reduction reactions produce a proton gradient in respiration'], a: 1,
+    s: ['NADH enters at complex I and «FADH2» later, at complex II.', 'So NADH gives more: 3 ATP, and «FADH2» gives 2 ATP. The second statement has the numbers swapped.', 'Oxygen takes up the electrons at the very end, and complex V is ATP synthase. The other statements are right.'],
+    tip: 'The one that enters earlier pumps more and earns more.' },
+  { id: 'ne22-r2-q113', ex: 'NEET', y: 2022, d: 'Booklet R2, question 113', les: 2,
+    q: 'What is the net gain of ATP when one molecule of glucose is converted to two molecules of pyruvic acid?',
+    o: ['Eight', 'Four', 'Six', 'Two'], a: 3,
+    s: ['Glycolysis first spends 2 ATP, on glucose and on fructose-6-phosphate.', 'Later 4 ATP are made directly.', '4 − 2 = 2 ATP.'],
+    tip: 'Net means after the costs. The NADH counts only when it reaches the electron transport system.' },
+  { id: 'ne22-r2-q126', ex: 'NEET', y: 2022, d: 'Booklet R2, question 126', les: 3,
+    q: 'How much of the energy in glucose is released during lactic acid fermentation?',
+    o: ['Less than 7 %', 'Approximately 15 %', 'More than 18 %', 'About 10 %'], a: 0,
+    s: ['In fermentation glucose is only broken down to lactic acid or to ethanol.', 'These still hold most of the energy.', 'The book gives less than seven per cent, and not all of it is trapped in ATP.'],
+    tip: 'You can burn alcohol. So fermentation has left much energy in it.' }
+];
+
+/* ===== ex13.js ===== */
+/* NEET questions for chapter 13: see ex01.js for the format */
+BOOK.find(c => c.id === '13').exam = [
+  { id: 'ne24-q1-q106', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 106', les: 10,
+    q: 'Auxin is used by gardeners to prepare weed-free lawns. Why is the grass not damaged?',
+    o: ['It promotes apical dominance', 'It promotes abscission of mature leaves only', 'It does not affect mature monocotyledonous plants', 'It can help in cell division in grasses to produce growth'], a: 2,
+    s: ['The auxin 2,4-D kills dicotyledonous weeds.', 'Grasses are monocots, and mature monocots are not affected.', 'So the weeds die and the lawn stays.'],
+    tip: 'Weeds with broad leaves are dicots, grass is a monocot. That is the whole trick.' },
+  { id: 'ne24-q1-q117', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 117', les: 7,
+    q: 'Interfascicular cambium forms from fully differentiated parenchyma cells. Of what is this an example?',
+    o: ['Differentiation', 'Redifferentiation', 'Dedifferentiation', 'Maturation'], a: 2,
+    s: ['A differentiated cell has lost the capacity to divide.', 'Here parenchyma cells get it back and become a meristem. This is dedifferentiation.', 'When the cells made by this cambium mature and stop dividing again, that is redifferentiation.'],
+    tip: 'De- goes back to dividing, re- goes forward once more.' },
+  { id: 'ne22-r2-q127', ex: 'NEET', y: 2022, d: 'Booklet R2, question 127', les: 8,
+    q: 'Which plant does **not** show plasticity?',
+    o: ['Maize', 'Cotton', 'Coriander', 'Buttercup'], a: 0,
+    s: ['Plasticity means that a plant builds different structures in different phases of life or environments.', 'Cotton and coriander have different leaves when young and when mature. Buttercup has different leaves in air and in water.', 'This is called heterophylly. Maize does not show it.'],
+    tip: 'The book names cotton, coriander, larkspur and buttercup. The one that is missing is the answer.' },
+  { id: 'ne22-r2-q112', ex: 'NEET', y: 2022, d: 'Booklet R2, question 112', les: 13,
+    q: 'Which hormone increases the number of female flowers in cucumber, and with it the yield?',
+    o: ['Cytokinin', 'ABA', 'Gibberellin', 'Ethylene'], a: 3,
+    s: ['Only female flowers turn into cucumbers.', 'Ethylene promotes female flowers in cucumbers.', 'So more flowers bear fruit and the yield goes up.'],
+    tip: 'Ethylene is known for ripening, but it also helps before the fruit is there.' },
+  { id: 'ne22-r2-q135', ex: 'NEET', y: 2022, d: 'Booklet R2, question 135', les: 13,
+    q: 'For which purpose is the gaseous plant growth regulator used in plants?',
+    o: ['To kill dicotyledonous weeds in the fields', 'To speed up the malting process', 'To promote root growth and root hair formation to increase the absorption surface', 'To help overcome apical dominance'], a: 2,
+    s: ['The only gas among the growth regulators is ethylene.', 'It promotes root growth and root hairs: the surface for absorption grows.', 'Killing weeds is done by the auxin 2,4-D, malting by gibberellins, and cytokinins overcome apical dominance.'],
+    tip: 'Translate the riddle first: gaseous means ethylene.' }
+];
+
+/* ===== ex14.js ===== */
+/* NEET questions for chapter 14: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  BOOK.find(c => c.id === '14').exam = [
+    { id: 'ne24-q1-q173', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 173', les: 4,
+      q: ['Match each capacity with the volumes it is made of.', 'A expiratory capacity, B functional residual capacity, C vital capacity, D inspiratory capacity', 'I expiratory reserve volume + tidal volume + inspiratory reserve volume, II tidal volume + expiratory reserve volume, III tidal volume + inspiratory reserve volume, IV expiratory reserve volume + residual volume'],
+      o: ['A-II, B-IV, C-I, D-III', 'A-III, B-II, C-IV, D-I', 'A-II, B-I, C-IV, D-III', 'A-I, B-III, C-II, D-IV'], a: 0,
+      s: ['Expiratory capacity: what can go out after a normal inspiration, TV + ERV, A-II.', 'Inspiratory capacity: what can come in after a normal expiration, TV + IRV, D-III.', 'Functional residual capacity: what stays after a normal expiration, ERV + RV, B-IV.', 'Vital capacity: all you can move, C-I.'],
+      sv: S([['IRV', 24, 62, 'blue2', 'blue'], ['TV', 86, 24, 'green2', 'green'], ['ERV', 110, 34, 'sun2', 'sun'], ['RV', 144, 36, 'red2', 'red']].map(([l, y, h, f, c]) => G.re(20, y, 76, h, f, c, 2) + t(58, y + h / 2 + 5, l, 'ink', 'middle', 13)).join('') + [['IC', 130, 24, 110, 'blue'], ['EC', 185, 86, 144, 'green'], ['FRC', 240, 110, 180, 'red'], ['VC', 300, 24, 144, 'ink']].map(([l, x, a, b, c]) => G.ln(x, a + 2, x, b - 2, c, 5) + t(x, 16, l, c, 'middle', 13)).join(''), 'The four volumes stacked on each other, and beside them how far each capacity reaches: IC over IRV and TV, EC over TV and ERV, FRC over ERV and RV, VC over all but RV', 190),
+      tip: 'Only a capacity with “residual” in its name contains the residual volume.' },
+    { id: 'ne24-q1-q180', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 180', les: 7,
+      q: 'Which factors favour the formation of oxyhaemoglobin in the alveoli?',
+      o: ['High «pO2» and high «pCO2»', 'High «pO2» and lesser «H+» concentration', 'Low «pCO2» and high «H+» concentration', 'Low «pCO2» and high temperature'], a: 1,
+      s: ['In the alveoli there is high «pO2», low «pCO2», less «H+» and a lower temperature. All of this lets haemoglobin bind oxygen.', 'In the tissues everything is the other way round, and oxygen is let go.', 'Only the second option holds two favourable factors.'],
+      tip: 'Hot, sour and full of «CO2» is a working muscle. There oxygen has to leave, not bind.' },
+    { id: 'ne21-m1-q183', ex: 'NEET', y: 2021, d: 'Booklet M1, question 183', les: 5,
+      q: 'What are the partial pressures of oxygen and carbon dioxide, in mm Hg, at the alveoli, the site of diffusion?',
+      o: ['«pO2» = 104 and «pCO2» = 40', '«pO2» = 40 and «pCO2» = 45', '«pO2» = 95 and «pCO2» = 40', '«pO2» = 159 and «pCO2» = 0.3'], a: 0,
+      s: ['Atmospheric air has 159 and 0.3.', 'In the alveoli fresh air mixes with air that stays in the lungs: 104 and 40.', 'Deoxygenated blood has 40 and 45, oxygenated blood 95 and 40.'],
+      tip: 'Oxygen goes down the stairs: 159, 104, 95, 40.' },
+    { id: 'ne22-r2-q176', ex: 'NEET', y: 2022, d: 'Booklet R2, question 176', les: 7,
+      q: 'Under normal physiological conditions in humans, every 100 mL of oxygenated blood can deliver how much «O2» to the tissues?',
+      o: ['10 mL', '2 mL', '5 mL', '4 mL'], a: 2,
+      s: ['100 mL of oxygenated blood deliver around 5 mL of oxygen to the tissues.', 'With 5000 mL of blood pumped in a minute that is about 250 mL of oxygen.'],
+      tip: 'Keep the pair apart: 5 mL of «O2» out to the tissues, 4 mL of «CO2» back to the alveoli.' },
+    { id: 'ne22-r2-q177', ex: 'NEET', y: 2022, d: 'Booklet R2, question 177', les: 1,
+      q: 'Which of these is **not** a function of the conducting part of the respiratory system?',
+      o: ['It provides the surface for diffusion of «O2» and «CO2»', 'It clears inhaled air from foreign particles', 'Inhaled air is humidified', 'The temperature of inhaled air is brought to body temperature'], a: 0,
+      s: ['The conducting part reaches from the nostrils to the terminal bronchioles.', 'It carries the air, cleans it, moistens it and warms it.', 'Diffusion takes place in the exchange part: in the alveoli and their ducts.'],
+      tip: 'The pipes prepare the air, the alveoli exchange it.' }
+  ];
+}
+
+/* ===== ex15.js ===== */
+/* NEET questions for chapter 15: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  BOOK.find(c => c.id === '15').exam = [
+    { id: 'ne24-q1-q157', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 157', les: 8,
+      q: ['In which order does the cardiac impulse travel?', 'A AV bundle, B Purkinje fibres, C AV node, D bundle branches, E SA node'],
+      o: ['E-C-A-D-B', 'A-E-C-B-D', 'B-D-E-C-A', 'E-A-D-B-C'], a: 0,
+      s: ['The SA node in the right atrium starts the beat: E.', 'The AV node picks it up: C.', 'The AV bundle carries it through the septum (A) and splits into the right and left bundle branches (D).', 'Purkinje fibres bring it to the walls of the ventricles: B.'],
+      tip: 'The pacemaker is always first. Then two options remain, and node comes before bundle.' },
+    { id: 'ne24-q1-q196', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 196', les: 10,
+      q: ['Match each part of the ECG with its meaning.', 'A P wave, B QRS complex, C T wave, D T-P gap', 'I heart muscles are electrically silent, II depolarisation of ventricles, III depolarisation of atria, IV repolarisation of ventricles'],
+      o: ['A-I, B-III, C-IV, D-II', 'A-III, B-II, C-IV, D-I', 'A-II, B-III, C-I, D-IV', 'A-IV, B-II, C-I, D-III'], a: 1,
+      s: ['The atria are excited first: P wave, A-III.', 'Then the ventricles are excited: QRS, B-II.', 'The ventricles return to normal: T wave, C-IV.', 'After that nothing happens until the next P wave: D-I.'],
+      sv: S(G.ln(20, 120, 340, 120, 'line', 2) + G.pa('M20 120H60C72 120 76 100 88 100S104 120 116 120H130L138 132L152 30L166 142L174 120H200C214 120 220 92 236 92S258 120 272 120H340', 'none', 'red', 3.5) + t(88, 88, 'P', 'blue') + t(152, 22, 'QRS', 'blue') + t(236, 80, 'T', 'blue') + t(308, 108, 'silent', 'ink', 'middle', 13) + t(88, 160, 'atria', 'ink', 'middle', 13) + t(152, 160, 'ventricles', 'ink', 'middle', 13) + t(240, 160, 'back to rest', 'ink', 'middle', 13), 'An ECG: a small P wave for the atria, the high QRS complex for the ventricles, a T wave for the return to rest and then a flat line', 175),
+      tip: 'The order of the letters is the order of events: P, QRS, T.' },
+    { id: 'ne21-m1-q174', ex: 'NEET', y: 2021, d: 'Booklet M1, question 174', les: 2,
+      q: 'Persons with blood group AB are called universal recipients. What is the reason?',
+      o: ['Absence of antigens A and B on the surface of RBCs', 'Absence of antigens A and B in plasma', 'Presence of antibodies anti-A and anti-B on RBCs', 'Absence of antibodies anti-A and anti-B in plasma'], a: 3,
+      s: ['AB cells carry both antigens, A and B.', 'So the plasma has neither anti-A nor anti-B. It would attack its own cells otherwise.', 'Without these antibodies, blood of any ABO group is accepted.'],
+      tip: 'Giving is about antigens on the cells, receiving is about antibodies in the plasma.' },
+    { id: 'ne22-r2-q180', ex: 'NEET', y: 2022, d: 'Booklet R2, question 180', les: 4,
+      q: ['Statement I: The coagulum is formed of a network of threads called thrombins.', 'Statement II: The spleen is the graveyard of erythrocytes.'],
+      o: ['Statement I is false but Statement II is true', 'Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false'], a: 0,
+      s: ['The threads of a clot are fibrins.', 'Thrombin is the enzyme that makes fibrin from fibrinogen. So I is false.', 'Red cells live about 120 days and are destroyed in the spleen: II is true.'],
+      tip: 'Thrombin is the tool, fibrin is the net.' },
+    { id: 'ne22-r2-q187', ex: 'NEET', y: 2022, d: 'Booklet R2, question 187', les: 9,
+      q: 'Which statement about the human heart is right?',
+      o: ['Increased ventricular pressure causes closing of the semilunar valves', 'The atrio-ventricular node (AVN) generates an action potential to stimulate atrial contraction', 'The tricuspid and the bicuspid valves open due to the pressure exerted by the simultaneous contraction of the atria', 'Blood moves freely from atrium to the ventricle during joint diastole'], a: 3,
+      s: ['High pressure in the ventricles pushes the semilunar valves open.', 'The atria are stimulated by the SAN, not by the AVN.', 'In joint diastole the tricuspid and bicuspid valves are already open, and blood flows through them into the ventricles.', 'So the last statement is right, and the third is not.'],
+      tip: 'Atrial contraction adds only about 30 % to the filling. The rest flows in by itself.' }
+  ];
+}
+
+/* ===== ex16.js ===== */
+/* NEET questions for chapter 16: see ex01.js for the format */
+BOOK.find(c => c.id === '16').exam = [
+  { id: 'ne24-q1-q178', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 178', les: 6,
+    q: ['Statement I: The descending limb of the loop of Henle is impermeable to water and permeable to electrolytes.', 'Statement II: The proximal convoluted tubule is lined by simple columnar brush border epithelium and increases the surface area for reabsorption.'],
+    o: EX.ST, a: 1,
+    s: ['The descending limb lets water out and is almost impermeable to electrolytes. Statement I has it the wrong way round: false.', 'The ascending limb is the one that is impermeable to water.', 'The PCT is lined by simple cuboidal brush border epithelium, not by columnar: II is false.'],
+    tip: 'Descending: water goes. Ascending: salt goes.' },
+  { id: 'ne24-q1-q191', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 191', les: 3,
+    q: 'Which statement is right about the juxtamedullary nephron?',
+    o: ['Juxtamedullary nephrons are located in the columns of Bertini', 'The renal corpuscle of a juxtamedullary nephron lies in the outer portion of the renal medulla', 'The loop of Henle of a juxtamedullary nephron runs deep into the medulla', 'Juxtamedullary nephrons outnumber the cortical nephrons'], a: 2,
+    s: ['In the majority of nephrons, the cortical ones, the loop is short and hardly reaches the medulla.', 'In juxtamedullary nephrons the loop is very long and runs deep into the medulla.', 'The Malpighian corpuscle of every nephron lies in the cortex, so the second statement is wrong, and so is the last one.'],
+    tip: 'These few long loops build up the salty medulla that makes concentrated urine possible.' },
+  { id: 'ne22-r2-q175', ex: 'NEET', y: 2022, d: 'Booklet R2, question 175', les: 0,
+    q: 'Nitrogenous waste is excreted in the form of pellet or paste by which animal?',
+    o: ['*Pavo*', '*Ornithorhynchus*', '*Salamandra*', '*Hippocampus*'], a: 0,
+    s: ['Pellet or paste means uric acid, which costs very little water.', 'It is excreted by reptiles, birds, land snails and insects.', '*Pavo* is the peacock, a bird. *Ornithorhynchus* is a mammal, *Salamandra* an amphibian, *Hippocampus* a bony fish.'],
+    tip: 'First turn each scientific name into its group. Then the question is easy.' },
+  { id: 'ne26-c50-q157', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 157', les: 6,
+    q: ['Which statements about Henle’s loop are right?', '(a) The descending limb is permeable to water but almost impermeable to electrolytes. (b) Urine gets concentrated in Henle’s loop. (c) Reabsorption of «Na+» and water takes place in Henle’s loop. (d) Active or passive transport of electrolytes occurs in the ascending limb.'],
+    o: ['(a) and (b) only', '(b), (c) and (d) only', '(a), (b) and (c) only', '(a), (b) and (d) only'], a: 3,
+    s: ['Water leaves through the descending limb, and the filtrate gets concentrated as it moves down: (a) and (b) are right.', 'In the ascending limb electrolytes are transported actively or passively: (d) is right.', 'Reabsorption of «Na+» and water together is what the book says of the DCT. In the ascending limb it is minimal: (c) is not counted.'],
+    tip: 'Once (a) and (d) are sure, only one option is left.' },
+  { id: 'ne21-m1-q166', ex: 'NEET', y: 2021, d: 'Booklet M1, question 166', les: 1,
+    q: 'Which cells produce erythropoietin, the hormone that stimulates the formation of red blood cells?',
+    o: ['Alpha cells of the pancreas', 'The cells of the rostral adenohypophysis', 'The cells of the bone marrow', 'Juxtaglomerular cells of the kidney'], a: 3,
+    s: ['The kidney notices when the blood carries too little oxygen.', 'Its juxtaglomerular cells then release erythropoietin.', 'The red bone marrow is the target. It makes the red cells, not the hormone.'],
+    tip: 'The marrow receives the order, the kidney gives it.' }
+];
+
+/* ===== ex17.js ===== */
+/* NEET questions for chapter 17: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  BOOK.find(c => c.id === '17').exam = [
+    { id: 'ne24-q1-q176', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 176', les: 11,
+      q: ['Match each joint with its description.', 'A fibrous joints, B cartilaginous joints, C hinge joints, D ball and socket joints', 'I adjacent vertebrae, limited movement, II humerus and pectoral girdle, rotational movement, III skull, do not allow any movement, IV knee, help in locomotion'],
+      o: ['A-IV, B-II, C-III, D-I', 'A-I, B-III, C-II, D-IV', 'A-II, B-III, C-I, D-IV', 'A-III, B-I, C-IV, D-II'], a: 3,
+      s: ['The flat bones of the skull are joined by sutures of fibrous tissue and do not move: A-III.', 'Between the vertebrae lies cartilage, and a little movement is possible: B-I.', 'The knee works like a hinge: C-IV.', 'The head of the humerus turns in its socket: D-II.'],
+      tip: 'From fibrous to cartilaginous to synovial the joints move more and more.' },
+    { id: 'ne21-m1-q187', ex: 'NEET', y: 2021, d: 'Booklet M1, question 187', les: 6,
+      q: ['Which of these events occur during muscular contraction?', '(a) The H-zone disappears. (b) The A band widens. (c) The I band reduces in width. (d) Myosin hydrolyses ATP, releasing ADP and Pi. (e) The Z-lines attached to actins are pulled inwards.'],
+      o: ['(a), (c), (d) and (e) only', '(a), (b), (c) and (d) only', '(b), (c), (d) and (e) only', '(b), (d), (e) and (a) only'], a: 0,
+      s: ['The thin filaments slide over the thick ones. No filament changes its length.', 'The A band is as long as the thick filaments, so it stays the same: (b) is wrong.', 'The Z-lines come closer, the I bands get narrow and the H-zone disappears. The energy comes from ATP: all others are right.'],
+      sv: S([[40, 130, 300, 'relaxed'], [130, 152, 278, 'contracted']].map(([y, z1, z2, l]) => { const a = 165, b = 265, n = 52; return t(70, y + 15, l, 'ink', 'middle', 14) + G.ln(z1, y - 12, z1, y + 32, 'ink', 4) + G.ln(z2, y - 12, z2, y + 32, 'ink', 4) + [0, 10, 20].map(d => G.ln(z1, y + d, z1 + n + 8, y + d, 'blue', 3) + G.ln(z2, y + d, z2 - n - 8, y + d, 'blue', 3)).join('') + [5, 15].map(d => G.ln(a, y + d, b, y + d, 'red', 6)).join(''); }).join('') + G.ln(165, 84, 265, 84, 'red', 2) + t(215, 102, 'A band, same', 'red', 'middle', 14), 'Two sarcomeres, one relaxed and one contracted: the red thick filaments keep their length while the Z-lines with the blue thin filaments come closer together', 175),
+      tip: 'A for always the same. H and I are the ones that shrink.' },
+    { id: 'ne22-r2-q168', ex: 'NEET', y: 2022, d: 'Booklet R2, question 168', les: 12,
+      q: ['Assertion: Osteoporosis is characterised by decreased bone mass and increased chances of fractures.', 'Reason: A common cause of osteoporosis is increased levels of estrogen.'],
+      o: ['The assertion is wrong, the reason is right', 'Both are right, and the reason explains the assertion', 'Both are right, but the reason does not explain the assertion', 'The assertion is right, the reason is wrong'], a: 3,
+      s: ['Osteoporosis is an age-related disorder with less bone mass and more fractures: the assertion is right.', 'The common cause is a decreased level of estrogen: the reason is wrong.'],
+      tip: 'In assertion and reason questions one changed word, here increased for decreased, decides it.' },
+    { id: 'ne22-r2-q163', ex: 'NEET', y: 2022, d: 'Booklet R2, question 163', les: 12,
+      q: 'Which pair is matched correctly?',
+      o: ['Muscular dystrophy: an auto immune disorder causing progressive degeneration of skeletal muscle', 'Arthritis: inflamed joints', 'Tetany: high «Ca^2+» level causing rapid spasms', 'Myasthenia gravis: a genetic disorder resulting in weakening and paralysis of skeletal muscle'], a: 1,
+      s: ['Muscular dystrophy is mostly genetic, and myasthenia gravis is the auto immune one. The two causes are swapped.', 'Tetany comes from low «Ca^2+» in the body fluid.', 'Arthritis is the inflammation of joints, so this pair is right.'],
+      tip: 'The ending -itis always means inflammation.' },
+    { id: 'ne22-r2-q156', ex: 'NEET', y: 2022, d: 'Booklet R2, question 156', les: 11,
+      q: 'What is present between the adjacent bones of the vertebral column?',
+      o: ['Smooth muscle', 'Intercalated discs', 'Cartilage', 'Areolar tissue'], a: 2,
+      s: ['The joint between two vertebrae is a cartilaginous joint.', 'The disc between them is cartilage. It permits limited movement and takes up shocks.', 'Intercalated discs are something else: they join the cells of heart muscle.'],
+      tip: 'Intervertebral disc: backbone. Intercalated disc: heart.' }
+  ];
+}
+
+/* ===== ex18.js ===== */
+/* NEET questions for chapter 18: see ex01.js for the format */
+BOOK.find(c => c.id === '18').exam = [
+  { id: 'ne24-q1-q172', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 172', les: 11,
+    q: ['Match each part of the brain with its role.', 'A pons, B hypothalamus, C medulla, D cerebellum', 'I provides additional space for neurons, regulates posture and balance, II controls respiration and gastric secretions, III connects different regions of the brain, IV neurosecretory cells'],
+    o: ['A-II, B-III, C-I, D-IV', 'A-III, B-IV, C-II, D-I', 'A-I, B-III, C-II, D-IV', 'A-II, B-I, C-III, D-IV'], a: 1,
+    s: ['Pons means bridge: its fibre tracts connect regions of the brain, A-III.', 'The hypothalamus has neurosecretory cells that make hormones: B-IV.', 'The medulla holds the centres for breathing and gastric secretion: C-II.', 'The folded surface of the cerebellum gives room for many more neurons: D-I.'],
+    tip: 'Hypothalamus and hormones is the surest pair, and here it is enough.' },
+  { id: 'ne24-q1-q188', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 188', les: 9,
+    q: ['Statement I: The cerebral hemispheres are connected by a nerve tract known as corpus callosum.', 'Statement II: The brain stem consists of the medulla oblongata, pons and cerebrum.'],
+    o: EX.ST, a: 2,
+    s: ['The corpus callosum is the tract of nerve fibres between the two hemispheres: I is true.', 'The brain stem is made of mid brain, pons and medulla oblongata.', 'The cerebrum belongs to the forebrain: II is false.'],
+    tip: 'The stem carries the big brain. So the cerebrum cannot be part of it.' },
+  { id: 'ne22-r2-q194', ex: 'NEET', y: 2022, d: 'Booklet R2, question 194', les: 8,
+    q: 'Which statement about synapses is **wrong**?',
+    o: ['Impulse transmission across a chemical synapse is always faster than that across an electrical synapse', 'The membranes of pre- and post-synaptic neurons are in close proximity in an electrical synapse', 'Electrical current can flow directly from one neuron into the other across the electrical synapse', 'Chemical synapses use neurotransmitters'], a: 0,
+    s: ['At an electrical synapse the membranes almost touch, and the current flows straight across.', 'At a chemical synapse vesicles have to open, and the transmitter has to cross the cleft and bind.', 'That takes time. So the electrical synapse is always the faster one, and the first statement is wrong.'],
+    tip: 'A word like “always” deserves a second look.' },
+  { id: 'ne26-c50-q95', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 95', les: 9,
+    q: 'Which of these is **not** a part of the human central neural system?',
+    o: ['Arachnoid', 'Dura mater', 'Pia mater', 'Pericardium'], a: 3,
+    s: ['The brain is covered by the cranial meninges.', 'From outside to inside they are dura mater, arachnoid and pia mater.', 'The pericardium is the double bag around the heart.'],
+    tip: 'Cardium always points to the heart.' },
+  { id: 'own11-18-1', ex: 'NEET', les: 5,
+    q: ['Statement I: At rest the axonal membrane is comparatively more permeable to potassium ions and nearly impermeable to sodium ions.', 'Statement II: The sodium-potassium pump moves 2 «Na+» outwards for every 3 «K+» it brings into the cell.'],
+    o: EX.ST, a: 2,
+    s: ['In the resting membrane the channels for potassium let more through than those for sodium: I is true.', 'The pump sends 3 «Na+» out and takes 2 «K+» in. Statement II has the numbers swapped: false.', 'More positive charge goes out than comes in. This helps to keep the inside negative.'],
+    tip: 'Three out, two in: one plus charge leaves with every turn.' }
+];
+
+/* ===== ex19.js ===== */
+/* NEET questions for chapter 19: see ex01.js for the format */
+BOOK.find(c => c.id === '19').exam = [
+  { id: 'ne24-q1-q151', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 151', les: 12,
+    q: 'Which of these is **not** a steroid hormone?',
+    o: ['Cortisol', 'Testosterone', 'Progesterone', 'Glucagon'], a: 3,
+    s: ['Steroid hormones come from the adrenal cortex, the testis and the ovary.', 'Cortisol, testosterone and progesterone belong there.', 'Glucagon comes from the alpha cells of the pancreas. It is a peptide hormone.'],
+    tip: 'Hormones of the pancreas, pituitary and hypothalamus are peptides or proteins.' },
+  { id: 'ne24-q1-q190', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 190', les: 5,
+    q: ['Match each disorder with its cause.', 'A exophthalmic goiter, B acromegaly, C Cushing’s syndrome, D cretinism', 'I excess secretion of cortisol, moon face and hyperglycemia, II hypo-secretion of thyroid hormone and stunted growth, III hyper secretion of thyroid hormone and protruding eye balls, IV excessive secretion of growth hormone'],
+    o: ['A-I, B-III, C-II, D-IV', 'A-IV, B-II, C-I, D-III', 'A-III, B-IV, C-II, D-I', 'A-III, B-IV, C-I, D-II'], a: 3,
+    s: ['Exophthalmic describes eyes that stand out, as in Graves’ disease with too much thyroid hormone: A-III.', 'Acromegaly is too much growth hormone in an adult: B-IV.', 'Cushing’s syndrome is too much cortisol: C-I.', 'Cretinism is too little thyroid hormone early in life: D-II.'],
+    tip: 'Goiter and cretinism share the thyroid: one too much, one too little.' },
+  { id: 'ne22-r2-q191', ex: 'NEET', y: 2022, d: 'Booklet R2, question 191', les: 6,
+    q: ['Which of these are **not** effects of parathyroid hormone?', '(a) Stimulates the process of bone resorption. (b) Decreases «Ca^2+» level in blood. (c) Reabsorption of «Ca^2+» by renal tubules. (d) Decreases the absorption of «Ca^2+» from digested food. (e) Increases metabolism of carbohydrates.'],
+    o: ['(b) and (c) only', '(a) and (c) only', '(b), (d) and (e) only', '(a) and (e) only'], a: 2,
+    s: ['Parathyroid hormone raises the calcium in the blood, so (b) is not an effect of it.', 'It takes calcium from the bone (a), from the filtrate in the kidney (c) and from digested food.', 'So absorption goes up, not down: (d) is no effect. Metabolism of carbohydrates is the work of thyroid hormones: (e) neither.'],
+    tip: 'One idea answers four of the five: PTH brings calcium into the blood from everywhere.' },
+  { id: 'ne26-c50-q99', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 99', les: 3,
+    q: ['Which statements about the pituitary gland are right?', '(a) It is divided anatomically into adenohypophysis and neurohypophysis. (b) It secretes FSH. (c) It secretes melanocyte stimulating hormone. (d) It does not secrete prolactin.'],
+    o: ['(a) and (b) only', '(a), (b) and (c) only', '(c) and (d) only', '(b) and (c) only'], a: 1,
+    s: ['The two parts are the adenohypophysis and the neurohypophysis: (a) is right.', 'The pars distalis makes GH, prolactin, TSH, ACTH, LH and FSH: (b) is right and (d) is wrong.', 'The pars intermedia makes MSH: (c) is right.'],
+    tip: 'Prolactin is one of the six of the pars distalis.' },
+  { id: 'ne26-c50-q148', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 148', les: 3,
+    q: ['Match each hormone with its effect.', 'A excess growth hormone, B luteinizing hormone, C vasopressin, D oxytocin', 'I reabsorption of water and electrolytes in the kidney, II contraction of the uterus during child birth, III acromegaly, IV ovulation'],
+    o: ['A-III, B-IV, C-II, D-I', 'A-III, B-IV, C-I, D-II', 'A-II, B-IV, C-I, D-III', 'A-IV, B-III, C-I, D-II'], a: 1,
+    s: ['Too much growth hormone in adults: acromegaly, A-III.', 'LH makes the ripe follicle release its egg: B-IV.', 'Vasopressin works on the kidney tubules: C-I.', 'Oxytocin makes the uterus contract: D-II.'],
+    tip: 'Vasopressin is the other name of ADH. With that name the pair is plain.' }
+];
+
 /* ===== app ===== */
 /* pictures that move only for a moment after something is changed: no Pause button there. Made by test/quiet.js */
 for (const q of '1.4 1.6 1.8 2.10 3.1 3.4 3.8 3.10 4.3 4.8 4.9 6.3 7.7 8.1 8.14 8.17 9.4 9.5 9.7 10.2 10.12 10.13 11.5 11.14 12.9 13.3 14.3 16.2 16.12 17.1 17.10 17.13'.split(' ')) { const [c, l] = q.split('.'), C = BOOK.find(b => b.id === c); if (C) (l === 'lab' ? C.lab : C.lessons[l - 1]).w.quiet = 1; }
 /* ---------- self check: plays the whole app by touch, in a phone-sized copy with its own store ----------
    work(win, o) drives a copy of the app the way a finger does and returns { log, bad }. o.wait(seconds) lets time pass; o.real is false in the stand-in used by the tests. */
 async function work(win, o) {
-  const d = win.document, log = [], bad = [], n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|null|Infinity|\[object/;
+  const d = win.document, log = [], bad = [], n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0, exam: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|null|Infinity|\[object/;
   let at = '', here = '', errs = 0; const did = new Set(), no = (...a) => { const t = at + (here && ` [${here}]`) + ': ' + a.join(' '); if (bad.includes(t)) return; bad.push(t); o.note && o.note(t, true); }, ok = (c, ...a) => { if (!c) no(...a); return c; }, say1 = t => { log.push(t); o.note && o.note(t); };
   const X = () => win.trial(), $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
   win.onerror = m => { errs++; no('error', m); };
@@ -3816,12 +4422,15 @@ async function work(win, o) {
     if (real) { const r = h.getBoundingClientRect(); ok(r.width >= 38, 'small handle', id, Math.round(r.width)); el = d.elementFromPoint(a, b); if (!ok(el && el.closest('.hd'), 'handle covered', id)) return; }
     ev(el, 'pointerdown', a, b); for (let i = 1; i <= 8; i++) { ev($('#wid .pic'), 'pointermove', a + (p - a) * i / 8, b + (q - b) * i / 8); if (real) await wait(.016); } ev($('#wid .pic'), 'pointerup', p, q);
   };
-  const go = async h => { if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 30 && real && win.location.hash !== '#' + h; i++) { n.slow = (n.slow || 0) + 1; await wait(.5); win.location.hash = h; } /* a browser ignores new addresses for some seconds when they come too fast, faster than any person taps */ for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
+  /* a browser drops page changes after about 200 in ten seconds, so the check stays well under that */
+  const nav = []; if (real) win.addEventListener('hashchange', () => nav.push(Date.now()));
+  const calm = async () => { while (real && nav.filter(t => t > Date.now() - 1e4).length > 110) await wait(.25); };
+  const go = async h => { await calm(); if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 30 && real && win.location.hash !== '#' + h; i++) { n.slow = (n.slow || 0) + 1; await wait(.5); win.location.hash = h; } /* a browser ignores new addresses for some seconds when they come too fast, faster than any person taps */ for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
   const clean = what => {
     const t = $('#app').textContent; ok(!JUNK.test(t), 'junk text', what, (t.match(/.{0,30}([^A-Za-z]NaN(?![a-zO])|undefined|null|Infinity|\[object).{0,20}/) || [''])[0]); if (!real) return;
     const W = win.innerWidth; ok(d.documentElement.scrollWidth <= W, 'page wider than the screen', what, d.documentElement.scrollWidth, W);
     for (const s of $$('#app .pic svg, #app .fig svg')) { const r = s.getBoundingClientRect(); for (const e of s.querySelectorAll('text')) { const q = e.getBoundingClientRect(); if (q.width && (q.left < r.left - 3 || q.right > r.right + 3 || q.top < r.top - 4 || q.bottom > r.bottom + 4)) no('label outside its picture', what, e.textContent); } }
-    for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .ord button, #app .out dd, #app .out dt')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
+    for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .tabs a, #app .kinds a, #app .nums a, #app .ord button, #app .out dd, #app .out dt')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
   };
   const pic = () => ($('#wid .pic')?.innerHTML || '') + ($('#wid .out')?.innerHTML || '');
   const ctl = () => X().cur.controls(), ctlEl = (i, k) => $(k == null ? `#wid .ctl [data-i="${i}"]` : `#wid .ctl button[data-i="${i}"][data-k="${k}"]`);
@@ -3864,7 +4473,7 @@ async function work(win, o) {
     if (q.kind === 'order') { const bs = [...root.querySelectorAll('.ord button')], L = q.order.map(norm), seq = right ? L : [L[1], L[0], ...L.slice(2)]; await tap(bs[0], 'order item'); await tap(bs[0], 'order item again'); ok(bs.every(b => b.getAttribute('aria-pressed') === 'false'), 'order cannot be undone'); for (const t of seq) await tap(bs.find(b => b.lastElementChild.textContent === t), 'order item ' + t); return tap(root.querySelector('[data-go]'), 'check the order'); }
     const bs = [...root.querySelectorAll('.ops button')], a = norm(q.o[0]); ok(bs.length === 4, 'four options'); return tap(bs.find(b => (b.firstElementChild.textContent === a) === right), 'option');
   };
-  const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
+  const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'exam', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
   const PART = {
     async lessons() { for (const c of book) for (let i = 0; i < c.lessons.length; i++) {
       const l = c.lessons[i], was = bad.length; await go(`ch${c.id}-study-${i + 1}`); clean('at start'); await widget(); missed(at, l.w); ok($('#wid .pic svg') || $('#wid .out')?.textContent, 'widget is empty');
@@ -3882,6 +4491,19 @@ async function work(win, o) {
       const was = bad.length; await go(`ch${c.id}-game`); at = `game ${c.id} ${mode}`; await tap($('#go') || $('#again'), 'start'); let left = 0;
       for (let k = 0; k < 13 && $('#ask'); k++) { const r = X().run, st = r.st; ok(st === Math.floor(k / 2), 'stage order'); if (k === 1) await tap($('#ask [data-hint]'), 'hint'); clean('stage ' + (st + 1)); await answer(r.q, mode === 'win'); await wait(.02); ok($('#ask .sol li'), 'no solution'); left = X().run.hearts; await tap($('#ask .fb button'), 'next'); await wait(.02); }
       const t = $('#app').textContent; ok(mode === 'win' ? /You reached the flag/.test(t) && X().P.stars[c.id] === 3 && left === 3 : /Out of hearts/.test(t) && left === 0, 'end of game'); ok($$('.res > div').length, 'accuracy list'); clean('result'); n.games++; say1(`Game ${c.id}, ${mode === 'win' ? 'all right, 3 stars' : 'all wrong, out of hearts'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
+    /* every JEE or NEET question: wrong, tried again, right, then only shown; the marks, the links and the switch between the exams */
+    async exam() { for (const c of book) { const L = c.exam; await go(`ch${c.id}-exam`); ok($$('.tabs a').length === (L ? 4 : 3), 'tabs'); if (!L) { ok($('.les'), 'no questions, so the lessons should show'); continue; }
+      const mark = i => (X().P.exam || {})[L[i].id], K = [...new Set(L.map(q => q.ex.split(' ')[0]))], of = q => q.ex.split(' ')[0]; if (X().P.exam) for (const q of L) delete X().P.exam[q.id];
+      for (let i = 0; i < L.length; i++) { const q = L[i], was = bad.length, set = L.filter(x => of(x) === of(q)); await go(`ch${c.id}-exam-${i + 1}`);
+        const give = async right => { if (q.o) return tap($$('.ops button')[right ? q.a : (q.a + 1 + i % (q.o.length - 1)) % q.o.length], 'option'); const f = $('#num'), type = async v => { f.value = v; await tap($('.typed button'), 'check'); await wait(.02); }; if (!right) { await type(''); ok(/Type a number/.test($('.typed .say').textContent) && !$('.sol'), 'an empty answer is taken'); } await type(right ? String(q.n).replace('.', i % 2 ? '.' : ',') : String(q.n * 2 + 1)); };
+        const sol = (re, what) => { ok(re.test($('.fb h3')?.textContent), what); ok($$('.fb li').length === q.s.length && q.s.length > 1, 'steps', what); ok($('.fb .tip'), 'reminder', what); ok(!$$('.ops button, .typed button, .typed input').some(b => !b.disabled), 'can still be answered', what); ok(!q.o || $$('.ops .yes').length === 1 && $$('.ops button')[q.a].classList.contains('yes'), 'right option not shown', what); clean(what); };
+        ok($('.ques h2').textContent === `${q.ex} ${q.y || 'level'}`, 'heading'); ok($('.kinds [aria-current]')?.textContent === of(q) || K.length === 1, 'exam not marked'); ok($$('.nums a').length === set.length && +$('.nums [aria-current]').textContent === set.indexOf(q) + 1, 'number strip'); ok(!q.v || $('.ques .fig svg'), 'picture missing'); clean('question');
+        await give(false); await wait(.02); sol(/^Not this time$/, 'wrong answer'); ok(mark(i) === 0 && $('.nums [aria-current]').classList.contains('no'), 'wrong answer not kept'); await tap($('[data-again]'), 'try again');
+        const xp = X().P.xp; await give(true); await wait(.02); sol(/^Correct$/, 'right answer'); ok(mark(i) === 1 && $('.nums [aria-current]').classList.contains('ok') && X().P.xp === xp + 15, 'right answer not kept'); await tap($('[data-again]'), 'try again');
+        await tap($('[data-show]'), 'show the answer'); await wait(.02); sol(/^The answer$/, 'answer shown'); ok(mark(i) === 1 && X().P.xp === xp + 15, 'looking at the answer changed the mark'); const les = $('.fb a').getAttribute('href'), to = $('#end a').getAttribute('href'); await tap($('.fb a'), 'lesson link'); await wait(.05); ok(win.location.hash === les && (x => x($('.les h2').textContent) === x((e => { e.innerHTML = T(c.lessons[q.les].t); return e.textContent; })(d.createElement('div'))))(t => t.replace(/\u00a0/g, ' ')), 'lesson link', les);
+        await go(`ch${c.id}-exam-${i + 1}`); await tap($('#end a'), 'next question'); await wait(.05); ok(win.location.hash === to && ($('.ques') || to === '#home'), 'next', to); n.exam++; say1(`Exam question ${c.id}.${i + 1}, ${q.ex} ${q.y || 'level'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); }
+      const was = bad.length; at = `exam ${c.id} links`; for (const k of K.length > 1 ? K.concat(K) : []) { await go(`ch${c.id}-exam`); await tap($$('.kinds a').find(a => a.textContent === k), 'exam ' + k); await wait(.05); ok($('.kinds [aria-current]').textContent === k && $('.ques h2').textContent.startsWith(k), 'exam ' + k); await go('home'); await go(`ch${c.id}-exam`); ok($('.ques h2').textContent.startsWith(k), 'last exam not remembered', k); for (let j = 0; j < $$('.nums a').length; j++) { await tap($$('.nums a')[j], 'number ' + (j + 1)); await wait(.05); ok(+$('.nums [aria-current]').textContent === j + 1, 'number ' + (j + 1)); } }
+      await go('home'); const b = $(`a[href="#ch${c.id}-exam"]`); ok(b && b.textContent.includes(`${L.length}/${L.length}`), 'card count', b && b.textContent); clean('home'); await tap(b, 'card button'); await wait(.05); ok($('.ques'), 'card button'); say1(`Exam questions of ${c.id}: ${L.length}, links ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
     async vault() { const was = bad.length; await go('vault'); clean('vault'); const all = $$('.vault article').length, q = $('#vq'), type = async t => { q.value = t; q.dispatchEvent(o.event ? o.event('input') : new win.Event('input', { bubbles: true })); await wait(.02); }; for (const t of ['xylem', 'nephron', 'meiosis']) { await type(t); const k = $$('.vault article').length; ok(k > 0 && k < all, 'search', t, k); } await type('zzz'); ok(/Nothing/.test($('#vn').textContent), 'empty search'); await type('');
       const hrefs = $$('.vault a').map(a => a.getAttribute('href')); for (let i = 0; i < hrefs.length; i += o.every || 1) { await go('vault'); await tap($$('.vault a')[i], 'jump to lesson'); await wait(real ? .15 : .04); ok(win.location.hash === hrefs[i] && $('.les h2'), 'vault link', hrefs[i]); n.links++; } say1(`Vault: ${all} cards, ${n.links} links ${bad.length > was ? 'PROBLEM' : 'fine'}`); },
     async arena() { for (const mode of ['all right', 'half right', 'stopped early']) { const was = bad.length; await go('arena'); at = 'arena ' + mode; if ($('#again')) { await tap($('#again'), 'again'); await wait(.03); } await tap($('#go'), 'start'); await wait(.03); const b = X().boss, N = b.qs.length; let r = 0;
@@ -3893,12 +4515,12 @@ async function work(win, o) {
   return { log, bad, n, did };
 }
 function selfCheck() {
-  app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Chapter"><span>Chapter</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
+  app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, exam question, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'exam', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Chapter"><span>Chapter</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
   const pick1 = { w: '375', p: 'everything', u: 'all' }; app.querySelector('.ctl').onclick = e => { const b = e.target.closest('button'); if (!b) return; for (const k of ['w', 'p', 'u']) if (b.dataset[k]) { pick1[k] = b.dataset[k]; app.querySelectorAll(`[data-${k}]`).forEach(x => x.setAttribute('aria-pressed', x === b)); } };
   $('#go').onclick = async () => {
     $('#go').disabled = true; $('#rep').textContent = 'Nothing found so far.'; const st = $('#st'), rep = $('#rep'), box = $('#fr'), t0 = Date.now(); try { localStorage.removeItem(KEY + '-trial'); } catch { }
     const f = document.createElement('iframe'); f.title = 'The app at phone size'; f.style.cssText = `width:${pick1.w}px;height:680px`; const load = () => new Promise((yes, stop) => { let k = 0; const t = setInterval(() => { let w = null; try { w = f.contentWindow.trial && f.contentWindow; } catch { } if (w) { clearInterval(t); yes(w); } else if (++k > 100) { clearInterval(t); stop(Error('This copy of the app cannot open a second copy of itself. Use the page on the Study site.')); } }, 100); });
-    f.src = location.pathname + '?trial=' + Date.now(); box.innerHTML = ''; box.append(f); let lines = 0;
+    f.src = location.pathname + '?trial=' + Date.now() + '&w=' + pick1.w; box.innerHTML = ''; box.append(f); let lines = 0;
     try {
       const w = await load(), r = await work(w, { wait: s => new Promise(r => setTimeout(r, s * 1000)), parts: pick1.p === 'everything' ? null : [pick1.p, 'saving'], only: pick1.u === 'all' ? null : [pick1.u], every: pick1.p === 'vault' ? 1 : 9, note: (t, b) => { st.textContent = `${++lines}. ${t.slice(0, 90)}`; if (b) rep.textContent = (rep.textContent.startsWith('Nothing') ? '' : rep.textContent + '\n') + t; }, reload: async () => { f.contentWindow.trial = null; f.contentWindow.location.reload(); await new Promise(r => setTimeout(r, 300)); return load(); } });
       rep.textContent = `${r.bad.length ? r.bad.length + ' PROBLEMS' : 'NO PROBLEMS'} at ${pick1.w} px, ${pick1.p}, chapter ${pick1.u}, ${Math.round((Date.now() - t0) / 1000)} s\n${Object.entries(r.n).map(e => e.join(' ')).join(', ')}\n${r.bad.join('\n')}\n\n${r.log.join('\n')}`; st.textContent = 'Finished'; box.innerHTML = '';
@@ -3907,7 +4529,7 @@ function selfCheck() {
   };
 }
 /* ---------- saved progress ---------- */
-const TITLE = 'NCERT Class 11 Biology', TRIAL = /[?&]trial\b/.test(location.search || ''), KEY = 'ncert-biology-11-studio' + (TRIAL ? '-trial' : ''); // the self check plays in its own store
+const TITLE = 'NCERT Class 11 Biology', TRIAL = /[?&]trial\b/.test(location.search || ''), KEY = 'ncert-biology-11-studio' + (TRIAL ? '-trial' + ((location.search || '').match(/&w=(\d+)/) || ['', ''])[1] : ''); // the self check plays in its own store
 const FRESH = () => ({ xp: 0, lessons: {}, missions: {}, stars: {}, high: {}, streak: 0, best: 0, boss: null, sound: true, last: '' });
 let P = FRESH();
 try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { }
@@ -3942,6 +4564,8 @@ const doneLessons = c => c.lessons.filter((_, i) => P.lessons[c.id + '-' + i]).l
 const doneMissions = c => c.lab.mis.filter((_, i) => P.missions[c.id + '-' + i]).length;
 const labDone = c => doneMissions(c) === c.lab.mis.length;
 const progress = c => (doneLessons(c) + (labDone(c) ? 1 : 0) + (P.stars[c.id] || 0)) / (c.lessons.length + 4) * 100;
+const EXAMS = ['NEET']; // the exams this app's subject is part of: ['JEE'] in the Maths apps, ['NEET'] in the Biology apps
+const kindOf = q => q.ex.split(' ')[0], markOf = q => (P.exam || {})[q.id], solved = c => c.exam.filter(q => markOf(q) === 1).length; // a mark is 1 once solved, 0 after a wrong answer
 const name = c => `Chapter ${c.id}`;
 const app = document.getElementById('app'), $ = s => app.querySelector(s);
 
@@ -4006,7 +4630,7 @@ function home() {
   const go = P.last && ch(P.last.split('-')[0].slice(2)) ? P.last : `ch${BOOK[0].id}-study-1`;
   app.innerHTML = `<div class="bug roll">${['><a', ...Array(8).fill(' aria-hidden="true"><a tabindex="-1"')].map(k => `<p class="wrap"${k.replace('><a', '>For bug report and feedback please write to <a')} href="mailto:ssubash130@gmail.com?subject=Bug%20report%20or%20feedback%20on%20the%20Class%2011%20Biology%20app">ssubash130@gmail.com</a></p>`).join('')}</div><section class="hero"><div class="wrap"><div><h1>${TITLE}: Interactive Study &amp; Game Studio</h1><p>Cells, plants, animals and your own body in three steps: study each idea by moving things, test it in the lab, then win its game.</p><a class="go" href="#${go}">${P.last ? 'Carry on' : 'Start chapter 1'}</a></div>${heroPic}</div></section>
 <section class="stats" aria-label="Your progress"><div class="wrap"><div><b>${P.xp}</b><span>Total XP</span></div><div><b>${Math.round(D / L * 100)}%</b><span>Study done, ${D} of ${L} lessons</span></div><div><b>${S}/${BOOK.length * 3}</b><span>Stars earned</span></div><div><b>${rank()}</b><span>Rank, best streak ${P.best}</span></div></div></section>
-<div class="wrap"><section class="sec"><h2>Chapters</h2><p>Each card shows your lessons, lab missions and game stars.</p>${UNITS.map((u, n) => `<h3 class="unit">Unit ${n + 1}: ${u[0]}</h3><div class="cards">${BOOK.filter(c => +c.id >= u[1] && +c.id <= u[2]).map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}</div></article>`).join('')}</div>`).join('')}
+<div class="wrap"><section class="sec"><h2>Chapters</h2><p>Each card shows your lessons, lab missions and game stars.</p>${UNITS.map((u, n) => `<h3 class="unit">Unit ${n + 1}: ${u[0]}</h3><div class="cards">${BOOK.filter(c => +c.id >= u[1] && +c.id <= u[2]).map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}${c.exam ? `<a class="btn quiet exb" href="#ch${c.id}-exam">${EXAMS.join('/')} questions <small>${solved(c)}/${c.exam.length}</small></a>` : ''}</div></article>`).join('')}</div>`).join('')}
 <div class="duo"><div class="slab"><h2>Reference vault</h2><p>${sum(BOOK.map(c => c.vault.length))} terms, processes and definitions, each linked to its lesson.</p><a class="btn" href="#vault">Search the vault</a></div><div class="slab r"><h2>Final arena</h2><p>${BOOK.length * 2} questions against the clock, two from every chapter.${P.boss ? ` Your best grade is <b>${P.boss.g}</b> (${P.boss.p}%).` : ''}</p><a class="btn" href="#arena">Enter the arena</a></div></div></section></div>
 <footer><div class="wrap row"><span>Follows NCERT Biology, Textbook for Class XI (2026-27). An independent study aid, not an NCERT product. Progress is saved in this browser only.</span><a class="btn quiet" href="#check">Check it on this device</a><button type="button" class="btn quiet" id="reset">Reset progress</button></div></footer>`;
   runLine($('.bug'));
@@ -4018,7 +4642,7 @@ function confirmBox(t, p, yes, then) {
 }
 
 /* ---------- chapter ---------- */
-const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Chapter steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game']].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
+const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Chapter steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game'], ...(c.exam ? [['exam', EXAMS.join('/')]] : [])].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
 function study(c, n) {
   if (n == null) { n = c.lessons.findIndex((_, i) => !P.lessons[c.id + '-' + i]); if (n < 0) n = 0; }
   n = cl(n, 0, c.lessons.length - 1); const l = c.lessons[n], key = c.id + '-' + n;
@@ -4096,10 +4720,44 @@ function result(c, won) {
   const r = run, s = won ? r.hearts : 0, best = r.score > (P.high[c.id] || 0);
   if (s > (P.stars[c.id] || 0)) P.stars[c.id] = s; if (best) P.high[c.id] = r.score;
   const xp = Math.round(r.score / 20); save(); if (won) { Sound.play('level'); party(); } if (xp) addXP(xp, 'game score');
-  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'hop' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button><a class="btn quiet" href="#home">All chapters</a></div></div>`);
+  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'hop' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button>${c.exam ? `<a class="btn quiet" href="#ch${c.id}-exam">${EXAMS.join('/')} questions</a>` : ''}<a class="btn quiet" href="#home">All chapters</a></div></div>`);
   $('#again').onclick = () => { start(c); game(c); scrollTo(0, 0); }; scrollTo(0, 0);
 }
 const rows = a => a.map(([t, x, n, href, l]) => `<div><span>${esc(t)}</span><span>${x} of ${n}${x < n ? `, <a href="${href}">${l}</a>` : ''}</span>${track(x / n * 100)}</div>`).join('');
+
+/* ---------- exam questions ----------
+   c.exam lists a chapter's questions (src/ex*.js). A question has four options in o, with the right one at place a, or a number n to type in, right to within tol. */
+function exam(c, n) {
+  const L = c.exam, kinds = EXAMS.filter(k => L.some(q => kindOf(q) === k)), of = k => L.map((_, i) => i).filter(i => kindOf(L[i]) === k), next = k => { const s = of(k), i = s.find(i => markOf(L[i]) !== 1); return i ?? s[0]; };
+  if (n == null || !L[n]) n = next(kinds.includes(P.examOf) ? P.examOf : kinds[0]);
+  const q = L[n], kind = kindOf(q), set = of(kind), at = set.indexOf(n), href = i => `#ch${c.id}-exam-${i + 1}`, para = t => [].concat(t).map(x => `<p>${T(x)}</p>`).join('');
+  P.last = `ch${c.id}-exam-${n + 1}`; P.examOf = kind; save();
+  const chip = i => { const m = markOf(L[i]); return `<a href="${href(i)}" class="${m === 1 ? 'ok' : m === 0 ? 'no' : ''}" ${i === n ? 'aria-current="page"' : ''} aria-label="Question ${set.indexOf(i) + 1}${m === 1 ? ', solved' : m === 0 ? ', not right yet' : ''}">${set.indexOf(i) + 1}${m === 1 ? I.tick : ''}</a>`; };
+  app.innerHTML = frame(c, 'exam', `<div class="exam">${kinds.length > 1 ? `<nav class="kinds" aria-label="Exam">${kinds.map(k => `<a href="${href(k === kind ? n : next(k))}" ${k === kind ? 'aria-current="page"' : ''}>${k}</a>`).join('')}</nav>` : ''}<nav class="nums" aria-label="${kind} questions"></nav><article class="ques"><header><h2>${esc(q.ex)} ${q.y || 'level'}</h2><p>${q.y ? esc(q.d) : 'Practice question, not from a past paper'}</p></header><div id="ask"></div></article><div class="row" id="end"></div>
+<p class="note">${L.some(q => q.y) ? 'A year means that the question was asked in that exam. The numbers and options are the paper’s own; the wording is shortened a little and the pictures are redrawn. ' : ''}${L.some(q => !q.y) ? 'A question marked “level” was written for this app. ' : ''}The step by step answers are ours.</p></div>`);
+  const marks = () => { $('.nums').innerHTML = set.map(chip).join(''); }; marks();
+  const go = set[at + 1] ?? (kinds.length > 1 ? next(kinds[(kinds.indexOf(kind) + 1) % kinds.length]) : null);
+  $('#end').innerHTML = at + 1 < set.length ? `<a class="btn quiet" href="${href(go)}">Next question</a>` : go != null ? `<a class="btn quiet" href="${href(go)}">Go to ${kindOf(L[go])} questions</a>` : '<a class="btn quiet" href="#home">All chapters</a>';
+  const put = () => {
+    $('#ask').innerHTML = `<div class="q">${para(q.q)}${q.v ? `<div class="fig">${q.v}</div>` : ''}${q.o ? `<div class="ops">${q.o.map((t, i) => `<button type="button" data-i="${i}"><span>${T(t)}</span></button>`).join('')}</div>` : `<form class="typed"><label for="num">Type your answer as a number</label><div class="row"><input id="num" inputmode="decimal" autocomplete="off" enterkeyhint="go"><button type="button" class="btn">Check</button></div><p class="say no" role="alert"></p></form>`}<div class="row" id="peek"><button type="button" class="btn quiet" data-show>Show the answer</button></div><div class="fb" aria-live="polite"></div></div>`;
+    const fb = $('#ask .fb');
+    /* got: true, false, or null when only the answer was asked for */
+    const end = (got, picked) => {
+      $('#peek').remove(); app.querySelectorAll('.ops button').forEach((b, i) => { b.disabled = true; if (i === q.a) { b.classList.add('yes'); b.insertAdjacentHTML('beforeend', '<em>Correct</em>'); } else if (i === picked) { b.classList.add('nope'); b.insertAdjacentHTML('beforeend', '<em>Your pick</em>'); } });
+      app.querySelectorAll('.typed input, .typed button').forEach(b => { b.disabled = true; });
+      fb.innerHTML = `<div class="sol pop"><h3 class="${got === false ? 'b' : 'g'}">${got ? 'Correct' : got === false ? 'Not this time' : 'The answer'}</h3><p>Answer: <b>${T(q.o ? q.o[q.a] : q.ans)}</b></p>${q.sv ? `<div class="fig">${q.sv}</div>` : ''}<h4>Step by step</h4><ol>${q.s.map(x => `<li><span>${T(x)}</span></li>`).join('')}</ol><p class="tip"><b>Remember:</b> ${T(q.tip)}</p></div><div class="row"><button type="button" class="btn quiet" data-again>Try it again</button><a class="btn quiet" href="#ch${c.id}-study-${q.les + 1}">Go over the lesson</a></div>`;
+      fb.querySelector('[data-again]').onclick = () => { Sound.play('tap'); put(); $('.ques').scrollIntoView?.({ block: 'start' }); };
+      $('#end a').classList.remove('quiet');
+      Sound.play(got ? 'good' : got === false ? 'bad' : 'tap');
+      if (got != null && markOf(q) !== 1) { P.exam = P.exam || {}; P.exam[q.id] = got ? 1 : 0; save(); if (got) addXP(15, 'exam question solved'); marks(); }
+      fb.scrollIntoView?.({ block: 'nearest' });
+    };
+    $('[data-show]').onclick = () => end(null);
+    if (q.o) $('.ops').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) end(+b.dataset.i === q.a, +b.dataset.i); };
+    else { const check = () => { const t = $('#num').value.trim().replace(',', '.').replace('−', '-'), v = t === '' ? NaN : Number(t), odd = Number.isNaN(v); $('.typed .say').textContent = odd ? 'Type a number, such as 2.5' : ''; if (!odd) end(Math.abs(v - q.n) <= q.tol + 1e-9); }; $('.typed button').onclick = check; $('.typed').onsubmit = e => { e.preventDefault(); check(); }; }
+  };
+  put(); const cur = $('.nums [aria-current]'), box = $('.nums'); if (box.scrollWidth > box.clientWidth) box.scrollLeft = cur.offsetLeft - 16;
+}
 
 /* ---------- vault ---------- */
 const VF = { q: '', c: '' };
@@ -4151,8 +4809,8 @@ function refreshBar() {
   bar.querySelector('#snd').onclick = () => { Sound.on = P.sound = !Sound.on; save(); refreshBar(); Sound.play('good'); };
 }
 function route(e) {
-  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game)(?:-(\d+))?$/), c = m && ch(m[1]);
-  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else if (h === 'check' && !TRIAL) selfCheck(); else home();
+  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game|exam)(?:-(\d+))?$/), c = m && ch(m[1]);
+  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c), exam: () => c.exam ? exam(c, m[3] ? m[3] - 1 : null) : study(c, null) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else if (h === 'check' && !TRIAL) selfCheck(); else home();
   refreshBar(); if (e) { scrollTo(0, 0); const t = app.querySelector('h1'); if (t) { t.tabIndex = -1; t.style.outline = 'none'; t.focus({ preventScroll: true }); } }
 }
 if (TRIAL) window.trial = () => ({ P, run, boss, BOOK, cur: mount.cur, one: (c, i, j) => { const q = ch(c).game[i][j](); app.innerHTML = '<div class="wrap game"><div id="ask"></div></div>'; ask($('#ask'), q, { hint: true, done(ok, h, fb) { fb.innerHTML = solution(ok, q); } }); return q; } });
