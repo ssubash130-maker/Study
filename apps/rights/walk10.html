@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Class 10 walk</title><style>body{margin:4px}pre{font-size:12px;white-space:pre-wrap}iframe{border:1px solid #999}</style></head><body><pre id="o">running</pre><div id="f"></div><script>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Class 10 walk</title><style>body{margin:4px}pre{font-size:12px;white-space:pre-wrap}iframe{border:1px solid #999}</style></head><body><pre id="o">running</pre><div id="f" aria-hidden="true"></div><script>
 // opens every lesson, lab and game of Class 10 Maths at 375 and 320 px and presses what it finds; reports script errors, sideways overflow, empty pages
 const q=new URLSearchParams(location.search),o=document.getElementById('o'),W=ms=>new Promise(r=>setTimeout(r,ms)),S={};
 addEventListener('error',e=>{});const show=()=>o.textContent=Object.entries(S).map(([k,s])=>k+': '+(s.done?'FINISHED ':'at '+s.at+' ')+s.pages+' pages, '+s.press+' presses, '+s.slide+' sliders moved, '+s.bad.length+' problems\n'+s.bad.slice(0,30).join('\n')).join('\n');
