@@ -15,3 +15,5 @@ Tap an app to open it.
 - [Class 12 Physics](https://ssubash130-maker.github.io/Study/physics12/)
 
 Each app has lessons, labs and games based on the NCERT textbook.
+
+© 2027 Subash. All rights reserved. Unauthorized copying, modification, or redistribution of this app and its study materials is prohibited.
