@@ -57,7 +57,7 @@ b.v{font-family:"Times New Roman",Cambria,Georgia,serif;font-size:1.08em}.run{ju
 .hero .go{margin:18px 0 22px}.hero svg{width:calc(100% + 32px);max-width:none;margin-inline:-16px}
 .stats{background:var(--on);color:#fff}
 .stats .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding-block:18px}
-.stats b{display:block;font:800 26px/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
+.stats b{display:block;font:800 clamp(18px,6.2vw,26px)/1.1 var(--round);color:var(--hero)}.stats span{font-size:14px}
 .sec{padding-block:30px}.sec>h2+p{color:var(--soft);margin:6px 0 18px;max-width:60ch}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--panel);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:space-between}
@@ -83,7 +83,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--soft
 .head{background:var(--hero);color:var(--on)}.head .wrap{display:flex;gap:14px;align-items:center;padding-block:16px}
 .head svg{width:60px;height:60px;flex:none}.head .wrap>div{flex:1}.head h1{font-size:clamp(25px,6vw,38px)}.head p{font-size:15px}
 .tabs{background:var(--hero);color:var(--on)}.tabs .wrap{display:flex;gap:4px}
-.tabs a{flex:1;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
+.tabs a{flex:1 1 auto;max-width:200px;text-align:center;padding:12px 6px;min-height:48px;color:inherit;text-decoration:none;font-weight:700;border-radius:14px 14px 0 0}
 .tabs a[aria-current]{background:var(--bg);color:var(--ink)}
 .study{display:grid;gap:22px;padding-block:18px 40px}
 .steps{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px;margin:-3px}
@@ -156,6 +156,11 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding
 @media(max-width:480px){.bar .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .chk{margin:16px 0;overflow-x:auto}.chk iframe{border:3px solid var(--ink);border-radius:16px;background:var(--bg);max-width:none}.rep{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.exam{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-block:18px 40px;max-width:820px}.kinds{display:flex;gap:6px;padding:4px;border-radius:15px;background:var(--panel)}.kinds a{flex:1;display:grid;place-items:center;min-height:46px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:750}.kinds a[aria-current]{background:var(--blue);color:var(--bg)}
+.nums{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px}.nums a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:46px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:750}.nums a[aria-current]{border-color:var(--ink)}.nums .ok{background:var(--green2);border-color:var(--green)}.nums .no{background:var(--red2);border-color:var(--red)}.nums .ok[aria-current],.nums .no[aria-current]{border-color:var(--ink)}.nums svg{width:16px;height:16px;fill:none;stroke:var(--green);stroke-width:3.5}
+.ques{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.ques h2{font-size:23px}.ques header p,.exam .note{color:var(--soft);font-size:15px}.ques .q>p{font-weight:500}.ques .sol{gap:12px}.ques .sol .fig svg{background:var(--bg)}.ques .sol h4{margin:0;font:800 17px/1.2 var(--round)}.ques .sol .tip{background:var(--sun2);border-radius:12px;padding:10px 14px}.ques .fb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.typed{display:grid;gap:8px}.typed label{font-weight:600;font-size:15px}.typed .row{flex-wrap:nowrap}.typed .btn{flex:none}.typed input{flex:1;width:120px;max-width:220px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 16px;font-size:18px}.typed .say:empty{display:none}
+.exb{grid-column:1/-1}.exb small{color:var(--soft);font-weight:650}
 </style>
 </head>
 <body>
@@ -2898,13 +2903,439 @@ const near1 = (p, i, k = 1.8) => cl(1.35 - Math.abs(p - i) * k, 0, 1);
   });
 }
 
+/* ===== ex00.js ===== */
+/* shared pieces for the NEET questions in ex*.js */
+const EX = {
+  S: (b, l, h = 180) => G.svg(b, 360, h, l),
+  t: (x, y, s, c = 'ink', a = 'middle', z = 14) => G.tx(x, y, s, c, z, a),
+  D: 'stroke-dasharray="6 5"',
+  ST: ['Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false', 'Statement I is false but Statement II is true'],
+  AR: ['Both A and R are correct, and R explains A', 'Both A and R are correct, but R does not explain A', 'A is correct but R is not', 'A is not correct but R is']
+};
+
+/* ===== ex01.js ===== */
+/* NEET questions for chapter 1. y and d are given only for a question that was read in the paper itself or in a source that reproduces it (exam-tab/sources.csv);
+   les is the lesson to look at again, counted from 0; o keeps the order of the options in the paper, and a is the right one, counted from 0. */
+{
+  const { S, t } = EX;
+  BOOK.find(c => c.id === '1').exam = [
+    { id: 'ne24-q1-q115', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 115', les: 8,
+      q: ['Which statements about pollination in water plants are right?', 'A: Vallisneria flowers are colourful and make nectar. B: Water lily is not pollinated by water. C: In most water-pollinated species the pollen is protected from wetting. D: Pollen of some water plants is long and ribbon like. E: In some water plants the pollen is carried passively inside the water.'],
+      o: ['C, D and E only', 'A, B, C and D only', 'A, C, D and E only', 'B, C, D and E only'], a: 3,
+      s: ['Vallisneria is pollinated by water. Its flowers are neither colourful nor do they make nectar: A is wrong.', 'Water lily and water hyacinth lift their flowers above the water and use insects or wind: B is right.', 'A slimy cover protects the pollen from wetting: C is right.', 'In seagrasses the ribbon-like pollen drifts under water: D and E are right.'],
+      tip: 'Living in water does not mean pollination by water. Look at where the flower opens.' },
+    { id: 'ne21-m1-q102', ex: 'NEET', y: 2021, d: 'Booklet M1, question 102', les: 6,
+      q: 'What does a typical mature embryo sac of a flowering plant look like?',
+      o: ['8 nuclei and 7 cells', '7 nuclei and 8 cells', '7 nuclei and 7 cells', '8 nuclei and 8 cells'], a: 0,
+      s: ['The functional megaspore divides three times by mitosis: 1, 2, 4, 8 nuclei.', 'Six nuclei get walls: the egg cell, two synergids and three antipodals.', 'Two polar nuclei stay together in the large central cell. That makes 7 cells with 8 nuclei.'],
+      sv: S(G.re(60, 10, 120, 170, 'bg', 'ink', 2.5, 'rx="56"') + [[92, 34], [120, 26], [148, 34]].map(p => G.ci(...p, 13, 'blue2', 'blue')).join('') + G.ci(109, 92, 9, 'sun2', 'sun') + G.ci(131, 92, 9, 'sun2', 'sun') + G.ci(120, 128, 14, 'red2', 'red') + G.ci(96, 150, 12, 'green2', 'green') + G.ci(144, 150, 12, 'green2', 'green') + t(200, 36, '3 antipodals', 'blue', 'start') + t(200, 97, '2 polar nuclei', 'sun', 'start') + t(200, 130, 'egg cell', 'red', 'start') + t(200, 156, '2 synergids', 'green', 'start'), 'An embryo sac with three antipodals at one end, two polar nuclei in the middle and the egg cell with two synergids at the other end', 190),
+      tip: '3 + 2 + 3: three cells at each end, and two nuclei that share the middle.' },
+    { id: 'ne21-m1-q119', ex: 'NEET', y: 2021, d: 'Booklet M1, question 119', les: 7,
+      q: 'Pollen from the anther of one plant lands on the stigma of a different plant and so brings genetically different pollen. What is this called?',
+      o: ['Xenogamy', 'Geitonogamy', 'Chasmogamy', 'Cleistogamy'], a: 0,
+      s: ['Autogamy stays in the same flower. Geitonogamy goes to another flower of the same plant, so the genes are the same.', 'Only xenogamy reaches a different plant.', 'Chasmogamous and cleistogamous describe whether a flower opens, not where the pollen goes.'],
+      tip: 'Geitonogamy looks like cross-pollination, but genetically it is selfing.' },
+    { id: 'ne21-m1-q143', ex: 'NEET', y: 2021, d: 'Booklet M1, question 143', les: 4,
+      q: 'In some members of which two families does pollen stay viable for months after it is released?',
+      o: ['Poaceae and Rosaceae', 'Poaceae and Leguminosae', 'Poaceae and Solanaceae', 'Rosaceae and Leguminosae'], a: 3,
+      s: ['Cereals such as rice and wheat belong to Poaceae. Their pollen dies within 30 minutes.', 'So every option with Poaceae is out.', 'Some members of Rosaceae, Leguminosae and Solanaceae keep their pollen viable for months.'],
+      tip: 'One fact decides it: 30 minutes for rice and wheat.' },
+    { id: 'ne22-r2-q101', ex: 'NEET', y: 2022, d: 'Booklet R2, question 101', les: 7,
+      q: ['Statement I: Cleistogamous flowers are always autogamous.', 'Statement II: Cleistogamy is a disadvantage, because there is no chance of cross-pollination.'],
+      o: ['Statement I is false but Statement II is true', 'Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false'], a: 1,
+      s: ['A cleistogamous flower never opens. Only its own pollen can reach the stigma, so I is true.', 'The seed set is safe even without pollinators.', 'But selfing again and again brings no new gene combinations. That is the disadvantage in II, so II is true.'],
+      tip: 'Safe seeds and little variety are two sides of the same closed flower.' }
+  ];
+}
+
+/* ===== ex02.js ===== */
+/* NEET questions for chapter 2: see ex01.js for the format */
+BOOK.find(c => c.id === '2').exam = [
+  { id: 'ne24-q1-q162', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 162', les: 16,
+    q: ['Assertion A: Doctors recommend breast-feeding during the first period of infant growth to bring up a healthy baby.', 'Reason R: Colostrum contains several antibodies that the newborn needs to develop resistance.'],
+    o: EX.AR, a: 0,
+    s: ['Colostrum is the milk of the first few days.', 'It carries antibodies, so R is correct.', 'These antibodies protect the baby before its own defence is ready. That is the reason for the advice in A.'],
+    tip: 'Ask “why?” after the assertion. If the reason answers it, R explains A.' },
+  { id: 'ne24-q1-q175', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 175', les: 2,
+    q: 'Which of these is **not** a part of the fallopian tube?',
+    o: ['Uterine fundus', 'Isthmus', 'Infundibulum', 'Ampulla'], a: 0,
+    s: ['From the ovary to the uterus the tube has three parts: infundibulum, ampulla and isthmus.', 'The fundus is a part of the uterus.'],
+    tip: 'The order follows the way of the ovum: funnel, wide part, narrow part.' },
+  { id: 'ne21-m1-q163', ex: 'NEET', y: 2021, d: 'Booklet M1, question 163', les: 11,
+    q: 'Where are the receptors in mammals to which sperms bind?',
+    o: ['Corona radiata', 'Vitelline membrane', 'Perivitelline space', 'Zona pellucida'], a: 3,
+    s: ['The sperm first passes the cells of the corona radiata.', 'Then it touches the zona pellucida, where the receptors sit.', 'This contact changes the membrane, so that further sperms are blocked.'],
+    tip: 'The zona pellucida does two jobs: it lets one sperm bind, and it keeps the others out.' },
+  { id: 'ne22-r2-q151', ex: 'NEET', y: 2022, d: 'Booklet R2, question 151', les: 8,
+    q: ['Which statements are true for spermatogenesis but not for oogenesis?', '(a) It results in haploid gametes. (b) The gamete is shaped after meiosis is complete. (c) Meiosis goes on all the time in a dividing stem cell population. (d) It is controlled by LH and FSH from the anterior pituitary. (e) It starts at puberty.'],
+    o: ['(b), (c) and (e) only', '(c) and (e) only', '(b) and (c) only', '(b), (d) and (e) only'], a: 0,
+    s: ['Both make haploid gametes, and both need LH and FSH: (a) and (d) fit both.', 'Spermatids change their shape after meiosis. An ovum is large before meiosis ends: (b) fits sperms only.', 'Spermatogonia keep dividing in the adult, and new meioses start all the time: (c) fits sperms only.', 'Oogenesis starts in the embryo, spermatogenesis at puberty: (e) fits sperms only.'],
+    tip: 'First cross out what both have in common.' },
+  { id: 'ne22-r2-q178', ex: 'NEET', y: 2022, d: 'Booklet R2, question 178', les: 4,
+    q: ['Statement I: The release of sperms into the seminiferous tubules is called spermiation.', 'Statement II: Spermiogenesis is the formation of sperms from spermatogonia.'],
+    o: ['Statement I is false but Statement II is true', 'Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false'], a: 3,
+    s: ['Sperm heads sit in the Sertoli cells. Letting them go is spermiation: I is true.', 'From spermatogonia to sperms is the whole spermatogenesis.', 'Spermiogenesis is only its last step: spermatids turn into spermatozoa. So II is false.'],
+    tip: 'Genesis of the sperm shape is spermiogenesis, the way out is spermiation.' }
+];
+
+/* ===== ex03.js ===== */
+/* NEET questions for chapter 3: see ex01.js for the format */
+BOOK.find(c => c.id === '3').exam = [
+  { id: 'ne24-q1-q160', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 160', les: 4,
+    q: ['Match each method with its example.', 'A non-medicated IUD, B copper releasing IUD, C hormone releasing IUD, D implants', 'I Multiload 375, II progestogens, III Lippes loop, IV LNG-20'],
+    o: ['A-III, B-I, C-II, D-IV', 'A-I, B-III, C-IV, D-II', 'A-IV, B-I, C-II, D-III', 'A-III, B-I, C-IV, D-II'], a: 3,
+    s: ['Lippes loop has no medicine in it: A-III.', 'CuT, Cu7 and Multiload 375 release copper: B-I.', 'Progestasert and LNG-20 release a hormone: C-IV.', 'Implants under the skin give off progestogens: D-II.'],
+    tip: 'The number behind a copper IUD tells the area of copper, as in Cu7 and 375.' },
+  { id: 'ne24-q1-q169', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 169', les: 3,
+    q: 'Which of these is **not** a natural or traditional contraceptive method?',
+    o: ['Coitus interruptus', 'Periodic abstinence', 'Lactational amenorrhea', 'Vaults'], a: 3,
+    s: ['Natural methods avoid that ovum and sperm meet, without any device or medicine.', 'Withdrawal, abstinence on days 10 to 17 and the time of intense breast-feeding are of this kind.', 'A vault is made of rubber and covers the cervix. It is a barrier.'],
+    tip: 'If you can hold it in your hand, it is not a natural method.' },
+  { id: 'ne21-m1-q154', ex: 'NEET', y: 2021, d: 'Booklet M1, question 154', les: 6,
+    q: ['Match each method with what it does.', '(a) vaults, (b) IUDs, (c) vasectomy, (d) tubectomy', '(i) blocks the way of sperms through the cervix, (ii) a part of the vas deferens is removed, (iii) more phagocytosis of sperms in the uterus, (iv) a part of the fallopian tube is removed'],
+    o: ['a-iv, b-ii, c-i, d-iii', 'a-i, b-iii, c-ii, d-iv', 'a-ii, b-iv, c-iii, d-i', 'a-iii, b-i, c-iv, d-ii'], a: 1,
+    s: ['Vaults cover the cervix: a-i.', 'IUDs make phagocytes take up more sperms: b-iii.', 'Vasectomy works on the vas deferens, tubectomy on the tubes: c-ii and d-iv.'],
+    tip: 'The names of the two operations already tell the place: vas and tube.' },
+  { id: 'ne22-r2-q198', ex: 'NEET', y: 2022, d: 'Booklet R2, question 198', les: 5,
+    q: ['Match each method with the way it works.', '(a) diaphragms, (b) contraceptive pills, (c) intra uterine devices, (d) lactational amenorrhea', '(i) stop ovulation and implantation, (ii) increase phagocytosis of sperms in the uterus, (iii) no menstrual cycle and no ovulation after birth, (iv) cover the cervix and block the sperms'],
+    o: ['a-iii, b-ii, c-i, d-iv', 'a-iv, b-i, c-iii, d-ii', 'a-iv, b-i, c-ii, d-iii', 'a-ii, b-iv, c-i, d-iii'], a: 2,
+    s: ['A diaphragm is a barrier: a-iv.', 'Pills stop ovulation and implantation, and they change the mucus of the cervix: b-i.', 'IUDs increase phagocytosis: c-ii.', 'Amenorrhea means no menstruation, here because of breast-feeding: d-iii.'],
+    tip: 'Start with (d). The word amenorrhea gives its partner away, and only two options are left.' },
+  { id: 'ne21-m1-q184', ex: 'NEET', y: 2021, d: 'Booklet M1, question 184', les: 8,
+    q: ['In which ways can venereal diseases spread?', '(a) using sterile needles, (b) transfusion of blood from an infected person, (c) from an infected mother to the foetus, (d) kissing, (e) inheritance'],
+    o: ['(a), (b) and (c) only', '(b), (c) and (d) only', '(b) and (c) only', '(a) and (c) only'], a: 2,
+    s: ['Read (a) again: the needles are sterile, so they carry nothing. Shared needles would spread the infection.', 'Infected blood and an infected mother pass it on: (b) and (c).', 'The book names neither kissing nor inheritance. An infection is not in the genes.'],
+    tip: 'One word can turn a statement round. Here it is “sterile”.' }
+];
+
+/* ===== ex04.js ===== */
+/* NEET questions for chapter 4: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  BOOK.find(c => c.id === '4').exam = [
+    { id: 'ne24-q1-q120', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 120', les: 3,
+      q: 'In a plant, black seed colour (BB or Bb) is dominant over white seed colour (bb). With which genotype should you cross a black-seeded plant to find out its genotype?',
+      o: ['BB', 'bb', 'Bb', 'BB or Bb'], a: 1,
+      s: ['The unknown plant is BB or Bb.', 'Cross it with bb, which gives only b. Then the seeds show directly what the unknown plant gave.', 'BB × bb gives only black. Bb × bb gives half black, half white.'],
+      tip: 'A test cross always uses the recessive parent, because it hides nothing.' },
+    { id: 'ne24-q1-q134', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 134', les: 5,
+      q: 'A pink-flowered snapdragon is crossed with a red-flowered one. Which phenotypes appear in the progeny?',
+      o: ['Only red-flowered plants', 'Red-flowered as well as pink-flowered plants', 'Only pink-flowered plants', 'Red-flowered, pink-flowered and white-flowered plants'], a: 1,
+      s: ['Snapdragon shows incomplete dominance: RR is red, Rr is pink, rr is white.', 'The cross is Rr × RR.', 'Half of the progeny is RR, red, and half is Rr, pink. White needs two r, and the red parent has none.'],
+      tip: 'With incomplete dominance you can read the genotype straight from the colour.' },
+    { id: 'ne22-r2-q197', ex: 'NEET', y: 2022, d: 'Booklet R2, question 197', les: 11,
+      q: 'The recombination frequencies between four genes on a linear chromosome are: a and c 5 %, b and c 15 %, b and d 9 %, a and b 20 %, c and d 24 %, a and d 29 %. In which order do the genes lie?',
+      o: ['a, c, b, d', 'a, d, b, c', 'd, b, a, c', 'a, b, c, d'], a: 0,
+      s: ['The frequency is a measure of the distance. The largest one, 29 %, belongs to a and d. So they are the ends.', 'c is 5 from a and 24 from d. b is 20 from a and 9 from d.', 'The order is a, c, b, d. Check: 5 + 15 + 9 = 29.'],
+      sv: S(G.ln(35, 80, 325, 80, 'ink', 5) + [['a', 35, 'red'], ['c', 85, 'blue'], ['b', 235, 'green'], ['d', 325, 'red']].map(([s, x, c]) => G.dot(x, 80, c, 8) + t(x, 60, s, c)).join('') + t(60, 108, '5') + t(160, 108, '15') + t(280, 108, '9') + t(180, 140, 'together 29'), 'A line with the genes a, c, b and d at 0, 5, 20 and 29', 155),
+      tip: 'Find the pair with the largest distance first. It gives you both ends.' },
+    { id: 'ne22-r2-q195', ex: 'NEET', y: 2022, d: 'Booklet R2, question 195', les: 18,
+      q: 'A colour blind woman marries a man whose mother was also colour blind. How likely is it that a child of theirs is colour blind?',
+      o: ['100 %', '25 %', '50 %', '75 %'], a: 0,
+      s: ['The gene is recessive and on the X chromosome.', 'The man has his only X from his mother. She was colour blind, so he is colour blind too.', 'The woman is colour blind, so both of her X carry the gene.', 'Every daughter gets one such X from each parent, every son gets one from the mother. All are colour blind.'],
+      tip: 'Sons get their X from the mother, never from the father.' },
+    { id: 'ne24-q1-q182', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 182', les: 20,
+      q: ['Match each disorder with the chromosome that is involved.', 'A Down’s syndrome, B α-thalassemia, C β-thalassemia, D Klinefelter’s syndrome', 'I 11th, II X, III 21st, IV 16th'],
+      o: ['A-I, B-II, C-III, D-IV', 'A-II, B-III, C-IV, D-I', 'A-III, B-IV, C-I, D-II', 'A-IV, B-I, C-II, D-III'], a: 2,
+      s: ['Down’s syndrome is a third copy of chromosome 21: A-III.', 'α-thalassemia: two genes, HBA1 and HBA2, on chromosome 16: B-IV.', 'β-thalassemia: one gene, HBB, on chromosome 11: C-I.', 'Klinefelter’s syndrome is an extra X, XXY: D-II.'],
+      tip: 'α on 16, β on 11: the two halves of haemoglobin come from different chromosomes.' }
+  ];
+}
+
+/* ===== ex05.js ===== */
+/* NEET questions for chapter 5: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  BOOK.find(c => c.id === '5').exam = [
+    { id: 'ne24-q1-q154', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 154', les: 10,
+      q: ['DNA dependent RNA polymerase transcribes one strand of this DNA. The strand it uses as template is', '3′ TAC ATG GCA AAT ATC CAT TCA 5′. Which RNA is made?'],
+      o: ['5′ AUG UAC CGU UUA UAG GUA AGU 3′', '5′ AUG UAA AGU UUA UAG GUA AGU 3′', '5′ AUG UAC CGU UUA UAG GGA AGU 3′', '5′ ATG TAC CGT TTA TAG GTA AGT 3′'], a: 0,
+      s: ['The RNA grows from 5′ to 3′, so its 5′ end lies at the 3′ end of the template.', 'Pair base by base: A with U, T with A, G with C, C with G.', 'TAC ATG GCA AAT ATC CAT TCA gives AUG UAC CGU UUA UAG GUA AGU.', 'The last option has T in it, so it is DNA.'],
+      tip: 'Cross out any “RNA” with a T first. Then compare only where the other options differ.' },
+    { id: 'ne21-m1-q155', ex: 'NEET', y: 2021, d: 'Booklet M1, question 155', les: 1,
+      q: 'Adenine makes up 30 % of a DNA molecule. What are the percentages of thymine, guanine and cytosine?',
+      o: ['T 20, G 30, C 20', 'T 20, G 20, C 30', 'T 30, G 20, C 20', 'T 20, G 25, C 25'], a: 2,
+      s: ['A pairs with T, so there is as much T as A: 30 %.', 'A and T make 60 %. The other 40 % are G and C.', 'G pairs with C, so both are 20 %.'],
+      tip: 'The four numbers come in two equal pairs, and one from each pair makes 50.' },
+    { id: 'ne22-r2-q173', ex: 'NEET', y: 2022, d: 'Booklet R2, question 173', les: 2,
+      q: 'A DNA molecule is 1.1 metres long. About how many base pairs does it have?',
+      o: ['$6.6 × 10^{6}$ bp', '$3.3 × 10^{9}$ bp', '$6.6 × 10^{9}$ bp', '$3.3 × 10^{6}$ bp'], a: 1,
+      s: ['Two neighbouring base pairs are 0.34 nm apart, which is $0.34 × 10^{-9}$ m.', '$[1.1|0.34 × 10^{-9}] = 3.2 × 10^{9}$', 'The option that fits is $3.3 × 10^{9}$ bp.'],
+      tip: 'A human diploid cell holds $6.6 × 10^{9}$ bp in 2.2 m. Half the length means half the number.' },
+    { id: 'ne22-r2-q188', ex: 'NEET', y: 2022, d: 'Booklet R2, question 188', les: 6,
+      q: 'Ten E. coli cells with ¹⁵N in both strands of their DNA are put into a medium with ¹⁴N. After 60 minutes, how many cells have DNA that is totally free from ¹⁵N?',
+      o: ['80', '20', '40', '60'], a: 3,
+      s: ['E. coli divides every 20 minutes, so 60 minutes are three divisions.', 'Ten cells become 10 × 2 × 2 × 2 = 80.', 'Replication is semiconservative. The 20 old strands never disappear, and each now sits in a different cell.', '80 − 20 = 60 cells hold no ¹⁵N at all.'],
+      sv: S([[180, 24, 'red', 'red'], [90, 74, 'red', 'blue'], [270, 74, 'blue', 'red'], [45, 124, 'red', 'blue'], [135, 124, 'blue', 'blue'], [225, 124, 'blue', 'blue'], [315, 124, 'blue', 'red']].map(([x, y, a, b]) => G.ln(x - 6, y - 12, x - 6, y + 12, a, 5) + G.ln(x + 6, y - 12, x + 6, y + 12, b, 5)).join('') + G.ln(164, 36, 106, 58, 'line', 2) + G.ln(196, 36, 254, 58, 'line', 2) + G.ln(80, 90, 55, 108, 'line', 2) + G.ln(100, 90, 125, 108, 'line', 2) + G.ln(260, 90, 235, 108, 'line', 2) + G.ln(280, 90, 305, 108, 'line', 2) + t(180, 160, 'red: old strand, blue: new strand', 'ink', 'middle', 13), 'One double strand copied twice. Of four molecules two still hold one old strand each, and two are all new', 172),
+      tip: 'However often the cells divide, the number of cells with old DNA stays at twice the number you started with.' },
+    { id: 'ne22-r2-q162', ex: 'NEET', y: 2022, d: 'Booklet R2, question 162', les: 16,
+      q: 'In an E. coli strain the i gene is mutated, and its product can no longer bind the inducer. What happens when lactose is given in the medium?',
+      o: ['RNA polymerase will bind the promoter region', 'Only the z gene will be transcribed', 'The z, y and a genes will be transcribed', 'The z, y and a genes will not be translated'], a: 3,
+      s: ['The i gene codes for the repressor, which sits on the operator.', 'Normally the inducer binds the repressor and takes it away. This repressor cannot be caught.', 'It stays on the operator, and RNA polymerase stays blocked.', 'No mRNA of z, y and a is made, so nothing can be translated.'],
+      tip: 'No inducer, or an inducer nobody listens to: for the operon it is the same.' }
+  ];
+}
+
+/* ===== ex06.js ===== */
+/* NEET questions for chapter 6: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  const bell = (x, k) => 'M' + Array.from({ length: 41 }, (_, i) => { const u = -2.4 + i * .12, y = k === 'd' ? Math.exp(-((u - 1.3) ** 2) * 2.4) + Math.exp(-((u + 1.3) ** 2) * 2.4) : Math.exp(-((u - (k === 'r' ? .9 : 0)) ** 2) * (k === 's' ? 2.6 : 1)); return `${(x + u * 20).toFixed(1)} ${(120 - y * 70).toFixed(1)}`; }).join('L');
+  BOOK.find(c => c.id === '6').exam = [
+    { id: 'ne24-q1-q163', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 163', les: 14,
+      q: ['Put these stages of human evolution in order, from the oldest to the most recent.', 'A Homo habilis, B Homo sapiens, C Homo neanderthalensis, D Homo erectus'],
+      o: ['D-A-C-B', 'B-A-D-C', 'C-B-D-A', 'A-D-C-B'], a: 3,
+      s: ['Homo habilis was the first human-like being, with a brain of 650 to 800 cc.', 'Homo erectus followed about 1.5 million years ago, with about 900 cc.', 'Neanderthal man lived 100,000 to 40,000 years back.', 'Modern Homo sapiens arose 75,000 to 10,000 years ago, in the ice age.'],
+      tip: 'Habilis the handy, erectus the upright, then Neanderthal, then us.' },
+    { id: 'ne24-q1-q171', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 171', les: 11,
+      q: 'Which of these factors does **not** affect the Hardy-Weinberg equilibrium?',
+      o: ['Genetic recombination', 'Genetic drift', 'Gene migration', 'Constant gene pool'], a: 3,
+      s: ['Five factors disturb the equilibrium: gene migration, genetic drift, mutation, genetic recombination and natural selection.', 'The first three options are on this list.', 'A constant gene pool is not a disturbance. It is what the equilibrium means.'],
+      tip: 'Equilibrium and “nothing changes” are the same statement.' },
+    { id: 'ne22-r2-q179', ex: 'NEET', y: 2022, d: 'Booklet R2, question 179', les: 12,
+      q: 'By natural selection more individuals of a species acquire a character value other than the mean. What is this change called?',
+      o: ['Random change', 'Stabilising change', 'Directional change', 'Disruptive change'], a: 2,
+      s: ['In stabilisation more individuals get the mean value.', 'In directional change more individuals get a value other than the mean, so the peak moves to one side.', 'In disruption more individuals get values at both ends, so two peaks appear.'],
+      sv: S([['s', 65, 'stabilising', 'blue'], ['r', 180, 'directional', 'red'], ['d', 295, 'disruptive', 'green']].map(([k, x, l, c]) => G.pa(bell(x, ''), 'none', 'line', 2.5, 'stroke-dasharray="5 5"') + G.pa(bell(x, k), 'none', c, 3) + G.ln(x - 50, 120, x + 50, 120, 'ink', 2) + t(x, 146, l, c)).join(''), 'Three curves. Stabilising: a narrower peak at the mean. Directional: the peak has moved to one side. Disruptive: two peaks at the ends', 160),
+      tip: 'One peak narrower, one peak moved, two peaks: that is all three kinds.' },
+    { id: 'ne24-q1-q194', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 194', les: 13,
+      q: ['Match each era with the animals typical of it.', 'A Mesozoic era, B Proterozoic era, C Cenozoic era, D Paleozoic era', 'I lower invertebrates, II fish and amphibia, III birds and reptiles, IV mammals'],
+      o: ['A-II, B-I, C-III, D-IV', 'A-III, B-I, C-II, D-IV', 'A-I, B-II, C-IV, D-III', 'A-III, B-I, C-IV, D-II'], a: 3,
+      s: ['In time the eras follow each other: Proterozoic, Paleozoic, Mesozoic, Cenozoic.', 'The animals follow in the same way: lower invertebrates, fish and amphibia, reptiles and birds, mammals.', 'So B-I, D-II, A-III and C-IV.'],
+      tip: 'Paleo is old, meso is middle, ceno is new. Put both lists in order of time and read across.' },
+    { id: 'ne21-m1-q198', ex: 'NEET', y: 2021, d: 'Booklet M1, question 198', les: 5,
+      q: ['Match each term with its example.', '(a) adaptive radiation, (b) convergent evolution, (c) divergent evolution, (d) evolution by human action', '(i) resistant varieties after much use of herbicides and pesticides, (ii) bones of the forelimbs in man and whale, (iii) wings of butterfly and bird, (iv) Darwin’s finches'],
+      o: ['a-iv, b-iii, c-ii, d-i', 'a-iii, b-ii, c-i, d-iv', 'a-ii, b-i, c-iv, d-iii', 'a-i, b-iv, c-iii, d-ii'], a: 0,
+      s: ['Many finches arose from one kind and spread over the islands: a-iv.', 'The wings of butterfly and bird do the same job with a different build. They came together from different starts: b-iii.', 'The forelimbs of man and whale have the same bones for different jobs: c-ii.', 'Resistance to our own sprays is selection by man: d-i.'],
+      tip: 'Same build, other job: divergent and homologous. Other build, same job: convergent and analogous.' }
+  ];
+}
+
+/* ===== ex07.js ===== */
+/* NEET questions for chapter 7: see ex01.js for the format */
+BOOK.find(c => c.id === '7').exam = [
+  { id: 'ne24-q1-q156', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 156', les: 1,
+    q: ['Match each disease with the kind of organism that causes it.', 'A typhoid, B leishmaniasis, C ringworm, D filariasis', 'I fungus, II nematode, III protozoa, IV bacteria'],
+    o: ['A-I, B-III, C-II, D-IV', 'A-IV, B-III, C-I, D-II', 'A-III, B-I, C-IV, D-II', 'A-II, B-IV, C-III, D-I'], a: 1,
+    s: ['Typhoid: the bacterium Salmonella typhi, A-IV.', 'Leishmaniasis: the protozoan Leishmania, B-III.', 'Ringworm: fungi such as Microsporum and Trichophyton, C-I.', 'Filariasis: the roundworm Wuchereria, D-II.'],
+    tip: 'Ringworm is the trap. In spite of its name it is no worm.' },
+  { id: 'ne24-q1-q174', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 174', les: 8,
+    q: ['Which of these are autoimmune disorders?', 'A myasthenia gravis, B rheumatoid arthritis, C gout, D muscular dystrophy, E systemic lupus erythematosus'],
+    o: ['A, B and D only', 'A, B and E only', 'B, C and E only', 'C, D and E only'], a: 1,
+    s: ['In an autoimmune disease the body attacks its own cells.', 'In myasthenia gravis it attacks the junction of nerve and muscle, in rheumatoid arthritis the joints, in lupus many organs: A, B and E.', 'Gout comes from crystals of uric acid in the joints.', 'Muscular dystrophy is a genetic disorder.'],
+    tip: 'Arthritis, gout and dystrophy all hurt muscles or joints, but for three different reasons.' },
+  { id: 'ne24-q1-q185', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 185', les: 13,
+    q: ['Match each drug with its source or use.', 'A cocaine, B heroin, C morphine, D marijuana', 'I effective sedative in surgery, II Cannabis sativa, III Erythroxylum, IV Papaver somniferum'],
+    o: ['A-IV, B-III, C-I, D-II', 'A-I, B-III, C-II, D-IV', 'A-II, B-I, C-III, D-IV', 'A-III, B-IV, C-I, D-II'], a: 3,
+    s: ['Cocaine comes from the coca plant, Erythroxylum coca: A-III.', 'Heroin is made from morphine, which is in the latex of the poppy Papaver somniferum: B-IV.', 'Morphine itself helps patients after surgery: C-I.', 'Marijuana is a product of Cannabis sativa: D-II.'],
+    tip: 'Heroin and morphine both belong to the poppy. The medical use decides which one gets I.' },
+  { id: 'ne24-q1-q197', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 197', les: 9,
+    q: ['Statement I: Bone marrow is the main lymphoid organ, where all blood cells including lymphocytes are produced.', 'Statement II: Both bone marrow and thymus provide micro-environments for the development and maturation of T-lymphocytes.'],
+    o: EX.ST, a: 0,
+    s: ['All blood cells, lymphocytes too, are made in the bone marrow. So I is true.', 'Bone marrow and thymus are the two primary lymphoid organs. Immature lymphocytes become antigen-sensitive there.', 'The book says of both that they provide the micro-environment for T-lymphocytes. So II is true.'],
+    tip: 'Primary organs make and train lymphocytes. Spleen, nodes and tonsils are where they meet the enemy.' },
+  { id: 'ne22-r2-q189', ex: 'NEET', y: 2022, d: 'Booklet R2, question 189', les: 5,
+    q: 'Which statement about acquired immunity is **wrong**?',
+    o: ['It is a non-specific type of defence, present at the time of birth', 'The primary response appears when the body meets a pathogen for the first time', 'The anamnestic response follows when the body meets the same pathogen again', 'The anamnestic response is due to the memory of the first encounter'], a: 0,
+    s: ['Acquired immunity is specific for a pathogen and has a memory.', 'The first contact gives a weak primary response, a later one a strong secondary or anamnestic response.', 'Non-specific and present at birth is the description of innate immunity.'],
+    tip: 'Innate means born with it. Acquired means learned.' }
+];
+
+/* ===== ex08.js ===== */
+/* NEET questions for chapter 8: see ex01.js for the format */
+BOOK.find(c => c.id === '8').exam = [
+  { id: 'ne24-q1-q108', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 108', les: 4,
+    q: ['Match each microbe with its product.', 'A Clostridium butylicum, B Saccharomyces cerevisiae, C Trichoderma polysporum, D Streptococcus sp.', 'I ethanol, II streptokinase, III butyric acid, IV cyclosporin A'],
+    o: ['A-III, B-I, C-II, D-IV', 'A-II, B-IV, C-III, D-I', 'A-III, B-I, C-IV, D-II', 'A-IV, B-I, C-III, D-II'], a: 2,
+    s: ['The name tells it: butylicum makes butyric acid, A-III.', 'Saccharomyces is yeast and makes ethanol: B-I.', 'Cyclosporin A comes from the fungus Trichoderma: C-IV.', 'Streptokinase comes from Streptococcus: D-II.'],
+    tip: 'Two of the four products carry the name of their maker.' },
+  { id: 'ne21-m1-q171', ex: 'NEET', y: 2021, d: 'Booklet M1, question 171', les: 4,
+    q: ['Match each microbe with the acid it produces.', '(a) Aspergillus niger, (b) Acetobacter aceti, (c) Clostridium butylicum, (d) Lactobacillus', '(i) acetic acid, (ii) lactic acid, (iii) citric acid, (iv) butyric acid'],
+    o: ['a-iii, b-i, c-iv, d-ii', 'a-i, b-ii, c-iii, d-iv', 'a-ii, b-iii, c-i, d-iv', 'a-iv, b-ii, c-i, d-iii'], a: 0,
+    s: ['Acetobacter aceti: acetic acid, b-i.', 'Clostridium butylicum: butyric acid, c-iv.', 'Lactobacillus: lactic acid, d-ii.', 'Citric acid is left for the fungus Aspergillus niger: a-iii.'],
+    tip: 'Three of the four names give the acid away. The fourth follows.' },
+  { id: 'ne22-r2-q157', ex: 'NEET', y: 2022, d: 'Booklet R2, question 157', les: 4,
+    q: 'Which microbe produces cyclosporin A, an immunosuppressant drug for organ transplant patients?',
+    o: ['Streptococcus cerevisiae', 'Trichoderma polysporum', 'Clostridium butylicum', 'Aspergillus niger'], a: 1,
+    s: ['After a transplant the body would attack the new organ. Cyclosporin A holds this defence down.', 'It is made by the fungus Trichoderma polysporum.', 'Clostridium butylicum makes butyric acid and Aspergillus niger citric acid. The first option mixes two names, Streptococcus and Saccharomyces cerevisiae.'],
+    tip: 'Trichoderma appears twice in this chapter: here as a drug maker, and in biocontrol of plant diseases.' },
+  { id: 'ne26-c50-q136', ex: 'NEET', y: 2026, d: 'Booklet 50, re-exam of 21 June, question 136', les: 4,
+    q: 'Which of these is used as a clot buster?',
+    o: ['Streptokinase', 'Penicillin', 'Cyclosporin A', 'Statins'], a: 0,
+    s: ['Streptokinase, made by Streptococcus and changed by genetic engineering, removes clots from the blood vessels of patients after a heart attack.', 'Penicillin is an antibiotic.', 'Cyclosporin A suppresses the immune system, and statins lower the cholesterol in the blood.'],
+    tip: 'The ending -ase marks an enzyme, and it takes an enzyme to dissolve a clot.' },
+  { id: 'ne22-r2-q110', ex: 'NEET', y: 2022, d: 'Booklet R2, question 110', les: 9,
+    q: 'Which nitrogen fixing microbe lives in the root nodules of Alnus?',
+    o: ['Beijerinckia', 'Rhizobium', 'Frankia', 'Rhodospirillum'], a: 2,
+    s: ['Rhizobium makes nodules on the roots of legumes. Alnus, the alder, is not a legume.', 'Its nodules hold Frankia, which also fixes nitrogen from the air.', 'Beijerinckia and Rhodospirillum fix nitrogen too, but they live free in the soil or water.'],
+    tip: 'Legume and nodule: Rhizobium. Nodule without legume: Frankia.' }
+];
+
+/* ===== ex09.js ===== */
+/* NEET questions for chapter 9: see ex01.js for the format */
+BOOK.find(c => c.id === '9').exam = [
+  { id: 'ne24-q1-q128', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 128', les: 1,
+    q: ['A piece of DNA that carries only the gene of interest is transferred into an alien organism. What happens to it?', 'A: It multiplies by itself in the progeny cells. B: It may become integrated into the genome of the recipient. C: It may multiply and be inherited along with the host DNA. D: The alien piece of DNA is not an integral part of a chromosome. E: It shows ability to replicate.'],
+    o: ['A and B only', 'D and E only', 'B and C only', 'A and E only'], a: 2,
+    s: ['To replicate, DNA needs an origin of replication. A piece with only the gene has none, so A and E are wrong.', 'When it gets into a chromosome of the host, it becomes a part of it. So D is wrong and B is right.', 'Then the chromosome copies it with everything else, and it is inherited: C is right.'],
+    tip: 'No ori, no copies. That is why genes travel in vectors.' },
+  { id: 'ne21-m1-q150', ex: 'NEET', y: 2021, d: 'Booklet M1, question 150', les: 6,
+    q: 'The vector pBR322 has the gene for ampicillin resistance with a Pst I site inside it. A gene for β-galactoside production is inserted at this site, and the recombinant plasmid is put into E. coli. What follows?',
+    o: ['It will not be able to give the host cell ampicillin resistance', 'The transformed cells will resist ampicillin and also produce β-galactoside', 'It will lead to lysis of the host cell', 'It will be able to make a new protein with both abilities'], a: 0,
+    s: ['Foreign DNA in the middle of a gene destroys the message of this gene. This is insertional inactivation.', 'The resistance gene for ampicillin no longer works.', 'The gene for tetracycline resistance is untouched. The cells grow on tetracycline but not on ampicillin.'],
+    tip: 'A lost ability is the signal: what does not grow on ampicillin has the insert.' },
+  { id: 'ne22-r2-q185', ex: 'NEET', y: 2022, d: 'Booklet R2, question 185', les: 3,
+    q: ['Statement I: Restriction endonucleases recognise a specific sequence to cut DNA, known as a palindromic nucleotide sequence.', 'Statement II: Restriction endonucleases cut the strand of DNA a little away from the centre of the palindromic site.'],
+    o: ['Statement I is false but Statement II is true', 'Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false'], a: 1,
+    s: ['A DNA palindrome reads the same on both strands, each from 5′ to 3′. This is what the enzyme recognises: I is true.', 'The cut lies a little away from the centre, between the same two bases on both strands: II is true.', 'So single-stranded ends hang over, the sticky ends.'],
+    tip: 'The cut away from the centre is what makes the ends sticky.' },
+  { id: 'ne22-r2-q103', ex: 'NEET', y: 2022, d: 'Booklet R2, question 103', les: 4,
+    q: 'Which statement about gel electrophoresis is **not** true?',
+    o: ['The separated DNA bands look orange under UV radiation', 'The extraction of separated DNA strands from the gel piece is called elution', 'The separated DNA is stained with ethidium bromide', 'A chromogenic substrate gives blue coloured DNA bands on the gel'], a: 3,
+    s: ['DNA is not visible by itself. It is stained with ethidium bromide and looked at in UV light, where the bands are bright orange.', 'Cutting out a band and taking the DNA from it is elution.', 'A chromogenic substrate belongs to blue-white selection: there colonies turn blue, not DNA on a gel.'],
+    tip: 'Orange bands on a gel, blue colonies on a plate.' },
+  { id: 'ne24-q1-q153', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 153', les: 13,
+    q: 'Which statement about bioreactors is **wrong**?',
+    o: ['They provide the best growth conditions for the desired product', 'The most common ones are of the stirring type', 'They are used to grow small-scale bacterial cultures', 'They have an agitator system, an oxygen delivery system and a foam control system'], a: 2,
+    s: ['A flask in the laboratory gives small amounts only.', 'A bioreactor is a vessel for 100 to 1000 litres. So the third statement is wrong.', 'Stirring, oxygen, foam control, temperature and pH control keep the conditions at their best.'],
+    tip: 'A bioreactor exists because a small culture is not enough.' }
+];
+
+/* ===== ex10.js ===== */
+/* NEET questions for chapter 10: see ex01.js for the format */
+BOOK.find(c => c.id === '10').exam = [
+  { id: 'ne24-q1-q132', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 132', les: 3,
+    q: ['Statement I: Bt toxins are specific for insect groups and are coded by a gene named cryIAc.', 'Statement II: The Bt toxin exists as inactive protoxin in B. thuringiensis. After the insect has swallowed it, the inactive form becomes active because of the acidic pH of the insect gut.'],
+    o: EX.ST, a: 2,
+    s: ['Most Bt toxins act on certain insect groups only, and cryIAc is one of the cry genes: I is true.', 'The gut of the insect is alkaline, not acidic.', 'The alkaline pH dissolves the crystals and makes the toxin active. So II is false.'],
+    tip: 'In such long statements only one word may be wrong. Here it is “acidic”.' },
+  { id: 'ne24-q1-q166', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 166', les: 8,
+    q: ['Match the two lists.', 'A α-1-antitrypsin, B cryIAb, C cryIAc, D enzyme replacement therapy', 'I cotton bollworm, II ADA deficiency, III emphysema, IV corn borer'],
+    o: ['A-II, B-I, C-IV, D-III', 'A-III, B-I, C-II, D-IV', 'A-III, B-IV, C-I, D-II', 'A-II, B-IV, C-I, D-III'], a: 2,
+    s: ['α-1-antitrypsin from transgenic animals is used to treat emphysema: A-III.', 'cryIAb controls the corn borer: B-IV.', 'cryIAc, with cryIIAb, controls the cotton bollworms: C-I.', 'ADA deficiency can be treated with injections of working ADA: D-II.'],
+    tip: 'cryIAc and cotton both have a c. That separates it from cryIAb.' },
+  { id: 'ne21-m1-q147', ex: 'NEET', y: 2021, d: 'Booklet M1, question 147', les: 7,
+    q: 'To find a mutated cancer gene, a radioactive probe is left to hybridise with its complementary DNA in a clone of cells, and then autoradiography follows. What is seen, and why?',
+    o: ['The mutated gene partially appears on the photographic film', 'The mutated gene completely and clearly appears on the photographic film', 'The mutated gene does not appear on the film, because the probe has no complementarity with it', 'The mutated gene does not appear on the film, because the probe has complementarity with it'], a: 2,
+    s: ['The probe is a single strand that fits the normal gene.', 'Where it binds, its radioactivity blackens the film.', 'The mutated gene has another sequence, so the probe does not fit and is washed away. The clone with the mutation leaves no mark.'],
+    tip: 'A gap on the film is the finding.' },
+  { id: 'ne21-m1-q160', ex: 'NEET', y: 2021, d: 'Booklet M1, question 160', les: 5,
+    q: ['Which statements about insulin are right?', '(a) The C-peptide is not present in mature insulin. (b) Insulin made by rDNA technology has the C-peptide. (c) The pro-insulin has the C-peptide. (d) The A-peptide and the B-peptide of insulin are joined by disulphide bridges.'],
+    o: ['(b) and (d) only', '(b) and (c) only', '(a), (c) and (d) only', '(a) and (d) only'], a: 2,
+    s: ['The body makes pro-insulin first, with the C-peptide as an extra stretch: (c) is right.', 'During maturation the C-peptide is cut out: (a) is right.', 'For rDNA insulin the chains A and B are made separately in E. coli. There never is a C-peptide: (b) is wrong.', 'Disulphide bonds join A and B: (d) is right.'],
+    tip: 'C is for the piece that is cut.' },
+  { id: 'ne22-r2-q165', ex: 'NEET', y: 2022, d: 'Booklet R2, question 165', les: 6,
+    q: 'In the gene therapy of adenosine deaminase deficiency the patient needs infusions of genetically engineered lymphocytes again and again. Why?',
+    o: ['The engineered lymphocytes are not immortal cells', 'A retroviral vector is introduced into these lymphocytes', 'The gene from marrow cells that produce ADA is put into cells at embryonic stages', 'Lymphocytes from the patient’s blood are grown in culture outside the body'], a: 0,
+    s: ['The patient’s lymphocytes get a working ADA gene outside the body and are returned.', 'Lymphocytes live only for a limited time. When they die, the gene is gone too.', 'The gene in cells of early embryonic stages could be a permanent cure. That is the third option, but it is not the reason asked for.'],
+    tip: 'The vector and the culture are true steps of the method. Only the short life explains the repetition.' }
+];
+
+/* ===== ex11.js ===== */
+/* NEET questions for chapter 11: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  BOOK.find(c => c.id === '11').exam = [
+    { id: 'ne24-q1-q186', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 186', les: 10,
+      q: ['Statement I: Gause’s competitive exclusion principle states that two closely related species competing for different resources cannot exist indefinitely.', 'Statement II: According to Gause’s principle, during competition the inferior species will be eliminated. This may be true if resources are limiting.'],
+      o: EX.ST, a: 3,
+      s: ['The principle speaks of two closely related species that compete for the **same** resources.', 'With different resources they can live side by side, so I is false.', 'The weaker competitor is eliminated in the end, if the resources are limited: II is true.'],
+      tip: 'Different resources are the way out of competition, not its cause.' },
+    { id: 'ne22-r2-q183', ex: 'NEET', y: 2022, d: 'Booklet R2, question 183', les: 0,
+      q: 'In a laboratory population of 80 Drosophila, 8 flies died during a week. What is the death rate of this population, per Drosophila per week?',
+      o: ['zero', '0.1', '10', '1.0'], a: 1,
+      s: ['The death rate is the number of deaths per individual in the time given.', '$[8|80] = 0.1$ deaths per Drosophila per week.'],
+      tip: 'A rate is always “per head”. So divide by the size of the population.' },
+    { id: 'ne21-m1-q109', ex: 'NEET', y: 2021, d: 'Booklet M1, question 109', les: 7,
+      q: 'How can amensalism between two species A and B be written?',
+      o: ['Species A (−), species B (0)', 'Species A (+), species B (+)', 'Species A (−), species B (−)', 'Species A (+), species B (0)'], a: 0,
+      s: ['+ means the species gains, − means it is harmed, 0 means nothing changes for it.', '+ + is mutualism, − − is competition, + 0 is commensalism.', 'In amensalism one is harmed and the other is unaffected: − 0.'],
+      tip: 'Two interactions contain a 0. With + it is commensalism, with − it is amensalism.' },
+    { id: 'ne21-m1-q112', ex: 'NEET', y: 2021, d: 'Booklet M1, question 112', les: 10,
+      q: 'Species that face competition may evolve a mechanism that helps them to survive together. What is it called?',
+      o: ['Resource partitioning', 'Competitive release', 'Mutualism', 'Predation'], a: 0,
+      s: ['If two species compete for the same resource, they can choose different times for feeding or different foraging patterns.', 'This is resource partitioning. Five warblers on the same tree did it in MacArthur’s study.', 'Competitive release is something else: a species spreads when its stronger competitor is taken away.'],
+      tip: 'Sharing out a resource turns “same” into “different”, and the competition ends.' },
+    { id: 'ne24-q1-q122', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 122', les: 5,
+      q: 'The equation of Verhulst-Pearl logistic growth is $[dN|dt] = rN([K - N|K])$. What does $K$ stand for in it?',
+      o: ['Intrinsic rate of natural increase', 'Biotic potential', 'Carrying capacity', 'Population density'], a: 2,
+      s: ['$N$ is the population density at the time $t$, and $r$ is the intrinsic rate of natural increase.', 'When $N$ gets near $K$, the bracket goes to 0 and growth stops.', 'So $K$ is the largest number that the habitat can support: the carrying capacity.'],
+      sv: S(G.ln(45, 150, 335, 150) + G.ln(45, 150, 45, 15) + G.ln(45, 42, 335, 42, 'red', 2, EX.D) + G.pa('M' + Array.from({ length: 41 }, (_, i) => `${45 + i * 7} ${(150 - 108 / (1 + 24 * Math.exp(-i * .2))).toFixed(1)}`).join('L'), 'none', 'blue', 3.5) + t(30, 47, 'K', 'red') + t(30, 24, 'N') + t(325, 170, 'time') + t(200, 32, 'N = K: growth stops', 'red'), 'An S-shaped curve that rises and then levels off at the height K', 180),
+      tip: 'Put in $N = K$ and look what happens. That shows the meaning of a letter better than any list.' }
+  ];
+}
+
+/* ===== ex12.js ===== */
+/* NEET questions for chapter 12: see ex01.js for the format */
+{
+  const { S, t } = EX;
+  BOOK.find(c => c.id === '12').exam = [
+    { id: 'ne24-q1-q147', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 147', les: 10,
+      q: 'In an ecosystem the net primary productivity of the first trophic level is $100x$ kcal «m^-2 yr^-1». What is the gross productivity of the third trophic level of the same ecosystem?',
+      o: ['$[x|10]$ kcal «m^-2 yr^-1»', '$x$ kcal «m^-2 yr^-1»', '$10x$ kcal «m^-2 yr^-1»', '$[100x|3]$ kcal «m^-2 yr^-1»'], a: 2,
+      s: ['What the first level does not use itself is its NPP, $100x$. The second level can take this up.', 'Of it, 10 % is passed on to the third level: $[10|100] × 100x = 10x$.', 'This is what the third level takes in, its gross productivity. It agrees with the official answer, $10x$.'],
+      sv: S([[230, '100x', 'green2', 'green', 'level 1, net'], [150, '', 'sun2', 'sun', 'level 2'], [74, '10x', 'red2', 'red', 'level 3, gross']].map(([w, s, f, c, l], i) => G.re(125 - w / 2, 120 - i * 45, w, 36, f, c, 2, 'rx="6"') + (s ? t(125, 144 - i * 45, s, 'ink') : '') + t(252, 144 - i * 45, l, c, 'start', 12)).join(''), 'Three steps of a pyramid: 100x at the bottom, 10x at the top', 170),
+      tip: 'The 10 per cent law counts steps between levels. Ask first from which quantity the question starts, gross or net.' },
+    { id: 'ne21-m1-q121', ex: 'NEET', y: 2021, d: 'Booklet M1, question 121', les: 11,
+      q: 'Which statement about ecological pyramids is **wrong**?',
+      o: ['The pyramid of biomass in sea is generally inverted', 'The pyramid of biomass in sea is generally upright', 'The pyramid of energy is always upright', 'The pyramid of numbers in a grassland ecosystem is upright'], a: 1,
+      s: ['The first two statements contradict each other, so one of them is the wrong one.', 'In the sea the biomass of fishes is far larger than that of the phytoplankton. The pyramid is inverted.', 'So “generally upright” is wrong.'],
+      tip: 'Two options that exclude each other usually hold the answer.' },
+    { id: 'ne21-m1-q122', ex: 'NEET', y: 2021, d: 'Booklet M1, question 122', les: 4,
+      q: 'In the equation GPP − R = NPP, what does R stand for?',
+      o: ['Radiant energy', 'Retardation factor', 'Environment factor', 'Respiration losses'], a: 3,
+      s: ['GPP is all the organic matter that plants make in photosynthesis.', 'They use a good part of it in their own respiration.', 'What is left is NPP, the food for the consumers. So R is the loss by respiration.'],
+      tip: 'Gross before the plant’s own costs, net after them.' },
+    { id: 'ne22-r2-q128', ex: 'NEET', y: 2022, d: 'Booklet R2, question 128', les: 7,
+      q: ['Statement I: Decomposition is a process in which detritus is degraded into simpler substances by microbes.', 'Statement II: Decomposition is faster if the detritus is rich in lignin and chitin.'],
+      o: ['Statement I is false but Statement II is true', 'Both statements are true', 'Both statements are false', 'Statement I is true but Statement II is false'], a: 3,
+      s: ['Enzymes of bacteria and fungi break detritus down into simpler inorganic substances: I is true.', 'Lignin and chitin are tough. They make decomposition slower.', 'Nitrogen and water-soluble substances such as sugars make it quicker. So II is false.'],
+      tip: 'Wood lasts for years, fruit for days: lignin slows, sugar speeds.' },
+    { id: 'ne22-r2-q184', ex: 'NEET', y: 2022, d: 'Booklet R2, question 184', les: 6,
+      q: 'Detritivores break detritus down into smaller particles. What is this process called?',
+      o: ['Decomposition', 'Catabolism', 'Fragmentation', 'Humification'], a: 2,
+      s: ['Earthworms and other detritivores chew detritus into small pieces: fragmentation.', 'Catabolism is the work of enzymes from bacteria and fungi.', 'Humification builds up the dark humus. Decomposition is the name of the whole process.'],
+      tip: 'Fragments are pieces. The word says what happens.' }
+  ];
+}
+
+/* ===== ex13.js ===== */
+/* NEET questions for chapter 13: see ex01.js for the format */
+BOOK.find(c => c.id === '13').exam = [
+  { id: 'ne24-q1-q107', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 107', les: 8,
+    q: ['Which of these are major causes of biodiversity losses?', 'A over exploitation, B co-extinction, C mutation, D habitat loss and fragmentation, E migration'],
+    o: ['A, C and D only', 'A, B, C and D only', 'A, B and E only', 'A, B and D only'], a: 3,
+    s: ['The “evil quartet” is habitat loss and fragmentation, over-exploitation, alien species invasions and co-extinctions.', 'From the list these are A, B and D.', 'Mutation makes new variety, and migration only moves animals.'],
+    tip: 'Mutation is the source of diversity, so it cannot be a cause of its loss.' },
+  { id: 'ne24-q1-q121', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 121', les: 4,
+    q: ['The tropics have the greatest level of species richness. Which reasons fit?', 'A: Tropical latitudes have been undisturbed for millions of years, so more time was there for diversification. B: Tropical environments are more seasonal. C: More solar energy is available in the tropics. D: Constant environments promote niche specialisation. E: Tropical environments are constant and predictable.'],
+    o: ['A, C, D and E only', 'A and B only', 'A, B and E only', 'A, B and D only'], a: 0,
+    s: ['Long time without glaciations, constant conditions and much solar energy are the three reasons in the book: A, C and E.', 'Constant conditions promote niche specialisation: D.', 'Tropical environments are less seasonal, so B is wrong.'],
+    tip: 'B and E contradict each other. Settle this pair, and only one option stays.' },
+  { id: 'ne24-q1-q136', ex: 'NEET', y: 2024, d: 'Booklet Q1, question 136', les: 6,
+    q: ['Match each scientist with the idea.', 'A Robert May, B Alexander von Humboldt, C Paul Ehrlich, D David Tilman', 'I species-area relationship, II long-term ecosystem experiment with outdoor plots, III global species diversity at about 7 million, IV rivet popper hypothesis'],
+    o: ['A-II, B-III, C-I, D-IV', 'A-III, B-I, C-IV, D-II', 'A-I, B-III, C-II, D-IV', 'A-III, B-IV, C-II, D-I'], a: 1,
+    s: ['Robert May estimated about 7 million species: A-III.', 'Humboldt saw in South America that species richness rises with the area explored: B-I.', 'Ehrlich compared species with the rivets of an airplane: C-IV.', 'Tilman worked with outdoor plots: D-II.'],
+    tip: 'Tilman tilled his plots, and Humboldt explored ever larger areas.' },
+  { id: 'ne22-r2-q132', ex: 'NEET', y: 2022, d: 'Booklet R2, question 132', les: 12,
+    q: 'Which of these is **not** a method of ex situ conservation?',
+    o: ['Cryopreservation', 'In vitro fertilisation', 'National parks', 'Micropropagation'], a: 2,
+    s: ['Ex situ means that the species is protected outside its natural habitat.', 'Frozen gametes, fertilisation in glass and tissue culture all work in the laboratory.', 'A national park protects the species in its own habitat. That is in situ.'],
+    tip: 'In situ means on site. A park is the site.' },
+  { id: 'ne22-r2-q160', ex: 'NEET', y: 2022, d: 'Booklet R2, question 160', les: 11,
+    q: 'What does in situ conservation mean?',
+    o: ['Conserve only extinct species', 'Protect and conserve the whole ecosystem', 'Conserve only high risk species', 'Conserve only endangered species'], a: 1,
+    s: ['In situ conservation protects species in their own home.', 'For this the whole ecosystem is saved, and with it its biodiversity at all levels. We save the entire forest to save the tiger.', 'Saving a single endangered animal in a special place is ex situ conservation.'],
+    tip: 'Three options say “only”. In situ is the one that leaves nothing out.' }
+];
+
 /* ===== app ===== */
 /* pictures that move only for a moment after something is changed: no Pause button there. Made by test/quiet.js */
 for (const q of '1.8 1.10 1.12 1.16 1.17 2.4 3.1 3.9 4.13 4.19 5.6 5.9 5.14 5.18 5.19 6.6 7.1 7.4 7.8 7.13 7.16 9.1 9.3 9.11 10.9 10.10 11.2 11.10 12.1 12.12 13.11'.split(' ')) { const [c, l] = q.split('.'), C = BOOK.find(b => b.id === c); if (C) (l === 'lab' ? C.lab : C.lessons[l - 1]).w.quiet = 1; }
 /* ---------- self check: plays the whole app by touch, in a phone-sized copy with its own store ----------
    work(win, o) drives a copy of the app the way a finger does and returns { log, bad }. o.wait(seconds) lets time pass; o.real is false in the stand-in used by the tests. */
 async function work(win, o) {
-  const d = win.document, log = [], bad = [], n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|null|Infinity|\[object/;
+  const d = win.document, log = [], bad = [], n = { taps: 0, drags: 0, slides: 0, lessons: 0, widgets: 0, moving: 0, missions: 0, types: 0, games: 0, answers: 0, arena: 0, links: 0, exam: 0 }, real = o.real !== false, wait = o.wait, JUNK = /(^|[^A-Za-z])NaN(?![a-zO])|undefined|null|Infinity|\[object/;
   let at = '', here = '', errs = 0; const did = new Set(), no = (...a) => { const t = at + (here && ` [${here}]`) + ': ' + a.join(' '); if (bad.includes(t)) return; bad.push(t); o.note && o.note(t, true); }, ok = (c, ...a) => { if (!c) no(...a); return c; }, say1 = t => { log.push(t); o.note && o.note(t); };
   const X = () => win.trial(), $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
   win.onerror = m => { errs++; no('error', m); };
@@ -2923,12 +3354,15 @@ async function work(win, o) {
     if (real) { const r = h.getBoundingClientRect(); ok(r.width >= 38, 'small handle', id, Math.round(r.width)); el = d.elementFromPoint(a, b); if (!ok(el && el.closest('.hd'), 'handle covered', id)) return; }
     ev(el, 'pointerdown', a, b); for (let i = 1; i <= 8; i++) { ev($('#wid .pic'), 'pointermove', a + (p - a) * i / 8, b + (q - b) * i / 8); if (real) await wait(.016); } ev($('#wid .pic'), 'pointerup', p, q);
   };
-  const go = async h => { if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 30 && real && win.location.hash !== '#' + h; i++) { n.slow = (n.slow || 0) + 1; await wait(.5); win.location.hash = h; } /* a browser ignores new addresses for some seconds when they come too fast, faster than any person taps */ for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
+  /* a browser drops page changes after about 200 in ten seconds, so the check stays well under that */
+  const nav = []; if (real) win.addEventListener('hashchange', () => nav.push(Date.now()));
+  const calm = async () => { while (real && nav.filter(t => t > Date.now() - 1e4).length > 110) await wait(.25); };
+  const go = async h => { await calm(); if (win.location.hash === '#' + h) { win.location.hash = 'home'; await wait(.03); } win.location.hash = h; for (let i = 0; i < 30 && real && win.location.hash !== '#' + h; i++) { n.slow = (n.slow || 0) + 1; await wait(.5); win.location.hash = h; } /* a browser ignores new addresses for some seconds when they come too fast, faster than any person taps */ for (let i = 0; i < 60; i++) { await wait(.02); if (!real || d.body.textContent.length > 200) break; } at = h; };
   const clean = what => {
     const t = $('#app').textContent; ok(!JUNK.test(t), 'junk text', what, (t.match(/.{0,30}([^A-Za-z]NaN(?![a-zO])|undefined|null|Infinity|\[object).{0,20}/) || [''])[0]); if (!real) return;
     const W = win.innerWidth; ok(d.documentElement.scrollWidth <= W, 'page wider than the screen', what, d.documentElement.scrollWidth, W);
     for (const s of $$('#app .pic svg, #app .fig svg')) { const r = s.getBoundingClientRect(); for (const e of s.querySelectorAll('text')) { const q = e.getBoundingClientRect(); if (q.width && (q.left < r.left - 3 || q.right > r.right + 3 || q.top < r.top - 4 || q.bottom > r.bottom + 4)) no('label outside its picture', what, e.textContent); } }
-    for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .ord button, #app .out dd, #app .out dt')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
+    for (const e of $$('#app .btn, #app .seg button, #app .ops button, #app .tabs a, #app .kinds a, #app .nums a, #app .ord button, #app .out dd, #app .out dt')) if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) no('text cut off', what, e.textContent.slice(0, 40));
   };
   const pic = () => ($('#wid .pic')?.innerHTML || '') + ($('#wid .out')?.innerHTML || '');
   const ctl = () => X().cur.controls(), ctlEl = (i, k) => $(k == null ? `#wid .ctl [data-i="${i}"]` : `#wid .ctl button[data-i="${i}"][data-k="${k}"]`);
@@ -2972,7 +3406,7 @@ async function work(win, o) {
     if (q.kind === 'order') { const bs = [...root.querySelectorAll('.ord button')], L = q.order.map(norm), seq = right ? L : [L[1], L[0], ...L.slice(2)]; await tap(bs[0], 'order item'); await tap(bs[0], 'order item again'); ok(bs.every(b => b.getAttribute('aria-pressed') === 'false'), 'order cannot be undone'); for (const t of seq) await tap(bs.find(b => b.lastElementChild.textContent === t), 'order item ' + t); return tap(root.querySelector('[data-go]'), 'check the order'); }
     const bs = [...root.querySelectorAll('.ops button')], a = norm(q.o[0]); ok(bs.length === 4, 'four options'); return tap(bs.find(b => (b.firstElementChild.textContent === a) === right), 'option');
   };
-  const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
+  const parts = o.parts || ['lessons', 'labs', 'types', 'games', 'exam', 'vault', 'arena', 'saving'], book = X().BOOK.filter(c => !o.only || o.only.includes(c.id));
   const PART = {
     async lessons() { for (const c of book) for (let i = 0; i < c.lessons.length; i++) {
       const l = c.lessons[i], was = bad.length; await go(`ch${c.id}-study-${i + 1}`); clean('at start'); await widget(); missed(at, l.w); ok($('#wid .pic svg') || $('#wid .out')?.textContent, 'widget is empty');
@@ -2990,6 +3424,19 @@ async function work(win, o) {
       const was = bad.length; await go(`ch${c.id}-game`); at = `game ${c.id} ${mode}`; await tap($('#go') || $('#again'), 'start'); let left = 0;
       for (let k = 0; k < 13 && $('#ask'); k++) { const r = X().run, st = r.st; ok(st === Math.floor(k / 2), 'stage order'); if (k === 1) await tap($('#ask [data-hint]'), 'hint'); clean('stage ' + (st + 1)); await answer(r.q, mode === 'win'); await wait(.02); ok($('#ask .sol li'), 'no solution'); left = X().run.hearts; await tap($('#ask .fb button'), 'next'); await wait(.02); }
       const t = $('#app').textContent; ok(mode === 'win' ? /You reached the flag/.test(t) && X().P.stars[c.id] === 3 && left === 3 : /Out of hearts/.test(t) && left === 0, 'end of game'); ok($$('.res > div').length, 'accuracy list'); clean('result'); n.games++; say1(`Game ${c.id}, ${mode === 'win' ? 'all right, 3 stars' : 'all wrong, out of hearts'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
+    /* every JEE or NEET question: wrong, tried again, right, then only shown; the marks, the links and the switch between the exams */
+    async exam() { for (const c of book) { const L = c.exam; await go(`ch${c.id}-exam`); ok($$('.tabs a').length === (L ? 4 : 3), 'tabs'); if (!L) { ok($('.les'), 'no questions, so the lessons should show'); continue; }
+      const mark = i => (X().P.exam || {})[L[i].id], K = [...new Set(L.map(q => q.ex.split(' ')[0]))], of = q => q.ex.split(' ')[0]; if (X().P.exam) for (const q of L) delete X().P.exam[q.id];
+      for (let i = 0; i < L.length; i++) { const q = L[i], was = bad.length, set = L.filter(x => of(x) === of(q)); await go(`ch${c.id}-exam-${i + 1}`);
+        const give = async right => { if (q.o) return tap($$('.ops button')[right ? q.a : (q.a + 1 + i % (q.o.length - 1)) % q.o.length], 'option'); const f = $('#num'), type = async v => { f.value = v; await tap($('.typed button'), 'check'); await wait(.02); }; if (!right) { await type(''); ok(/Type a number/.test($('.typed .say').textContent) && !$('.sol'), 'an empty answer is taken'); } await type(right ? String(q.n).replace('.', i % 2 ? '.' : ',') : String(q.n * 2 + 1)); };
+        const sol = (re, what) => { ok(re.test($('.fb h3')?.textContent), what); ok($$('.fb li').length === q.s.length && q.s.length > 1, 'steps', what); ok($('.fb .tip'), 'reminder', what); ok(!$$('.ops button, .typed button, .typed input').some(b => !b.disabled), 'can still be answered', what); ok(!q.o || $$('.ops .yes').length === 1 && $$('.ops button')[q.a].classList.contains('yes'), 'right option not shown', what); clean(what); };
+        ok($('.ques h2').textContent === `${q.ex} ${q.y || 'level'}`, 'heading'); ok($('.kinds [aria-current]')?.textContent === of(q) || K.length === 1, 'exam not marked'); ok($$('.nums a').length === set.length && +$('.nums [aria-current]').textContent === set.indexOf(q) + 1, 'number strip'); ok(!q.v || $('.ques .fig svg'), 'picture missing'); clean('question');
+        await give(false); await wait(.02); sol(/^Not this time$/, 'wrong answer'); ok(mark(i) === 0 && $('.nums [aria-current]').classList.contains('no'), 'wrong answer not kept'); await tap($('[data-again]'), 'try again');
+        const xp = X().P.xp; await give(true); await wait(.02); sol(/^Correct$/, 'right answer'); ok(mark(i) === 1 && $('.nums [aria-current]').classList.contains('ok') && X().P.xp === xp + 15, 'right answer not kept'); await tap($('[data-again]'), 'try again');
+        await tap($('[data-show]'), 'show the answer'); await wait(.02); sol(/^The answer$/, 'answer shown'); ok(mark(i) === 1 && X().P.xp === xp + 15, 'looking at the answer changed the mark'); const les = $('.fb a').getAttribute('href'), to = $('#end a').getAttribute('href'); await tap($('.fb a'), 'lesson link'); await wait(.05); ok(win.location.hash === les && (x => x($('.les h2').textContent) === x((e => { e.innerHTML = T(c.lessons[q.les].t); return e.textContent; })(d.createElement('div'))))(t => t.replace(/\u00a0/g, ' ')), 'lesson link', les);
+        await go(`ch${c.id}-exam-${i + 1}`); await tap($('#end a'), 'next question'); await wait(.05); ok(win.location.hash === to && ($('.ques') || to === '#home'), 'next', to); n.exam++; say1(`Exam question ${c.id}.${i + 1}, ${q.ex} ${q.y || 'level'} ${bad.length > was ? 'PROBLEM' : 'fine'}`); }
+      const was = bad.length; at = `exam ${c.id} links`; for (const k of K.length > 1 ? K.concat(K) : []) { await go(`ch${c.id}-exam`); await tap($$('.kinds a').find(a => a.textContent === k), 'exam ' + k); await wait(.05); ok($('.kinds [aria-current]').textContent === k && $('.ques h2').textContent.startsWith(k), 'exam ' + k); await go('home'); await go(`ch${c.id}-exam`); ok($('.ques h2').textContent.startsWith(k), 'last exam not remembered', k); for (let j = 0; j < $$('.nums a').length; j++) { await tap($$('.nums a')[j], 'number ' + (j + 1)); await wait(.05); ok(+$('.nums [aria-current]').textContent === j + 1, 'number ' + (j + 1)); } }
+      await go('home'); const b = $(`a[href="#ch${c.id}-exam"]`); ok(b && b.textContent.includes(`${L.length}/${L.length}`), 'card count', b && b.textContent); clean('home'); await tap(b, 'card button'); await wait(.05); ok($('.ques'), 'card button'); say1(`Exam questions of ${c.id}: ${L.length}, links ${bad.length > was ? 'PROBLEM' : 'fine'}`); } },
     async vault() { const was = bad.length; await go('vault'); clean('vault'); const all = $$('.vault article').length, q = $('#vq'), type = async t => { q.value = t; q.dispatchEvent(o.event ? o.event('input') : new win.Event('input', { bubbles: true })); await wait(.02); }; for (const t of ['pollen', 'codon', 'biomass']) { await type(t); const k = $$('.vault article').length; ok(k > 0 && k < all, 'search', t, k); } await type('zzz'); ok(/Nothing/.test($('#vn').textContent), 'empty search'); await type('');
       const hrefs = $$('.vault a').map(a => a.getAttribute('href')); for (let i = 0; i < hrefs.length; i += o.every || 1) { await go('vault'); await tap($$('.vault a')[i], 'jump to lesson'); await wait(.04); ok(win.location.hash === hrefs[i] && $('.les h2'), 'vault link', hrefs[i]); n.links++; } say1(`Vault: ${all} cards, ${n.links} links ${bad.length > was ? 'PROBLEM' : 'fine'}`); },
     async arena() { for (const mode of ['all right', 'half right', 'stopped early']) { const was = bad.length; await go('arena'); at = 'arena ' + mode; if ($('#again')) { await tap($('#again'), 'again'); await wait(.03); } await tap($('#go'), 'start'); await wait(.03); const b = X().boss, N = b.qs.length; let r = 0;
@@ -3001,12 +3448,12 @@ async function work(win, o) {
   return { log, bad, n, did };
 }
 function selfCheck() {
-  app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Chapter"><span>Chapter</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
+  app.innerHTML = `<div class="wrap sec"><div class="prose"><h1>Check it on this device</h1><p>This plays the whole app by itself in a phone-sized copy: every lesson widget, lab, mission, question type, game, exam question, the vault and the arena. Your own progress is not touched. It takes some minutes, and the page has to stay open.</p></div><div class="ctl"><div class="seg" role="group" aria-label="Width"><span>Width</span>${[320, 375, 430].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === 375}">${w} px</button>`).join('')}</div><div class="seg" role="group" aria-label="Part"><span>What to check</span>${['everything', 'lessons', 'labs', 'types', 'games', 'exam', 'vault', 'arena'].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === 'everything'}">${p}</button>`).join('')}</div><div class="seg" role="group" aria-label="Chapter"><span>Chapter</span>${['all', ...BOOK.map(c => c.id)].map(p => `<button type="button" data-u="${p}" aria-pressed="${p === 'all'}">${p}</button>`).join('')}</div></div><div class="row"><button type="button" class="btn" id="go">Start the check</button><b id="st" role="status"></b></div><div id="fr" class="chk"></div><h2>Report</h2><pre id="rep" class="rep">Nothing checked yet.</pre></div>`;
   const pick1 = { w: '375', p: 'everything', u: 'all' }; app.querySelector('.ctl').onclick = e => { const b = e.target.closest('button'); if (!b) return; for (const k of ['w', 'p', 'u']) if (b.dataset[k]) { pick1[k] = b.dataset[k]; app.querySelectorAll(`[data-${k}]`).forEach(x => x.setAttribute('aria-pressed', x === b)); } };
   $('#go').onclick = async () => {
     $('#go').disabled = true; $('#rep').textContent = 'Nothing found so far.'; const st = $('#st'), rep = $('#rep'), box = $('#fr'), t0 = Date.now(); try { localStorage.removeItem(KEY + '-trial'); } catch { }
     const f = document.createElement('iframe'); f.title = 'The app at phone size'; f.style.cssText = `width:${pick1.w}px;height:680px`; const load = () => new Promise((yes, stop) => { let k = 0; const t = setInterval(() => { let w = null; try { w = f.contentWindow.trial && f.contentWindow; } catch { } if (w) { clearInterval(t); yes(w); } else if (++k > 100) { clearInterval(t); stop(Error('This copy of the app cannot open a second copy of itself. Use the page on the Study site.')); } }, 100); });
-    f.src = location.pathname + '?trial=' + Date.now(); box.innerHTML = ''; box.append(f); let lines = 0;
+    f.src = location.pathname + '?trial=' + Date.now() + '&w=' + pick1.w; box.innerHTML = ''; box.append(f); let lines = 0;
     try {
       const w = await load(), r = await work(w, { wait: s => new Promise(r => setTimeout(r, s * 1000)), parts: pick1.p === 'everything' ? null : [pick1.p, 'saving'], only: pick1.u === 'all' ? null : [pick1.u], every: pick1.p === 'vault' ? 1 : 9, note: (t, b) => { st.textContent = `${++lines}. ${t.slice(0, 90)}`; if (b) rep.textContent = (rep.textContent.startsWith('Nothing') ? '' : rep.textContent + '\n') + t; }, reload: async () => { f.contentWindow.trial = null; f.contentWindow.location.reload(); await new Promise(r => setTimeout(r, 300)); return load(); } });
       rep.textContent = `${r.bad.length ? r.bad.length + ' PROBLEMS' : 'NO PROBLEMS'} at ${pick1.w} px, ${pick1.p}, chapter ${pick1.u}, ${Math.round((Date.now() - t0) / 1000)} s\n${Object.entries(r.n).map(e => e.join(' ')).join(', ')}\n${r.bad.join('\n')}\n\n${r.log.join('\n')}`; st.textContent = 'Finished'; window.checkDone = r;
@@ -3015,7 +3462,7 @@ function selfCheck() {
   };
 }
 /* ---------- saved progress ---------- */
-const TITLE = 'NCERT Class 12 Biology', TRIAL = /[?&]trial\b/.test(location.search || ''), KEY = 'ncert-biology-12-studio' + (TRIAL ? '-trial' : ''); // the self check plays in its own store
+const TITLE = 'NCERT Class 12 Biology', TRIAL = /[?&]trial\b/.test(location.search || ''), KEY = 'ncert-biology-12-studio' + (TRIAL ? '-trial' + ((location.search || '').match(/&w=(\d+)/) || ['', ''])[1] : ''); // the self check plays in its own store
 const FRESH = () => ({ xp: 0, lessons: {}, missions: {}, stars: {}, high: {}, streak: 0, best: 0, boss: null, sound: true, last: '' });
 let P = FRESH();
 try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { }
@@ -3050,6 +3497,8 @@ const doneLessons = c => c.lessons.filter((_, i) => P.lessons[c.id + '-' + i]).l
 const doneMissions = c => c.lab.mis.filter((_, i) => P.missions[c.id + '-' + i]).length;
 const labDone = c => doneMissions(c) === c.lab.mis.length;
 const progress = c => (doneLessons(c) + (labDone(c) ? 1 : 0) + (P.stars[c.id] || 0)) / (c.lessons.length + 4) * 100;
+const EXAMS = ['NEET']; // the exams this app's subject is part of: ['JEE'] in the Maths apps, ['NEET'] in the Biology apps
+const kindOf = q => q.ex.split(' ')[0], markOf = q => (P.exam || {})[q.id], solved = c => c.exam.filter(q => markOf(q) === 1).length; // a mark is 1 once solved, 0 after a wrong answer
 const name = c => `Chapter ${c.id}`;
 const app = document.getElementById('app'), $ = s => app.querySelector(s);
 
@@ -3110,7 +3559,7 @@ function home() {
   const go = P.last && ch(P.last.split('-')[0].slice(2)) ? P.last : `ch${BOOK[0].id}-study-1`;
   app.innerHTML = `<div class="bug roll">${['><a', ...Array(8).fill(' aria-hidden="true"><a tabindex="-1"')].map(k => `<p class="wrap"${k.replace('><a', '>For bug report and feedback please write to <a')} href="mailto:ssubash130@gmail.com?subject=Bug%20report%20or%20feedback%20on%20the%20Class%2012%20Biology%20app">ssubash130@gmail.com</a></p>`).join('')}</div><section class="hero"><div class="wrap"><div><h1>${TITLE}: Interactive Study &amp; Game Studio</h1><p>Flowers, genes, germs and forests in three steps: study each idea by moving things, test it in the lab, then win its game.</p><a class="go" href="#${go}">${P.last ? 'Carry on' : 'Start chapter 1'}</a></div>${heroPic}</div></section>
 <section class="stats" aria-label="Your progress"><div class="wrap"><div><b>${P.xp}</b><span>Total XP</span></div><div><b>${Math.round(D / L * 100)}%</b><span>Study done, ${D} of ${L} lessons</span></div><div><b>${S}/${BOOK.length * 3}</b><span>Stars earned</span></div><div><b>${rank()}</b><span>Rank, best streak ${P.best}</span></div></div></section>
-<div class="wrap"><section class="sec"><h2>Chapters</h2><p>Each card shows your lessons, lab missions and game stars.</p><div class="cards">${BOOK.map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}</div></article>`).join('')}</div>
+<div class="wrap"><section class="sec"><h2>Chapters</h2><p>Each card shows your lessons, lab missions and game stars.</p><div class="cards">${BOOK.map(c => `<article class="card"><header>${icon(c)}<div><small>${name(c)}</small><h3>${esc(c.t)}</h3></div></header><div>${track(progress(c))}<div class="meta"><span>${doneLessons(c)}/${c.lessons.length} lessons</span><span>Lab ${doneMissions(c)}/${c.lab.mis.length}</span>${stars(P.stars[c.id] || 0)}</div></div><div class="three">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Play']].map(b => `<a class="btn ${b[0] === 'study' ? '' : 'quiet'}" href="#ch${c.id}-${b[0]}" aria-label="${b[1]} ${esc(c.t)}">${b[1]}</a>`).join('')}${c.exam ? `<a class="btn quiet exb" href="#ch${c.id}-exam">${EXAMS.join('/')} questions <small>${solved(c)}/${c.exam.length}</small></a>` : ''}</div></article>`).join('')}</div>
 <div class="duo"><div class="slab"><h2>Reference vault</h2><p>${sum(BOOK.map(c => c.vault.length))} terms, processes and facts, each linked to its lesson.</p><a class="btn" href="#vault">Search the vault</a></div><div class="slab r"><h2>Final arena</h2><p>${BOOK.length * 2} questions against the clock, two from every chapter.${P.boss ? ` Your best grade is <b>${P.boss.g}</b> (${P.boss.p}%).` : ''}</p><a class="btn" href="#arena">Enter the arena</a></div></div></section></div>
 <footer><div class="wrap row"><span>Follows NCERT Biology, Textbook for Class XII (2026-27). An independent study aid, not an NCERT product. Progress is saved in this browser only.</span><a class="btn quiet" href="#check">Check it on this device</a><button type="button" class="btn quiet" id="reset">Reset progress</button></div></footer>`;
   runLine($('.bug'));
@@ -3122,7 +3571,7 @@ function confirmBox(t, p, yes, then) {
 }
 
 /* ---------- chapter ---------- */
-const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Chapter steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game']].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
+const frame = (c, tab, body) => `<div class="head"><div class="wrap">${icon(c)}<div><p>${name(c)}</p><h1>${esc(c.t)}</h1></div></div></div><nav class="tabs" aria-label="Chapter steps"><div class="wrap">${[['study', 'Study'], ['lab', 'Lab'], ['game', 'Game'], ...(c.exam ? [['exam', EXAMS.join('/')]] : [])].map(t => `<a href="#ch${c.id}-${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div></nav><div class="wrap">${body}</div>`;
 function study(c, n) {
   if (n == null) { n = c.lessons.findIndex((_, i) => !P.lessons[c.id + '-' + i]); if (n < 0) n = 0; }
   n = cl(n, 0, c.lessons.length - 1); const l = c.lessons[n], key = c.id + '-' + n;
@@ -3200,10 +3649,44 @@ function result(c, won) {
   const r = run, s = won ? r.hearts : 0, best = r.score > (P.high[c.id] || 0);
   if (s > (P.stars[c.id] || 0)) P.stars[c.id] = s; if (best) P.high[c.id] = r.score;
   const xp = Math.round(r.score / 20); save(); if (won) { Sound.play('level'); party(); } if (xp) addXP(xp, 'game score');
-  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'hop' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button><a class="btn quiet" href="#home">All chapters</a></div></div>`);
+  app.innerHTML = frame(c, 'game', `<div class="game">${climb(r.st, won ? 'ok' : 'sad', won ? 'hop' : '')}<div class="prose"><h2>${won ? 'You reached the flag' : `Out of hearts on stage ${r.st + 1}`}</h2><p>${won ? `You finished with ${s} heart${s > 1 ? 's' : ''} left.` : 'Look at the lessons marked below, then climb again.'}</p></div><div class="row"><span class="stars" style="zoom:1.8">${stars(s)}</span><b>Score ${r.score}${best && r.score ? ', a new high score' : ''}</b></div><h3>Accuracy by lesson</h3><div class="res">${rows(Object.keys(r.log).sort((a, b) => a - b).map(k => [c.lessons[k].t, ...r.log[k], `#ch${c.id}-study-${+k + 1}`, 'Revisit lesson']))}</div><div class="row"><button type="button" class="btn" id="again">Play again</button>${c.exam ? `<a class="btn quiet" href="#ch${c.id}-exam">${EXAMS.join('/')} questions</a>` : ''}<a class="btn quiet" href="#home">All chapters</a></div></div>`);
   $('#again').onclick = () => { start(c); game(c); scrollTo(0, 0); }; scrollTo(0, 0);
 }
 const rows = a => a.map(([t, x, n, href, l]) => `<div><span>${esc(t)}</span><span>${x} of ${n}${x < n ? `, <a href="${href}">${l}</a>` : ''}</span>${track(x / n * 100)}</div>`).join('');
+
+/* ---------- exam questions ----------
+   c.exam lists a chapter's questions (src/ex*.js). A question has four options in o, with the right one at place a, or a number n to type in, right to within tol. */
+function exam(c, n) {
+  const L = c.exam, kinds = EXAMS.filter(k => L.some(q => kindOf(q) === k)), of = k => L.map((_, i) => i).filter(i => kindOf(L[i]) === k), next = k => { const s = of(k), i = s.find(i => markOf(L[i]) !== 1); return i ?? s[0]; };
+  if (n == null || !L[n]) n = next(kinds.includes(P.examOf) ? P.examOf : kinds[0]);
+  const q = L[n], kind = kindOf(q), set = of(kind), at = set.indexOf(n), href = i => `#ch${c.id}-exam-${i + 1}`, para = t => [].concat(t).map(x => `<p>${T(x)}</p>`).join('');
+  P.last = `ch${c.id}-exam-${n + 1}`; P.examOf = kind; save();
+  const chip = i => { const m = markOf(L[i]); return `<a href="${href(i)}" class="${m === 1 ? 'ok' : m === 0 ? 'no' : ''}" ${i === n ? 'aria-current="page"' : ''} aria-label="Question ${set.indexOf(i) + 1}${m === 1 ? ', solved' : m === 0 ? ', not right yet' : ''}">${set.indexOf(i) + 1}${m === 1 ? I.tick : ''}</a>`; };
+  app.innerHTML = frame(c, 'exam', `<div class="exam">${kinds.length > 1 ? `<nav class="kinds" aria-label="Exam">${kinds.map(k => `<a href="${href(k === kind ? n : next(k))}" ${k === kind ? 'aria-current="page"' : ''}>${k}</a>`).join('')}</nav>` : ''}<nav class="nums" aria-label="${kind} questions"></nav><article class="ques"><header><h2>${esc(q.ex)} ${q.y || 'level'}</h2><p>${q.y ? esc(q.d) : 'Practice question, not from a past paper'}</p></header><div id="ask"></div></article><div class="row" id="end"></div>
+<p class="note">${L.some(q => q.y) ? 'A year means that the question was asked in that exam. The numbers and options are the paper’s own; the wording is shortened a little and the pictures are redrawn. ' : ''}${L.some(q => !q.y) ? 'A question marked “level” was written for this app. ' : ''}The step by step answers are ours.</p></div>`);
+  const marks = () => { $('.nums').innerHTML = set.map(chip).join(''); }; marks();
+  const go = set[at + 1] ?? (kinds.length > 1 ? next(kinds[(kinds.indexOf(kind) + 1) % kinds.length]) : null);
+  $('#end').innerHTML = at + 1 < set.length ? `<a class="btn quiet" href="${href(go)}">Next question</a>` : go != null ? `<a class="btn quiet" href="${href(go)}">Go to ${kindOf(L[go])} questions</a>` : '<a class="btn quiet" href="#home">All chapters</a>';
+  const put = () => {
+    $('#ask').innerHTML = `<div class="q">${para(q.q)}${q.v ? `<div class="fig">${q.v}</div>` : ''}${q.o ? `<div class="ops">${q.o.map((t, i) => `<button type="button" data-i="${i}"><span>${T(t)}</span></button>`).join('')}</div>` : `<form class="typed"><label for="num">Type your answer as a number</label><div class="row"><input id="num" inputmode="decimal" autocomplete="off" enterkeyhint="go"><button type="button" class="btn">Check</button></div><p class="say no" role="alert"></p></form>`}<div class="row" id="peek"><button type="button" class="btn quiet" data-show>Show the answer</button></div><div class="fb" aria-live="polite"></div></div>`;
+    const fb = $('#ask .fb');
+    /* got: true, false, or null when only the answer was asked for */
+    const end = (got, picked) => {
+      $('#peek').remove(); app.querySelectorAll('.ops button').forEach((b, i) => { b.disabled = true; if (i === q.a) { b.classList.add('yes'); b.insertAdjacentHTML('beforeend', '<em>Correct</em>'); } else if (i === picked) { b.classList.add('nope'); b.insertAdjacentHTML('beforeend', '<em>Your pick</em>'); } });
+      app.querySelectorAll('.typed input, .typed button').forEach(b => { b.disabled = true; });
+      fb.innerHTML = `<div class="sol pop"><h3 class="${got === false ? 'b' : 'g'}">${got ? 'Correct' : got === false ? 'Not this time' : 'The answer'}</h3><p>Answer: <b>${T(q.o ? q.o[q.a] : q.ans)}</b></p>${q.sv ? `<div class="fig">${q.sv}</div>` : ''}<h4>Step by step</h4><ol>${q.s.map(x => `<li><span>${T(x)}</span></li>`).join('')}</ol><p class="tip"><b>Remember:</b> ${T(q.tip)}</p></div><div class="row"><button type="button" class="btn quiet" data-again>Try it again</button><a class="btn quiet" href="#ch${c.id}-study-${q.les + 1}">Go over the lesson</a></div>`;
+      fb.querySelector('[data-again]').onclick = () => { Sound.play('tap'); put(); $('.ques').scrollIntoView?.({ block: 'start' }); };
+      $('#end a').classList.remove('quiet');
+      Sound.play(got ? 'good' : got === false ? 'bad' : 'tap');
+      if (got != null && markOf(q) !== 1) { P.exam = P.exam || {}; P.exam[q.id] = got ? 1 : 0; save(); if (got) addXP(15, 'exam question solved'); marks(); }
+      fb.scrollIntoView?.({ block: 'nearest' });
+    };
+    $('[data-show]').onclick = () => end(null);
+    if (q.o) $('.ops').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) end(+b.dataset.i === q.a, +b.dataset.i); };
+    else { const check = () => { const t = $('#num').value.trim().replace(',', '.').replace('−', '-'), v = t === '' ? NaN : Number(t), odd = Number.isNaN(v); $('.typed .say').textContent = odd ? 'Type a number, such as 2.5' : ''; if (!odd) end(Math.abs(v - q.n) <= q.tol + 1e-9); }; $('.typed button').onclick = check; $('.typed').onsubmit = e => { e.preventDefault(); check(); }; }
+  };
+  put(); const cur = $('.nums [aria-current]'), box = $('.nums'); if (box.scrollWidth > box.clientWidth) box.scrollLeft = cur.offsetLeft - 16;
+}
 
 /* ---------- vault ---------- */
 const VF = { q: '', c: '' };
@@ -3255,8 +3738,8 @@ function refreshBar() {
   bar.querySelector('#snd').onclick = () => { Sound.on = P.sound = !Sound.on; save(); refreshBar(); Sound.play('good'); };
 }
 function route(e) {
-  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game)(?:-(\d+))?$/), c = m && ch(m[1]);
-  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else if (h === 'check' && !TRIAL) selfCheck(); else home();
+  clearInterval(tick); const h = location.hash.slice(1), m = h.match(/^ch(\w+)-(study|lab|game|exam)(?:-(\d+))?$/), c = m && ch(m[1]);
+  if (c) ({ study: () => study(c, m[3] ? m[3] - 1 : null), lab: () => lab(c), game: () => game(c), exam: () => c.exam ? exam(c, m[3] ? m[3] - 1 : null) : study(c, null) })[m[2]](); else if (h === 'vault') vault(); else if (h === 'arena') arena(); else if (h === 'check' && !TRIAL) selfCheck(); else home();
   refreshBar(); if (e) { scrollTo(0, 0); const t = app.querySelector('h1'); if (t) { t.tabIndex = -1; t.style.outline = 'none'; t.focus({ preventScroll: true }); } }
 }
 if (TRIAL) window.trial = () => ({ P, run, boss, BOOK, cur: mount.cur, one: (c, i, j) => { const q = ch(c).game[i][j](); app.innerHTML = '<div class="wrap game"><div id="ask"></div></div>'; ask($('#ask'), q, { hint: true, done(ok, h, fb) { fb.innerHTML = solution(ok, q); } }); return q; } });
