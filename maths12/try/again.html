@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Again</title><style>body{margin:0;font:14px sans-serif}pre{white-space:pre-wrap;margin:4px}iframe{width:560px;height:900px;border:1px solid #999}</style><h1 id="all">Running</h1><pre id="r"></pre><div id="f"></div><script>
+/* runs one part of the app's own check again and again at both widths, and notes every pause of the browser's own animation clock longer than one second
+   ?u=../ app to test (./ = trial), ?p=lessons, ?c=3,4 chapters, ?n=3 times */
+const q = new URLSearchParams(location.search), U = q.get('u') || './', P = q.get('p') || 'lessons', C = (q.get('c') || '3,4').split(','), N = +(q.get('n') || 3), log = [], gaps = [];
+let last = performance.now(); const beat = () => { const t = performance.now(); if (t - last > 1000) gaps.push(((last / 1000) | 0) + ' s: ' + ((t - last) / 1000).toFixed(1) + ' s'); last = t; requestAnimationFrame(beat); }; beat();
+const show = s => { document.getElementById('r').textContent = log.join('\n') + '\n' + s + '\npauses of the animation clock over 1 s: ' + (gaps.join(', ') || 'none'); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  for (let n = 1; n <= N; n++) for (const c of C) {
+    const fs = ['375', '320'].map(w => { const f = document.createElement('iframe'); f.w = w; f.src = U + '?again=' + w + Date.now() + '#check'; document.getElementById('f').append(f); return f; });
+    for (;;) { await wait(700); let done = 0; const st = fs.map(f => { const d = f.contentDocument; if (!d || !d.querySelector('#go')) return f.w + ' loading';
+      if (!f.on) { f.on = 1; d.querySelector(`[data-w="${f.w}"]`).click(); d.querySelector(`[data-p="${P}"]`).click(); [...d.querySelectorAll('[data-c],[data-u]')].find(b => b.textContent.trim() === c).click(); d.querySelector('#go').click(); d.querySelector('#fr').scrollIntoView(); }
+      const s = d.querySelector('#st').textContent; if (/^(Finished|Stopped)/.test(s)) done++; return f.w + ': ' + s + ' ' + d.querySelector('#rep').textContent.split('\n\n')[0].slice(0, 400); });
+      show('now: chapter ' + c + ', time ' + n + '\n' + st.join('\n')); if (done === 2) { log.push('chapter ' + c + ', time ' + n + ': ' + st.join(' | ')); break; } }
+    fs.forEach(f => f.remove());
+  }
+  show(''); document.getElementById('all').textContent = 'ALL FINISHED';
+})();
+</script></html>
