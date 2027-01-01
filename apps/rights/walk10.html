@@ -13,5 +13,5 @@ await go('');const ids=[...new Set([...d.querySelectorAll('a[href^="#ch"]')].map
 for(const c of ids)for(const t of['study','lab','game']){await go('ch'+c+'-'+t);const sub=[...new Set([...d.querySelectorAll(`main a[href^="#ch${c}-${t}-"]`)].map(a=>a.getAttribute('href').slice(1)))];await press();for(const h of sub){await go(h);await press()}show()}
 for(const h of['vault','arena','']){await go(h);if(h)await press()}
 s.saved=Object.keys(v.localStorage).filter(k=>/maths-10.*rights/.test(k)).length;const X=v.localStorage.getItem('ncert-maths-10-studio-rights');const l2=new Promise(r=>f.onload=r);v.location.reload();await l2;await W(500);if(X&&f.contentWindow.localStorage.getItem('ncert-maths-10-studio-rights')!==X)s.bad.push('saved marks changed on reload');if(!f.contentDocument.querySelector('footer .rights'))s.bad.push('no notice after reload');s.done=1;show()}
-(async()=>{for(const w of[375,320])await run(w)})().catch(e=>{o.textContent='STOPPED '+e.stack+'\n'+o.textContent});setInterval(show,1000);
+(async()=>{await W(6000);for(const w of[375,320])await run(w)})().catch(e=>{o.textContent='STOPPED '+e.stack+'\n'+o.textContent});setInterval(show,1000);
 </script></body></html>
